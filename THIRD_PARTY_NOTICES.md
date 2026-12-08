@@ -96,7 +96,7 @@ Recorded with their evidence. §5.2 is closed; §5.1 has one platform question o
 1. The EULA permission attaches to content made *with the Editor*. These HKX were authored outside the Creation Kit (Blender + PyNifly reading the game's BSA). Whether that falls inside "Game Mods" is a judgement call, not a settled reading.
 2. Nexus's File Submission Guidelines prohibit submitting "game files" without permission from the rights holder. Whether a resampled clip is a "modified asset" (allowed under the EULA) or a "game file" (needs permission) is the hinge. That is a platform question, not a legal one this repository can settle.
 
-**Status: consistent with the EULA framework, pending confirmation from Nexus staff.** The files stay in the release, provenance is disclosed above and in the mod page, and an inquiry is prepared — not sent — in `Nexus_Animation_License_Inquiry_EN.md`.
+**Status: consistent with the EULA framework, pending confirmation from the host platform.** An inquiry to Nexus Mods staff has been drafted and is being held for the author to send; it is not part of this repository. Nothing here should be read as prior approval. If the answer is no, removing the OAR tree is a one-constant change and first person falls back to vanilla staff animations.
 
 ### 5.2 Handset appearance
 
@@ -108,7 +108,7 @@ That file's note was updated on the same date to carry the confirmation, so the 
 
 ### 5.3 Project licence
 
-No open-source licence is planned. A free-personal-use statement that covers only the material the project actually owns is drafted in `LICENSE-DRAFT.md` for the author's approval. Third-party components keep their own licences. The vanilla-derived animations are explicitly excluded from any project copyright claim.
+No open-source licence is planned, and none is granted by publishing this source. A free-personal-use statement covering only the material the project actually owns has been drafted for the author's approval; it is not in force and is not distributed. Third-party components keep their own licences. The vanilla-derived animations are explicitly excluded from any project copyright claim.
 
 Not having an open-source licence is a choice, not a defect: the mod can be published and supported without one.
 

@@ -6,8 +6,28 @@ You equip the handset like a one-handed staff, open a phone HUD, aim at an NPC, 
 
 - **Internal name:** `ScalerPhone`
 - **Public name:** Size Scaler – Smartphone
-- **Current version:** 1.0.0
+- **Version:** 1.0.0 — this snapshot is the RC3 code (tag `v1.0.0-rc.3`)
 - **Plugin:** `ScalerPhone.esp` (English). Chinese ships as a separate optional overlay under the same file name.
+
+## Where this code sits
+
+Four different things, and only one of them is here:
+
+| | Status |
+| --- | --- |
+| **This repository** | A cleaned source snapshot matching the RC3 code. No binaries, no installer, no animation assets. It cannot assemble the finished mod on its own. |
+| **Local candidate installer** | Built and verified by the author on their own machine, kept locally. Not published, not downloadable from GitHub. |
+| **GitHub Draft Release** | A draft attached to tag `v1.0.0-rc.3`. Unpublished, zero attachments. |
+| **Nexus Mods** | Not published. No page exists. |
+
+So: **there is no download here.** The source is here, the release notes are drafted, nothing has been shipped.
+
+What is missing from this snapshot, and why the archive cannot be rebuilt from it:
+
+- The six first-person OAR animation files (`assets/animations/1p_staff/`). They are modified from Skyrim's own animation archive and are held back until their redistribution status is confirmed with the host platform.
+- The compiled `.pex` Papyrus files, produced outside the repository (see *Building from source*).
+- `ScalerPhone.dll` and its PDB, which are build outputs.
+- The assembler inputs that `tools/build_release.py` requires, which include the animation assets above. It will fail here by design; that is not a defect.
 
 ## Features
 
@@ -92,10 +112,12 @@ All of these can be rebound in **Settings → Controls & Input**, and in the INI
 
 ### Remote targeting rules
 
-- The raycast runs only while the phone HUD is open and the phone is drawn.
+- **The condition is the HUD, not the draw state.** Probing is enabled while the phone HUD is visible and interactive. Holding the phone sheathed does not disable it, and drawing the phone does not enable it by itself — the HUD does. Drawing the phone is simply the normal way to get the HUD.
+- The hand holding the phone decides which input is used: right hand uses the game's right-attack action (mouse button 1 by default), left hand uses left-attack (mouse button 2 by default). Remapping follows your control map; nothing is hard-coded to a physical button.
+- **With no phone equipped but the HUD still open**, the last valid hand is reused; if there is no valid record, the right hand is assumed.
 - The attack input of the phone hand is consumed at the input hook, for every phase (down, held, up). Vanilla staff attacks, spell casts, projectiles, sounds and `OnHit` events never start.
 - A press triggers exactly one probe. Holding the key does not repeat.
-- The other hand is untouched: attacks, blocks and casts pass through unchanged.
+- The other hand is normally untouched: attacks, blocks and casts pass through unchanged.
 - The probe is a read-only physics query. It produces no damage, no stagger, no impact, no sound, no AI detection, no hostility, no bounty, no magicka, stamina or charge cost, and no weapon skill experience.
 - Self-hit is ignored, and solid world geometry blocks the ray, so you cannot bind a character through a wall.
 - A miss keeps the previous binding instead of clearing it.
@@ -117,22 +139,63 @@ All of these can be rebound in **Settings → Controls & Input**, and in the INI
 - **Dual wielding two phones is blocked**, and the HUD is disabled if a double equip slips through.
 - **The 4K PBR case add-on is a separate download** and its in-game look is not signed off yet.
 - **Mod removal from an in-progress save is untested.** Test on a save copy.
-- **Real-game verification matrix.** The build is confirmed to work in play by the author, but the per-item SE 1.5.97 / AE 1.6.1170 test matrix in `docs/` has not been fully signed off. Report anything that misbehaves.
+- **The dual-attack input is consumed.** While the phone is drawn and equipped, or while a probe hand exists, the `Dual Attack` action is swallowed and never triggers a probe. This is a side effect of protecting the phone hand, not a feature; binding dual attack to a key you use for something else will feel like that key stopped working.
+- **Real-game verification matrix.** The build is confirmed to work in play by the author, but the per-item SE 1.5.97 / AE 1.6.1170 test matrix has not been fully signed off. Report anything that misbehaves.
+- **Remote targeting accuracy is unverified in several situations.** No playtest evidence yet covers: very large or very small characters, overlapping targets, wall and obstacle edges, third-person aiming under camera mods, outdoor shots across a cell boundary, or probe latency in dense crowds. The current ray plus visual-bounding-sphere fallback is unchanged and is not known to be defective — it is simply not proven in those cases.
 - Third-person crosshair alignment under camera mods (SmoothCam, custom FOV) has not been tested.
 
 ## Building from source
 
-Requirements: Visual Studio 2022 toolchain, CMake 3.25+, vcpkg with `x64-windows-static-md` triplet providing CommonLibSSE-NG and xbyak, and the Address Library files for the runtimes you target.
+There are **two** CMake entry points and they do not build the same thing:
 
-```powershell
-.\build-m1.cmd
-```
+| Entry point | What it produces |
+| --- | --- |
+| `CMakeLists.txt` (repository root) | The **M0 diagnostic probe**: `project(ScalerPhone VERSION 0.0.1)`, a `ScalerPhone` shared library from `m0/Probe.cpp` plus the `ScalerPhone_M0_InputTest` executable. It emits a DLL with the *same file name* as the real plugin. Never ship it. |
+| `m1/CMakeLists.txt` | The **released SKSE plugin**: `project(ScalerPhone VERSION 1.0.0)`, zlib, the static support libraries, the test targets, and the `ScalerPhone` shared library behind `if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)`. |
 
-The script configures and builds `ScalerPhone.dll` plus a matching PDB, then runs CTest. Output goes to `work/ScalerPhone/build-m1-nmake` in the surrounding workspace. See [docs/M0_Licenses.md](docs/M0_Licenses.md) for the dependency list and [tools/build_release.py](tools/build_release.py) for the MO2 packaging step.
+`build-m1.cmd` drives the second one.
 
-Note on reproducibility: the **archive assembly** is deterministic — running the packager twice over the same DLL, ESP and assets produces the same ZIP bytes, which is how the shipped archive was verified. That is not the same as a reproducible **compile**: rebuilding the DLL from source on another machine is not byte-reproducible, because the toolchain records absolute paths and build timestamps. The DLL shipped in the release is the one that was playtested; a rebuild will differ and should not be presented as identical.
+### What `build-m1.cmd` assumes
 
-Offline checks that do not need the game:
+It derives `SCALER_ROOT` from `%~dp0..\..`, so the script's grandparent directory is treated as the workspace root. In practice the checkout must sit at `<root>/source/ScalerPhone`, with the dependency tree under the same `<root>`. Cloning somewhere else means editing that line; `SCALERPHONE_M1_BUILD_ROOT` only relocates the build tree and `tmp`, not the tool paths. Everything else resolves under `<root>`:
+
+| Path under `<root>` | Purpose | Supplied by |
+| --- | --- | --- |
+| `work/tools/cmake/bin/cmake.exe`, `ctest.exe` | Configure, build, test | you |
+| `work/vcpkg_installed/x64-windows-static-md` | CommonLibSSE-NG and xbyak for the static-DLL-CRT triplet | `vcpkg install` with that triplet |
+| `work/ScalerPhone/tmp` | `TEMP`/`TMP` during the build | created by the script |
+| `work/ScalerPhone/build-m1-nmake` | build tree | created by the script |
+
+Environment variables it reads:
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `SCALER_VS` | differs per repository: the development copy defaults to the author's toolchain root, the public copy defaults to `%ProgramFiles%\Microsoft Visual Studio\2022\Community` | root of the Visual Studio install holding `VC\Auxiliary\Build\vcvars64.bat`; set it to yours |
+| `SCALER_WINSDK` | `10.0.26100.0` | Windows 10 SDK version passed to `vcvars64.bat` |
+| `SCALERPHONE_M1_BUILD_ROOT` | unset | relocates the build tree and `tmp` |
+
+The toolset is pinned with `-vcvars_ver=14.44`, so a different MSVC minor version needs that line changed. CMake is invoked with NMake Makefiles, `RelWithDebInfo`, `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL`, `CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded`, `CMAKE_DEPENDS_USE_COMPILER=FALSE` and `SCALERPHONE_AE_PROBE=OFF`.
+
+**zlib** is fetched by `FetchContent` from `<root>/work/ScalerPhone/zlib-1.4.tar.xz` when that file exists, otherwise from `https://www.zlib.net/zlib-1.4.tar.xz`. The download is pinned to SHA-256 `4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c`, and only the inflate-side sources are compiled.
+
+### Not covered by `build-m1.cmd`
+
+- **Papyrus.** `m4/build_power_scripts.py` needs Caprica at `<root>/work/tools/caprica/Caprica.exe`, the Creation Kit import set at `<root>/work/spell-prototype/imports` (including `TESV_Papyrus_Flags.flg`), and a PEX reader module `verify_size_spell_pex.py` that the project keeps outside this repository. None of those are in the tree, and the compiled `.pex` files are not either. The two `.psc` sources are in `m4/`.
+- **Meshes.** `m4/build-mesh.cmd` and `m4/redesign/build-redesign-mesh.cmd` (with `m4/CMakeLists.txt`, `m4/redesign/CMakeLists.txt`) build the handset generators and need nifly.
+- **Textures.** `m4/redesign/build_pbr_textures.py` needs `texconv` from DirectXTex, on `PATH` or via `SCALER_TEXCONV`.
+- **ESP records.** Already committed under `assets/records/phase-b/`, so no Creation Kit round trip is needed to place them.
+
+### Not verified in this snapshot
+
+The code in this repository has **not** been built or tested in a clean environment. Everything recorded about the build was produced on the author's own machine with the layout above. A fresh clone, with only the files in this repository, has not been shown to compile: the vcpkg dependency set, the CMake binary, Caprica, the Papyrus imports and the PEX verifier all have to be supplied first.
+
+For reference, the build that produced the shipped DLL reported: CTest 5/5, native unit tests 187/187, loader export checks 19/19. Those numbers come from that machine, not from a clean-room build.
+
+### Reproducibility, precisely
+
+**Archive assembly** is deterministic: running the packager twice over the same DLL, ESP and assets yields identical ZIP bytes, which is how the shipped archive was verified. That is not a reproducible **compile** — rebuilding the DLL elsewhere will not match, because the toolchain embeds absolute paths and timestamps.
+
+### Offline checks
 
 ```powershell
 python -B m1/verify_loader.py <ScalerPhone.dll> <empty-dir>
@@ -141,6 +204,8 @@ python -B m1/build_records.py --verify-dual assets/records/phase-b
 python -B tools/build_release.py --dry-check
 node --test m1/ui/PhonePresentation.test.cjs m1/ui/PhoneView.test.cjs
 ```
+
+`--dry-check` needs the first-person animation assets. In this source snapshot they are withheld (see the release-status section), so that one command is expected to fail here; the rest run without them.
 
 ## Reporting issues
 

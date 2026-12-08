@@ -6,8 +6,28 @@
 
 - **内部名称：** `ScalerPhone`
 - **对外名称：** Size Scaler – Smartphone
-- **当前版本：** 1.0.0
+- **版本：** 1.0.0 —— 本快照即 RC3 代码（tag `v1.0.0-rc.3`）
 - **插件：** `ScalerPhone.esp`（英文）。中文以独立可选覆盖层提供，文件名相同。
+
+## 这份代码是什么
+
+四件不同的事，这里只有其中一件：
+
+| | 状态 |
+| --- | --- |
+| **本仓库** | 与 RC3 代码对应的清理后**源码快照**。不含二进制、不含安装包、不含动画资源，**无法独立组装出完整模组**。 |
+| **本地候选安装包** | 由作者在本机构建并校验，仅保存在本地。未发布，也不能从 GitHub 下载。 |
+| **GitHub Draft Release** | 挂在 tag `v1.0.0-rc.3` 下的草稿。未发布，附件为 0。 |
+| **Nexus Mods** | 未发布，没有页面。 |
+
+所以：**这里没有下载。** 这里有源码，有草稿版发布说明，但没有任何东西已经发出去。
+
+本快照缺什么、以及为什么无法用它重建安装包：
+
+- 六条第一人称 OAR 动画（`assets/animations/1p_staff/`）。它们由原版动画修改而来，与平台确认分发状态前不公开。
+- 编译好的 `.pex` 脚本，在仓库之外生成（见「从源码构建」）。
+- `ScalerPhone.dll` 与其 PDB，属于构建产物。
+- `tools/build_release.py` 需要的组装输入，其中包含上面那批动画资源。它在这里会报错，这是设计如此，不是缺陷。
 
 ## 功能
 
@@ -92,7 +112,9 @@ player.additem <FormID> 1
 
 ### 远程绑定规则
 
-- 仅在手机 HUD 打开且手机拔出时进行射线探测。
+- **判定条件是 HUD，不是拔出状态。** 手机 HUD 可见且可交互时才启用探测。手机收着不影响，单纯拔出也不启用——启用的是 HUD。拔出手机只是打开 HUD 的常规方式。
+- 由持机的那只手决定使用哪个输入：右手用游戏的右手攻击动作（默认鼠标左键），左手用左手攻击（默认鼠标右键）。跟随你的按键映射，没有硬编码到具体物理按键。
+- **未装备手机但 HUD 仍然开着**时，沿用最近一次有效手位；没有有效记录则按右手处理。
 - 手机所在手的攻击输入在输入钩子处被完整消费（按下、按住、抬起全阶段），原版法杖攻击、施法、投射物、音效与 `OnHit` 事件从不启动。
 - 单次按下只探测一次，长按不连发。
 - 另一只手完全不受影响：攻击、格挡、施法原样放行。
@@ -117,22 +139,63 @@ player.additem <FormID> 1
 - **双手同时装两部手机被阻止**，若异常装上也立即停用 HUD。
 - **4K PBR 机壳附加包是独立下载**，其游戏内观感尚未最终确认。
 - **在有进度的存档上彻底移除本模组尚未验证。** 请在存档副本上测试。
-- **实机验证矩阵。** 构建已由作者在实机游玩中确认可用，但 `docs/` 中逐项的 SE 1.5.97 / AE 1.6.1170 验收矩阵尚未全部签署。发现异常请反馈。
+- **双重攻击输入会被消费。** 手机已拔出并装备、或存在有效探测手位时，`Dual Attack` 动作会被拦截，且不会触发探测。这是保护手机那只手的副作用，不是特性；把双重攻击绑到常用键上会觉得那个键失灵了。
+- **实机验证矩阵。** 构建已由作者在实机游玩中确认可用，但逐项的 SE 1.5.97 / AE 1.6.1170 验收矩阵尚未全部签署。发现异常请反馈。
+- **远程探测精度在多种情形下未经验证。** 目前没有实机证据覆盖：极大与极小体型人物、多目标重叠、墙壁与障碍边缘、镜头模组下的第三人称瞄准、室外跨 Cell 射击、以及人物密集场景的探测延迟。当前的 Havok 射线加视觉包围球补盲算法未作改动，也没有证据表明它有缺陷——只是这些情形尚未被证明。
 - 第三人称在镜头类模组（SmoothCam、自定义 FOV）下的准星对齐尚未测试。
 
 ## 从源码构建
 
-需要 Visual Studio 2022 工具链、CMake 3.25+、提供 CommonLibSSE-NG 与 xbyak 的 `x64-windows-static-md` vcpkg 依赖，以及目标运行时的 Address Library 文件。
+有**两个** CMake 入口，构建的东西不一样：
 
-```powershell
-.\build-m1.cmd
-```
+| 入口 | 产物 |
+| --- | --- |
+| `CMakeLists.txt`（仓库根） | **M0 诊断探针**：`project(ScalerPhone VERSION 0.0.1)`，由 `m0/Probe.cpp` 构建名为 `ScalerPhone` 的共享库，外加 `ScalerPhone_M0_InputTest`。它产出的 DLL 与正式插件**同名**，切勿误发。 |
+| `m1/CMakeLists.txt` | **正式 SKSE 插件**：`project(ScalerPhone VERSION 1.0.0)`，含 zlib、静态支撑库、测试目标，以及 `if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)` 下的 `ScalerPhone` 共享库。 |
 
-脚本会配置并构建 `ScalerPhone.dll` 及配套 PDB，然后运行 CTest。输出位于外围工作区的 `work/ScalerPhone/build-m1-nmake`。依赖与许可见 [docs/M0_Licenses.md](docs/M0_Licenses.md)，MO2 打包见 [tools/build_release.py](tools/build_release.py)。
+`build-m1.cmd` 驱动的是后者。
 
-关于「可复现」：**打包组装**是确定性的——对同一份 DLL、ESP 与资产重复执行打包脚本，产出的 ZIP 字节完全一致，发布包正是这样校验的。这与**编译**可复现不是一回事：换一台机器从源码重新编译 DLL 不会得到相同字节，因为工具链会把绝对路径与构建时间写进产物。发布包里的 DLL 是实机测试过的那一份；重新编译的结果会不同，不能当作同一产物。
+### `build-m1.cmd` 的前提
 
-无需游戏的离线校验：
+它用 `%~dp0..\..` 推算 `SCALER_ROOT`，即把脚本的祖父目录当作工作区根。因此检出目录必须位于 `<root>/source/ScalerPhone`，依赖树也要放在同一个 `<root>` 下。换到别处就得改这一行；`SCALERPHONE_M1_BUILD_ROOT` 只改构建树与 `tmp`，不改工具路径。其余路径都在该根目录下解析：
+
+| `<root>` 下的路径 | 用途 | 由谁提供 |
+| --- | --- | --- |
+| `work/tools/cmake/bin/cmake.exe`、`ctest.exe` | 配置、构建、测试 | 你 |
+| `work/vcpkg_installed/x64-windows-static-md` | 静态 CRT 三元组下的 CommonLibSSE-NG 与 xbyak | 用该三元组执行 `vcpkg install` |
+| `work/ScalerPhone/tmp` | 构建期的 `TEMP`/`TMP` | 脚本创建 |
+| `work/ScalerPhone/build-m1-nmake` | 构建树 | 脚本创建 |
+
+脚本读取的环境变量：
+
+| 变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `SCALER_VS` | 两个仓库不同：开发副本默认指向作者本机工具链根目录，公开副本默认指向 `%ProgramFiles%\Microsoft Visual Studio\2022\Community` | 含 `VC\Auxiliary\Build\vcvars64.bat` 的 Visual Studio 根目录，请按自己的安装位置设置 |
+| `SCALER_WINSDK` | `10.0.26100.0` | 传给 `vcvars64.bat` 的 Windows 10 SDK 版本 |
+| `SCALERPHONE_M1_BUILD_ROOT` | 未设置 | 改道构建树与 `tmp` |
+
+工具集用 `-vcvars_ver=14.44` 固定，换成别的 MSVC 小版本需要改这一行。传给 CMake 的配置是 NMake Makefiles、`RelWithDebInfo`、`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL`、`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded`、`CMAKE_DEPENDS_USE_COMPILER=FALSE`、`SCALERPHONE_AE_PROBE=OFF`。
+
+**zlib** 由 `FetchContent` 获取：存在 `<root>/work/ScalerPhone/zlib-1.4.tar.xz` 就用它，否则从 `https://www.zlib.net/zlib-1.4.tar.xz` 下载，并锁定 SHA-256 `4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c`；只编译 inflate 侧源码。
+
+### `build-m1.cmd` 不覆盖的部分
+
+- **Papyrus。** `m4/build_power_scripts.py` 需要 `<root>/work/tools/caprica/Caprica.exe`、Creation Kit 导入集 `<root>/work/spell-prototype/imports`（含 `TESV_Papyrus_Flags.flg`），以及项目放在仓库之外的 PEX 解析模块 `verify_size_spell_pex.py`。这些都不在仓库里，编译好的 `.pex` 也不在。仓库内只有 `m4/` 下的两份 `.psc`。
+- **模型。** `m4/build-mesh.cmd`、`m4/redesign/build-redesign-mesh.cmd`（配合 `m4/CMakeLists.txt`、`m4/redesign/CMakeLists.txt`）构建手机生成器，需要 nifly。
+- **贴图。** `m4/redesign/build_pbr_textures.py` 需要 DirectXTex 的 `texconv`，放在 `PATH` 或用 `SCALER_TEXCONV` 指定。
+- **ESP 记录。** 已提交在 `assets/records/phase-b/`，不需要再走 Creation Kit。
+
+### 本快照未经验证
+
+本仓库中的代码**尚未在干净环境中构建或测试**。所有关于构建的记录都产生于作者本机、在上述目录布局下。仅凭本仓库文件的全新克隆**没有被证明可以编译**：vcpkg 依赖集、CMake 二进制、Caprica、Papyrus 导入集与 PEX 解析模块都需要另行准备。
+
+供参考，产出正式 DLL 的那次构建报告为：CTest 5/5、原生单测 187/187、加载器导出自检 19/19。这些数字来自那台机器，不是洁净环境构建的结果。
+
+### 关于「可复现」
+
+**打包组装**是确定性的：对同一份 DLL、ESP 与资产重复执行打包脚本，产出的 ZIP 字节完全一致，发布包正是这样校验的。这与**编译**可复现不是一回事——换一台机器重新编译不会得到相同字节，因为工具链会把绝对路径与构建时间写进产物。
+
+### 离线校验
 
 ```powershell
 python -B m1/verify_loader.py <ScalerPhone.dll> <空目录>
@@ -141,6 +204,8 @@ python -B m1/build_records.py --verify-dual assets/records/phase-b
 python -B tools/build_release.py --dry-check
 node --test m1/ui/PhonePresentation.test.cjs m1/ui/PhoneView.test.cjs
 ```
+
+其中 `--dry-check` 需要第一人称动画资源。本源码快照里这批资源未公开（见「这份代码是什么」），因此该条命令在这里预期会失败；其余几条不受影响。
 
 ## 问题反馈
 
