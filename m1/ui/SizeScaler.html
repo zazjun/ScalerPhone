@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Size Scaler</title>
+  <style>
+    :root {
+      font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: transparent;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    [hidden] { display: none !important; }
+
+    /* ───────────── Theme tokens (FR-10) ───────────── */
+    .phone {
+      --accent: #6b7383;          /* primary hue: numbers, GROW, figure */
+      --accent-hi: #8d95a5;       /* gradient top */
+      --accent-lo: #525a69;       /* gradient bottom */
+      --ink: #3f4553;             /* body text on card */
+      --ink-soft: #7a808c;        /* secondary text */
+      --card-hi: #f3f3f5;
+      --card-lo: #e3e4e8;
+      --tint: rgba(107, 115, 131, 0.10);
+      --tint-strong: rgba(107, 115, 131, 0.18);
+      --glow: rgba(82, 90, 105, 0.30);
+      --ring: rgba(107, 115, 131, 0.38);
+    }
+    .phone[data-theme="pink"] {
+      --accent: #c41f5f;
+      --accent-hi: #e0558c;
+      --accent-lo: #9c1348;
+      --ink: #5a1530;
+      --ink-soft: #9a5f76;
+      --card-hi: #f7f1f3;
+      --card-lo: #e9e0e4;
+      --tint: rgba(196, 31, 95, 0.09);
+      --tint-strong: rgba(196, 31, 95, 0.16);
+      --glow: rgba(196, 31, 95, 0.34);
+      --ring: rgba(224, 85, 140, 0.42);
+    }
+    .phone[data-theme="blue"] {
+      --accent: #1f63c4;
+      --accent-hi: #4f8ee0;
+      --accent-lo: #144a9c;
+      --ink: #14335c;
+      --ink-soft: #5d7596;
+      --card-hi: #f1f4f8;
+      --card-lo: #e0e6ee;
+      --tint: rgba(31, 99, 196, 0.09);
+      --tint-strong: rgba(31, 99, 196, 0.16);
+      --glow: rgba(31, 99, 196, 0.32);
+      --ring: rgba(79, 142, 224, 0.42);
+    }
+
+    /* ───────────── Chassis (black flat-screen handset, ref. 5.jpg) ───────────── */
+    .phone {
+      position: fixed;
+      right: var(--margin-x, 3vw);
+      bottom: var(--margin-y, 4vh);
+      transform: scale(var(--hud-scale, 1));
+      transform-origin: bottom right;
+      width: 272px;
+      padding: 5px;
+      border-radius: 34px;
+      background: linear-gradient(160deg, #2b2c31 0%, #0d0d10 38%, #050506 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),   /* polished rim */
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        inset 0 0 0 2.5px #08080a,                   /* inner black lip */
+        0 18px 40px rgba(0, 0, 0, 0.55),
+        0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .phone[data-hud-corner="1"], .phone[data-hud-corner="3"] { left: var(--margin-x, 3vw); right: auto; }
+    .phone[data-hud-corner="2"], .phone[data-hud-corner="3"] { top: var(--margin-y, 4vh); bottom: auto; }
+    .phone[data-hud-corner="1"] { transform-origin: bottom left; }
+    .phone[data-hud-corner="2"] { transform-origin: top right; }
+    .phone[data-hud-corner="3"] { transform-origin: top left; }
+
+    /* side keys: volume rocker (left), power (right) */
+    .phone::before, .phone::after {
+      content: "";
+      position: absolute;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #3a3b42, #17181c);
+    }
+    .phone::before { left: -2.5px; top: 104px; height: 58px; }
+    .phone::after { right: -2.5px; top: 128px; height: 38px; }
+
+    .screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: var(--screen-h, 548px);
+      overflow: hidden;
+      border-radius: 29px;
+      background: #000;
+    }
+    /* soft glass sheen across the whole display */
+    .screen::after {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; right: 0; bottom: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 34%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    /* ───────────── Status bar + punch-hole camera ───────────── */
+    .status {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      padding: 4px 18px 0;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      font-variant-numeric: tabular-nums;
+    }
+    .camera {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      width: 11px;
+      height: 11px;
+      margin-left: -5.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, #3c4a6e 0, #141824 45%, #020203 72%);
+      box-shadow: 0 0 0 1.5px #111216, 0 0 0 2.5px rgba(255, 255, 255, 0.05);
+    }
+    .status-icons { width: 44px; height: 10px; }
+    #gameClock { font-variant-numeric: tabular-nums; }
+
+    /* ───────────── App bar ───────────── */
+    .appbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 16px 11px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      color: #fff;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    #appVersion {
+      margin-left: 4px;
+      color: #b8bfce;
+      font-size: 11px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .sex-tag {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      color: #fff;
+      background: linear-gradient(180deg, var(--accent-hi), var(--accent-lo));
+      box-shadow: 0 2px 6px var(--glow);
+    }
+
+    /* ───────────── Light app card ───────────── */
+    .card {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 0 4px;
+      padding: 14px 12px 12px;
+      border-radius: 22px;
+      text-align: center;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 85% 38% at 50% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, var(--card-hi) 0%, var(--card-lo) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    /* hero: big tabular number + name, centred like "Height: …m / Princess" */
+    .hero { flex-shrink: 0; }
+    .readout-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .readout {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .readout, .sex-tag, .captions span, .stage-empty-text, .action span, .status #gameClock {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sex-tag { flex-shrink: 1; }
+    .pill.emphasis { max-width: 55%; }
+    #writeStatus { max-width: 100%; }
+    .action { min-width: 0; padding-inline: 8px; }
+    .status #gameClock { max-width: 32%; }
+    .readout[data-size="long"] { font-size: 27px; }
+    .estimate {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--accent);
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+    .name {
+      margin-top: 4px;
+      max-width: 100%;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .phone[data-theme="neutral"] .name { color: var(--ink-soft); font-weight: 700; }
+
+    .pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      margin-top: 6px;
+      height: 19px;
+    }
+    .pill {
+      min-width: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--accent-lo);
+      background: var(--tint);
+    }
+    .pill.emphasis {
+      flex-shrink: 0;
+      color: #fff;
+      background: linear-gradient(180deg, var(--accent-hi), var(--accent-lo));
+      box-shadow: 0 2px 5px var(--glow);
+    }
+    #writeStatusRow { margin-top: 4px; }
+
+    /* ───────────── Comparison stage ───────────── */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 9px 0 8px;
+      padding: 10px 10px 6px;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse 70% 55% at 34% 72%, var(--tint-strong), rgba(255, 255, 255, 0) 70%),
+        rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    #stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .figures {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 10px;
+      align-items: end;
+      justify-items: center;
+    }
+    .ruler {
+      position: absolute;
+      left: 0; right: 0;
+      height: 0;
+      border-top: 1px dashed rgba(30, 36, 48, 0.10);
+    }
+    .ruler::before {
+      content: "";
+      position: absolute;
+      left: 0; top: -1px;
+      width: 6px;
+      border-top: 1.5px solid rgba(30, 36, 48, 0.22);
+    }
+    .ruler.r25 { bottom: 25%; }
+    .ruler.r50 { bottom: 50%; }
+    .ruler.r75 { bottom: 75%; }
+    .ruler.r100 { bottom: 100%; border-top-style: solid; border-top-color: rgba(30, 36, 48, 0.06); }
+
+    .figure {
+      position: relative;
+      display: block;
+      width: 0;
+      height: 0;
+      overflow: visible;
+    }
+    #targetFigure { filter: drop-shadow(0 4px 6px var(--glow)); }
+    .figure .feminine { display: none; }
+    .figure[data-sex="female"] .feminine { display: inline; }
+    .figure[data-sex="female"] .straight { display: none; }
+    #comparisonFigure { opacity: 0.85; }
+    .phone[data-player-comparison="true"] #comparisonFigure {
+      fill: url(#playerRefPaint);
+      opacity: 1;
+      filter: drop-shadow(0 3px 5px rgba(155, 93, 229, 0.32));
+    }
+
+    .captions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 10px;
+      justify-items: center;
+      margin-top: 0;
+      padding-top: 5px;
+      border-top: 1.5px solid rgba(30, 36, 48, 0.22);   /* shared ground line */
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--ink-soft);
+    }
+    #targetCaption { color: var(--accent); }
+    .phone[data-player-comparison="true"] #comparisonCaption { color: #6d28d9; }
+
+    .stage-empty {
+      position: absolute;
+      left: 0; top: 0; right: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      color: var(--ink-soft);
+    }
+    .ghost { width: 64px; height: 116px; opacity: 0.32; }
+    .stage-empty-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ───────────── Mode / step / goal strip ───────────── */
+    .motion-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 25px;
+      margin-bottom: 9px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(30, 36, 48, 0.055);
+      white-space: nowrap;
+    }
+    .motion-bar .pill {
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 1px 7px;
+    }
+    .motion-bar .pill.emphasis {
+      color: #fff;
+      background: linear-gradient(180deg, var(--accent-hi), var(--accent-lo));
+    }
+    .motion-sep {
+      flex-shrink: 0;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(30, 36, 48, 0.22);
+    }
+
+    /* ───────────── GROW / SHRINK (rounded like ref. GROW button) ───────────── */
+    .actions {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+    }
+    .action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      transition: transform 90ms ease, box-shadow 90ms ease, filter 90ms ease, background 90ms ease;
+    }
+    .action svg { width: 13px; height: 13px; flex-shrink: 0; }
+    #grow {
+      color: #fff;
+      background: linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 52%, var(--accent-lo) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 14px -5px var(--glow);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+    }
+    #shrink {
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 0 0 1.5px var(--tint-strong), 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    #grow[aria-disabled="true"], #shrink[aria-disabled="true"] {
+      color: rgba(30, 36, 48, 0.32);
+      background: rgba(30, 36, 48, 0.07);
+      box-shadow: none;
+      text-shadow: none;
+    }
+    #grow.active, #shrink.active {
+      transform: translateY(1px) scale(0.96);
+      filter: brightness(1.08);
+    }
+    #grow.active { box-shadow: 0 0 0 3px var(--ring), 0 6px 16px -3px var(--glow); }
+    #shrink.active {
+      color: #fff;
+      background: linear-gradient(180deg, var(--accent-hi), var(--accent-lo));
+      box-shadow: 0 0 0 3px var(--ring), 0 6px 16px -3px var(--glow);
+    }
+
+    /* ───────────── Android-style navigation keys (ref. 5.jpg) ───────────── */
+    .navbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      height: 34px;
+      padding: 0 34px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .navbar svg { width: 14px; height: 14px; }
+
+    @media (max-height: 640px) {
+      .phone { --screen-h: 470px; }
+      .readout { font-size: 30px; }
+    }
+    @media (max-height: 520px) {
+      .phone { --screen-h: 420px; }
+    }
+
+    /* ───────────── Preview gallery mode ───────────── */
+    .preview { color-scheme: dark; }
+    .preview, .preview body { background: transparent; }
+    .preview .phone {
+      left: 50%;
+      top: 8px;
+      right: auto;
+      bottom: auto;
+      transform: translateX(-50%) scale(var(--hud-scale, 1));
+      transform-origin: top center;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" id="phone" data-theme="neutral" aria-label="Size Scaler" hidden>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <linearGradient id="figurePaint" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200">
+          <stop offset="0%" style="stop-color:var(--accent-hi)"/>
+          <stop offset="55%" style="stop-color:var(--accent)"/>
+          <stop offset="100%" style="stop-color:var(--accent-lo)"/>
+        </linearGradient>
+        <linearGradient id="refPaint" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200">
+          <stop offset="0%" stop-color="#b9bec8"/>
+          <stop offset="100%" stop-color="#8e95a2"/>
+        </linearGradient>
+        <linearGradient id="playerRefPaint" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200">
+          <stop offset="0%" stop-color="#b77cff"/>
+          <stop offset="55%" stop-color="#9b5de5"/>
+          <stop offset="100%" stop-color="#6d28d9"/>
+        </linearGradient>
+        <!-- Cohesive rounded cartoon pictogram silhouettes (ref. 5.jpg), viewBox 0 0 110 200, axis x=55 -->
+        <g id="feminineShape">
+          <circle cx="55" cy="20" r="16.5"/>
+          <path d="M42 42H68Q75 42 77 49C75 64 74 72 76 80L89 123Q90.5 130 83.5 130H26.5Q19.5 130 21 123L34 80C36 72 35 64 33 49Q35 42 42 42Z"/>
+          <path d="M36 44Q28 43 25 51L13 94Q11.5 100.5 17 102.5Q22.5 104 24.5 97.5L35 60Z"/>
+          <path d="M74 44Q82 43 85 51L97 94Q98.5 100.5 93 102.5Q87.5 104 85.5 97.5L75 60Z"/>
+          <rect x="39" y="124" width="12.5" height="75" rx="6.25"/>
+          <rect x="58.5" y="124" width="12.5" height="75" rx="6.25"/>
+        </g>
+        <g id="straightShape">
+          <circle cx="55" cy="20" r="16.5"/>
+          <path d="M36 42H74Q82 42 82 51V110Q82 117 75 117H35Q28 117 28 110V51Q28 42 36 42Z"/>
+          <path d="M33 44Q24 44 22 52L16 98Q15 104.5 21 105.5Q26.5 106 27.5 99.5L33 60Z"/>
+          <path d="M77 44Q86 44 88 52L94 98Q95 104.5 89 105.5Q83.5 106 82.5 99.5L77 60Z"/>
+          <rect x="35" y="110" width="16" height="89" rx="8"/>
+          <rect x="59" y="110" width="16" height="89" rx="8"/>
+        </g>
+      </defs>
+    </svg>
+
+    <div class="screen">
+      <div class="status" aria-hidden="true">
+        <span id="gameClock"></span>
+        <i class="camera"></i>
+        <svg class="status-icons" viewBox="0 0 44 10" fill="none">
+          <clipPath id="networkSlot"><rect width="11" height="10"/></clipPath>
+          <text id="network" clip-path="url(#networkSlot)" x="0" y="8.4" font-size="7.6" font-weight="700" fill="currentColor" font-family="Segoe UI, sans-serif"></text>
+          <rect x="11" y="6" width="1.8" height="3" rx="0.6" fill="currentColor"/>
+          <rect x="13.8" y="4.4" width="1.8" height="4.6" rx="0.6" fill="currentColor"/>
+          <rect x="16.6" y="2.8" width="1.8" height="6.2" rx="0.6" fill="currentColor"/>
+          <rect x="19.4" y="1.2" width="1.8" height="7.8" rx="0.6" fill="currentColor"/>
+          <rect x="26.5" y="1.5" width="14" height="7" rx="2" stroke="currentColor" stroke-width="1"/>
+          <rect x="28" y="3" width="9.6" height="4" rx="0.9" fill="currentColor"/>
+          <path d="M42 4v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <header class="appbar">
+        <h1>Size Scaler <span id="appVersion" hidden></span></h1>
+        <span class="sex-tag" id="sexBadge" hidden></span>
+      </header>
+
+      <section class="card">
+        <div class="hero">
+          <div class="readout-row">
+            <div class="readout" id="readout"></div>
+            <div class="estimate" id="heightEstimate" hidden></div>
+          </div>
+          <div class="name" id="targetName"></div>
+          <div class="pills" id="limits">
+            <span class="pill" id="limitPrimary" hidden></span>
+            <span class="pill" id="limitSecondary" hidden></span>
+            <span class="pill emphasis" id="atLimit" hidden></span>
+          </div>
+          <div class="pills" id="writeStatusRow" hidden><span class="pill emphasis" id="writeStatus"></span></div>
+        </div>
+
+        <div class="stage" id="stageWrap">
+          <div id="stage" role="group">
+            <div class="figures" id="figures" aria-hidden="true">
+              <i class="ruler r25"></i><i class="ruler r50"></i><i class="ruler r75"></i><i class="ruler r100"></i>
+              <svg class="figure" id="targetFigure" viewBox="0 0 110 200" preserveAspectRatio="xMidYMax meet" fill="url(#figurePaint)">
+                <use class="feminine" href="#feminineShape" xlink:href="#feminineShape"/>
+                <use class="straight" href="#straightShape" xlink:href="#straightShape"/>
+              </svg>
+              <svg class="figure comparison" id="comparisonFigure" viewBox="0 0 110 200" preserveAspectRatio="xMidYMax meet" fill="url(#refPaint)">
+                <use class="feminine" href="#feminineShape" xlink:href="#feminineShape"/>
+                <use class="straight" href="#straightShape" xlink:href="#straightShape"/>
+              </svg>
+            </div>
+            <div class="captions">
+              <span id="targetCaption"></span>
+              <span id="comparisonCaption"></span>
+            </div>
+          </div>
+
+          <div class="stage-empty" id="stageEmpty" hidden>
+            <svg class="ghost" viewBox="0 0 110 200" fill="currentColor" aria-hidden="true">
+              <use href="#straightShape" xlink:href="#straightShape"/>
+            </svg>
+            <div class="stage-empty-text" id="emptyHint"></div>
+          </div>
+        </div>
+
+        <div class="motion-bar" id="motion">
+          <span class="pill" id="modeBadge"></span>
+          <i class="motion-sep" id="sepStep" hidden></i>
+          <span class="pill" id="stepBadge" hidden></span>
+          <i class="motion-sep" id="sepGoal" hidden></i>
+          <span class="pill" id="goalBadge" hidden></span>
+        </div>
+
+        <div class="actions">
+          <span class="action" id="grow">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 13V3.4M3.8 7.4L8 3.2l4.2 4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="growLabel"></span>
+          </span>
+          <span class="action" id="shrink">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3v9.6M3.8 8.6L8 12.8l4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="shrinkLabel"></span>
+          </span>
+        </div>
+      </section>
+
+      <nav class="navbar" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4.5 4v8M8 4v8M11.5 4v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="10" rx="3.6" stroke="currentColor" stroke-width="1.5"/></svg>
+        <svg viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </nav>
+    </div>
+  </main>
+
+  <script src="PhonePresentation.js"></script>
+  <script src="PhoneView.js"></script>
+  <script>
+    if (location.hash === "#preview" && window.parent !== window) {
+      document.documentElement.classList.add("preview");
+      window.addEventListener("message", (event) => {
+        if (event.source === window.parent && typeof event.data === "string") window.scalerPhoneRender(event.data);
+      });
+    }
+  </script>
+</body>
+</html>

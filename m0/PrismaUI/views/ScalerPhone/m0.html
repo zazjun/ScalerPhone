@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Size Scaler</title>
+  <style>
+    :root {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      --ink: #97164b;
+      --accent: #bc2366;
+      --surface: #fff3f7;
+    }
+    :root[data-theme="blue"] {
+      --ink: #194781;
+      --accent: #2966a8;
+      --surface: #eef5ff;
+    }
+    :root[data-demo] { background: #24313b; }
+    body { margin: 0; background: transparent; }
+    [hidden] { display: none !important; }
+    #phone {
+      position: fixed;
+      right: max(18px, 2.1vw);
+      bottom: max(18px, 3vh);
+      width: min(28vw, 26vh, 300px);
+      padding: 2px;
+      box-sizing: border-box;
+      border-radius: 27px;
+      border: 2px solid #373842;
+      background: #15151d;
+      color: #f4f3f7;
+      box-shadow: 0 7px 19px #0008;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    header {
+      position: relative;
+      padding: 13px 16px 12px;
+      background: #1e202c;
+      border-radius: 22px 22px 0 0;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 47%;
+      width: 6%;
+      height: 3px;
+      background: #858595;
+      border-radius: 99px;
+    }
+    .context { margin: 5px 0 3px; color: #c3c7d2; font-size: 12px; }
+    h1 { margin: 0; font-size: min(3.1vh, 33px); line-height: 1.11; font-weight: 800; }
+    .content {
+      box-sizing: border-box;
+      min-height: 37vh;
+      padding: min(2.4vh, 23px) 14px 12px;
+      border-radius: 19px 19px 5px 5px;
+      text-align: center;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    #height { margin: 0 0 4px; font-size: min(2.4vh, 27px); font-weight: 800; line-height: 1.15; }
+    #name {
+      margin: 0;
+      font-size: min(1.85vh, 21px);
+      font-weight: 700;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .figure {
+      position: relative;
+      width: min(14vh, 158px);
+      height: min(19vh, 214px);
+      margin: min(1.4vh, 16px) auto min(1.2vh, 13px);
+      color: var(--accent);
+    }
+    .head {
+      position: absolute;
+      top: 0;
+      left: 35%;
+      width: 30%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .body {
+      position: absolute;
+      inset: 27% 0 0;
+      background: currentColor;
+      clip-path: polygon(32% 1%, 68% 1%, 78% 9%, 91% 49%, 87% 55%, 79% 54%, 68% 24%, 66% 24%,
+        79% 69%, 63% 69%, 63% 94%, 60% 99%, 53% 99%, 51% 94%, 51% 69%, 49% 69%, 49% 94%,
+        47% 99%, 40% 99%, 37% 94%, 37% 69%, 21% 69%, 34% 24%, 32% 24%, 21% 54%, 13% 55%, 9% 49%, 22% 9%);
+    }
+    [data-theme="blue"] .body {
+      clip-path: polygon(31% 1%, 69% 1%, 79% 9%, 88% 57%, 82% 62%, 75% 58%, 68% 24%, 66% 24%,
+        66% 94%, 63% 99%, 54% 99%, 51% 94%, 51% 55%, 49% 55%, 49% 94%, 46% 99%, 37% 99%,
+        34% 94%, 34% 24%, 32% 24%, 25% 58%, 18% 62%, 12% 57%, 21% 9%);
+    }
+    .detail { min-height: 2.65em; margin: 0 0 9px; font-size: min(1.45vh, 16px); line-height: 1.36; }
+    .grow {
+      display: inline-block;
+      margin: 0;
+      padding: 6px 22px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: min(1.95vh, 23px);
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+    footer { display: flex; justify-content: center; padding: 10px; }
+    footer::before { content: ""; width: 27%; height: 3px; border-radius: 99px; background: #888996; }
+  </style>
+</head>
+<body>
+  <main id="phone" hidden>
+    <header>
+      <div class="context" id="context">M0 诊断</div>
+      <h1>Size Scaler</h1>
+    </header>
+    <section class="content" aria-label="体型采样">
+      <p id="height"></p>
+      <p id="name"></p>
+      <div class="figure" aria-hidden="true"><div class="head"></div><div class="body"></div></div>
+      <p class="detail" id="detail"></p>
+      <p class="grow">GROW</p>
+    </section>
+    <footer aria-hidden="true"></footer>
+  </main>
+  <script>
+    "use strict";
+    const root = document.documentElement;
+    const phone = document.getElementById("phone");
+
+    function render(theme, context, height, name, detail) {
+      root.dataset.theme = theme === "blue" ? "blue" : "pink";
+      document.getElementById("context").textContent = context;
+      document.getElementById("height").textContent = height;
+      document.getElementById("name").textContent = name;
+      document.getElementById("detail").textContent = detail;
+      phone.hidden = false;
+    }
+
+    window.scalerPhoneObserve = (sample) => {
+      const [theme, scale, count, perspective, serial, maxScale] = sample.split("|");
+      if (!/^\d+\.\d{2}$/.test(scale) || !/^\d+$/.test(count) || !/^[13]P$/.test(perspective) || !/^\d+$/.test(serial)) return;
+      const limit = /^\d+\.\d{5}$/.test(maxScale) ? " · GTS 上限 " + Number(maxScale).toFixed(2) + "×"
+        : (maxScale === "unknown" ? " · GTS 上限未知" : "");
+      render(theme, "M0 · " + perspective, "身高未知", "玩家采样", "原生 GetScale " + scale + "   滚轮 " + count + limit);
+      requestAnimationFrame(() => {
+        if (typeof window.scalerPhoneAck === "function" && phone.getBoundingClientRect().height > 0) {
+          window.scalerPhoneAck(serial);
+        }
+      });
+    };
+
+    if (location.hash === "#pink" || location.hash === "#blue") {
+      const blue = location.hash === "#blue";
+      root.dataset.demo = "";
+      render(blue ? "blue" : "pink", "M0 浏览器演示",
+        blue ? "身高 2.11 m" : "身高 3.42 m",
+        blue ? "安卡诺" : "法劳达",
+        blue ? "1.08×   步长 0.10×   即时" : "1.75×   步长 0.10×   平滑");
+    }
+  </script>
+</body>
+</html>
