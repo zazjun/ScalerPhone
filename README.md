@@ -1,5 +1,3 @@
-<!-- Screenshot slot: add a real in-game capture here when one is approved for release. -->
-
 # Size Scaler – Smartphone
 
 **Resize characters in Skyrim through an interactive, fully equipable smartphone.**
@@ -26,11 +24,11 @@ The smartphone uses a non-combat targeting mechanism designed to select characte
 ## Compatibility
 
 | Game runtime | SKSE |
-| --- | --- |
+|---|---|
 | Skyrim SE 1.5.97 | SKSE 2.0.20 |
 | Skyrim AE 1.6.1170 | SKSE 2.2.6 |
 
-These are the currently targeted game runtimes. Verification status per runtime is documented in [Known Limitations](docs/KNOWN_LIMITATIONS.md).
+These are the currently targeted game runtimes. The complete compatibility test matrix is documented separately.
 
 ## Requirements
 
@@ -59,7 +57,7 @@ GTS is not required.
 The phone follows Skyrim's configured control mappings.
 
 | Action | Default control |
-| --- | --- |
+|---|---|
 | Remote targeting — right hand | Left mouse button |
 | Remote targeting — left hand | Right mouse button |
 | Manual target binding | `;` |
@@ -74,7 +72,7 @@ See the [User Guide](docs/User_Guide.md) for installation, detailed controls and
 
 **Version 1.0.0 — Release Candidate 3**
 
-The project is preparing for its first public release.
+The project is currently preparing for its first public release.
 
 This repository contains the corresponding source snapshot, technical documentation and distributable project assets. Compiled installation packages will be made available upon formal release.
 
@@ -100,7 +98,7 @@ See [Building from Source](docs/BUILDING.md) for the required toolchain, depende
 ## Documentation
 
 | Document | Description |
-| --- | --- |
+|---|---|
 | [User Guide](docs/User_Guide.md) | Installation, controls and configuration |
 | [Building from Source](docs/BUILDING.md) | Developer setup and build requirements |
 | [Known Limitations](docs/KNOWN_LIMITATIONS.md) | Compatibility and verification notes |
@@ -115,11 +113,11 @@ Special thanks to the developers and contributors behind SKSE, CommonLibSSE-NG, 
 
 Detailed credits and third-party licensing information are available in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## AI Disclosure
+## AI-Assisted Development
 
-This project is author-directed and extensively developed using AI coding tools. Product design, feature decisions and in-game testing are directed by the author; the majority of the implementation — plugin code, HUD, tooling and documentation — was produced by AI agents working from those directions.
+This project is author-directed and extensively developed using AI coding tools. Product design, feature decisions and in-game testing are directed by the author, with substantial AI-generated implementation and documentation.
 
-Tagged **AI-Generated Content** under the Nexus Mods disclosure categories. See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the full statement.
+See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the full disclosure.
 
 ## License
 
