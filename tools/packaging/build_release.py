@@ -177,6 +177,8 @@ def input_files(build_dir, esp_dir, scripts_dir=POWER_SCRIPTS):
         **{f"{MESHES}/{name}": assets / MESHES / name for name in HANDSETS},
         **{name: REPO / "assets/animations/1p_dagger" / name for name in DAGGER_OAR_FILES},
         USER_GUIDE: REPO / "docs/User_Guide.md",
+        "LICENSE": REPO / "LICENSE",
+        "NOTICE": REPO / "NOTICE",
         "Translation_Guide.md": REPO / "docs/Translation_Guide.md",
         "CHANGELOG.md": REPO / "CHANGELOG.md",
         "THIRD_PARTY_NOTICES.md": REPO / "THIRD_PARTY_NOTICES.md",

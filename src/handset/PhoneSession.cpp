@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 #include "RuntimeState.h"
 #include "DynamicScreenBridge.h"
 #if defined(SCALERPHONE_M5_PROBE)

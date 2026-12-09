@@ -164,9 +164,9 @@ ScalerPhone 是一个由作者主导、借助 AI 辅助开发的项目。
 
 ## 许可
 
-本项目源码公开供查阅，目前尚未授予开源许可证。
+本项目自主编写的代码及 [NOTICE](NOTICE) 列明的原创材料采用 [Apache License 2.0](LICENSE) 许可证。
 
-第三方组件及资源仍遵循各自的许可条款。
+第三方组件及资源仍遵循各自的许可与分发条款，详情参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 

@@ -4,13 +4,26 @@ This file covers everything Size Scaler – Smartphone (internal name `ScalerPho
 
 License texts ship with the mod archive under `Notices/`. Where a component is not redistributed, only attribution is owed.
 
+## Project license and exceptions
+
+[LICENSE](LICENSE) contains the Apache License 2.0 text. [NOTICE](NOTICE) lists the project-authored scope and the eight included original handset assets. This license does not cover Skyrim records (.esp/.espENG), Skyrim-derived animation (.hkx), game content, or materials outside the project's rights.
+
+| File or dependency | Scope and provenance |
+| --- | --- |
+| `src/integration/abi/GTSScaleV1.h` | Adapted declarations from [GTS](https://github.com/Sermitse/GTS_Plugin/tree/ddc259f76babaf83ced5176c9fd8bef737c08de2), API blob `989eea732d6d52b974a6c49834e0338a4c380bef`. Retains upstream Apache 2.0 and the notice in `distribution/notices/GTS-Apache-2.0.txt`. |
+| `src/integration/abi/PrismaViewV1.h` | Reduced declarations for the modder-facing [Prisma UI 1.4.1 interface](https://github.com/PrismaUI-SKSE/framework/blob/8594d7762a91635f40df9dde5bd4acd87fc71777/src/PrismaUI_API.h). External framework terms apply; the framework and its runtime are not bundled. |
+| [CommonLibSSE-NG-GTS](https://github.com/Arial6502/CommonLibSSE-NG-GTS/blob/9d252878efe8e8e9f14f6a378f7f87a8dc7af0ce/LICENSE) | Linked MIT library, local GTS fork package 3.6.2 at the pinned commit. Original notices are kept; SKSE and Address Library are installed separately. |
+| SKSE Menu Framework / Open Animation Replacer | External runtimes. ScalerPhone calls the menu's exported API and provides its own OAR configuration; no framework implementation is bundled. |
+| nifly / PyNifly | GPL-3.0 development tools only. No nifly-linked executable or PyNifly add-on is included in the plugin, source snapshot or player archive. |
+| Skyrim-derived clips and records | The project supplies record definitions separately from Skyrim's master files; Apache 2.0 is not granted over the ESP/ESPENG binaries. First-person HKX remains excluded from GitHub pending redistribution clarification. |
+
 ## 1. Code compiled into `ScalerPhone.dll`
 
 These are statically linked into the shipped plugin. Their licenses require the copyright notice and permission text to travel with the binary, which is why `Notices/` exists.
 
 | Component | Version / provenance | License | Obligation |
 | --- | --- | --- | --- |
-| [CommonLibSSE-NG](https://github.com/BingusEx/CommonLibSSE-NG-GTS) (GTS fork) | vcpkg `x64-windows-static-md`, pinned commit `9d252878efe8e8e9f14f6a378f7f87a8dc7af0ce` | MIT, © 2018 Ryan-rsm-McKenzie | Notice + license text → `Notices/commonlibsse-ng-gts.txt` |
+| [CommonLibSSE-NG](https://github.com/Arial6502/CommonLibSSE-NG-GTS) (GTS fork) | vcpkg `x64-windows-static-md`, pinned commit `9d252878efe8e8e9f14f6a378f7f87a8dc7af0ce` | MIT, © 2018 Ryan-rsm-McKenzie | Notice + license text → `Notices/commonlibsse-ng-gts.txt` |
 | [zlib](https://www.zlib.net/) | 1.4, built in-tree as `ScalerPhone_Inflate` | zlib license, © 1995–2026 Jean-loup Gailly and Mark Adler | Notice + license text → `Notices/zlib.txt` |
 | [{fmt}](https://github.com/fmtlib/fmt) | 12.1.0, pulled in by CommonLibSSE | MIT, © 2012–present Victor Zverovich | Notice + license text → `Notices/fmt.txt` |
 | [spdlog](https://github.com/gabime/spdlog) | 1.17.0, pulled in by CommonLibSSE | MIT, © 2016–present Gabi Melman and contributors | Notice + license text → `Notices/spdlog.txt` |
@@ -114,7 +127,7 @@ That file's note was updated on the same date to carry the confirmation, so the 
 
 ### 5.3 Project licence
 
-No open-source licence is planned, and none is granted by publishing this source. A free-personal-use statement covering only the material the project actually owns has been drafted for the author's approval; it is not in force and is not distributed. Third-party components keep their own licences. The vanilla-derived animations are explicitly excluded from any project copyright claim.
+See the project license and exceptions above. Third-party components keep their own licenses; no Skyrim-derived animation is relicensed.
 
 Not having an open-source licence is a choice, not a defect: the mod can be published and supported without one.
 

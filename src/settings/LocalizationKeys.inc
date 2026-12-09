@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // ScalerPhone string symbols and the compiled English fallback.
 SCALER_TEXT(common_help, "(?)")
 SCALER_TEXT(common_unknown, "Unknown")

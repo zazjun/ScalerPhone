@@ -162,9 +162,9 @@ See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the full disclosure.
 
 ## License
 
-The source code is available for public viewing. No open-source license has been granted at this time.
+Project-authored code and materials identified in [NOTICE](NOTICE) are licensed under the [Apache License 2.0](LICENSE).
 
-Third-party components and assets remain subject to their respective license terms.
+Third-party components and assets remain subject to their respective licenses and distribution terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
 ---
 
