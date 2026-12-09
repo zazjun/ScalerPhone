@@ -1,34 +1,49 @@
 # Size Scaler – Smartphone
 
-**Resize characters in Skyrim through an interactive, fully equipable smartphone.**
+[简体中文](README.zh-CN.md)
 
-Size Scaler – Smartphone brings a modern handheld device into Skyrim, combining remote character targeting, real-time size control, a dedicated phone HUD, and a dynamic physical screen.
+**A smartphone for Skyrim. Character size, at your fingertips.**
 
-Designed as a standalone mod with optional Giantess Mod (GTS / SizeMatter NG) integration.
+Size Scaler – Smartphone brings an interactive, equippable smartphone into Skyrim, combining remote character targeting, precise size control, a dedicated phone HUD, and a live physical screen.
+
+Originally created to complement [Giantess Mod / SizeMatter NG (GTS)](https://github.com/Sermitse/GTS_Plugin), ScalerPhone offers a dedicated way to interact with character size, turning scaling into a more intuitive and immersive part of gameplay.
+
+**Designed for GTS gameplay. Built to work independently.**
 
 ## Features
 
-- **Physical smartphone** — Equip the device in either hand, with a dynamic screen and custom first-person grip support.
-- **Remote targeting** — Aim at a character and bind them instantly using the corresponding hand's attack input while the phone HUD is active.
-- **Real-time phone HUD** — View the selected character, size multiplier, estimated height, scaling limits and active backend.
-- **Flexible size control** — Grow or shrink characters using instant, smooth or delayed scaling modes.
+- **Physical smartphone** — Equip the handset in either hand, with a live screen and custom first-person grips.
+- **Remote targeting** — Aim at a character and bind them using the attack input of the hand holding the phone.
+- **Real-time phone HUD** — View the selected character, current size multiplier, estimated height, scaling limits, and active backend.
+- **Flexible size control** — Grow or shrink characters using instant, smooth, or delayed scaling, with configurable increments and limits.
 - **Size restoration** — Restore a character's natural size or reset their multiplier to 1.00×.
-- **Persistent target binding** — Retain target information and scaling state across save reloads.
-- **Standalone scaling** — Works without GTS through Skyrim's native `SetScale` functionality.
-- **Optional GTS integration** — Supports compatible SizeMatter NG builds and their personal scaling limits.
-- **Customisable controls** — The **Scaler Phone** menu groups hotkeys, display, scaling and target settings. The HUD and live handset screen share a 12/24-hour clock setting.
+- **Persistent target binding** — Retain the selected target and scaling information across save reloads.
+- **Synchronised displays** — The phone HUD and physical handset screen reflect the same information and respond to changes in real time.
+- **GTS integration** — Work with compatible SizeMatter NG builds while respecting their personal scaling limits.
+- **Standalone scaling** — Resize characters without GTS through Skyrim's native `SetScale` functionality.
+- **Customisable settings** — Configure controls, display preferences, scaling behaviour, and target management through the **Scaler Phone** settings menu.
 - **Multilingual support** — English and Simplified Chinese, with support for additional language files.
 
-The smartphone uses a non-combat targeting mechanism designed to select characters without dealing damage, casting spells or consuming combat resources.
+Targeting is non-combat: selecting a character does not deal damage, cast spells, or consume combat resources.
+
+## Design Philosophy
+
+ScalerPhone began as a personal project inspired by the gameplay of GTS.
+
+GTS provides a rich foundation for size-related mechanics and interactions. ScalerPhone complements that experience by focusing on how players control character size, offering a dedicated in-game device instead of relying solely on console commands or configuration menus.
+
+Following the female-focused design direction of GTS, character growth is limited to female characters by default. This preference is configurable, allowing players to tailor the experience to their own playstyle.
+
+Although its origins are rooted in GTS, ScalerPhone is an independently developed mod. Its native scaling backend allows it to serve both the GTS community and players looking for a standalone character-scaling tool.
 
 ## Compatibility
 
 | Game runtime | SKSE |
-|---|---|
+| --- | --- |
 | Skyrim SE 1.5.97 | SKSE 2.0.20 |
 | Skyrim AE 1.6.1170 | SKSE 2.2.6 |
 
-These are the currently targeted game runtimes. The complete compatibility test matrix is documented separately.
+These are the currently targeted game runtimes. Detailed compatibility and verification information is available in the [Known Limitations](docs/KNOWN_LIMITATIONS.md).
 
 ## Requirements
 
@@ -40,90 +55,116 @@ These are the currently targeted game runtimes. The complete compatibility test 
 
 ### Optional
 
-- [SKSE Menu Framework](https://github.com/QTR-Modding/SKSE-Menu-Framework-3) — In-game settings (3.14 or later in the 3.x series).
+- [SKSE Menu Framework](https://github.com/QTR-Modding/SKSE-Menu-Framework-3) — In-game settings menu. Version 3.14 or later in the 3.x series.
 - [Open Animation Replacer](https://github.com/ersh1/OpenAnimationReplacer) — Custom first-person smartphone grips.
-- [Giantess Mod / SizeMatter NG](https://github.com/Sermitse/GTS_Plugin) — GTS-aware scaling.
+- [Giantess Mod / SizeMatter NG](https://github.com/Sermitse/GTS_Plugin) — Integrated size control using the GTS scaling backend.
 
-GTS is not required.
+GTS integration is optional. ScalerPhone works independently without it.
 
 ## How It Works
 
 1. Equip the smartphone in either hand.
 2. Open the phone HUD.
-3. Aim at a character and use the corresponding hand's attack input to bind the target.
+3. Aim at a character and use the attack input of the corresponding hand to bind the target.
 4. Adjust the character's size using the mouse wheel or directional keys.
-5. Restore their original size whenever needed.
+5. Restore their size whenever needed.
 
-The phone follows Skyrim's configured control mappings.
+The smartphone follows Skyrim's configured control mappings.
+
+### Default Controls
 
 | Action | Default control |
-|---|---|
+| --- | --- |
 | Remote targeting — right hand | Left mouse button |
 | Remote targeting — left hand | Right mouse button |
 | Manual target binding | `;` |
 | Grow / shrink | Mouse wheel or `↑` / `↓` |
 | Change scaling increment | `→` |
 | Unbind target | `←` |
-| Restore size | Physical apostrophe key on common layouts (shown as `/` in settings) |
+| Restore size | Physical apostrophe key on common keyboard layouts (displayed as `/` in settings) |
 
-See the [User Guide](docs/User_Guide.md) for installation, detailed controls and configuration.
+### Personalise Your Experience
+
+The **Scaler Phone** settings menu allows you to adjust the experience to your preferences, including:
+
+- Custom hotkeys and input behaviour
+- Instant, smooth, and delayed scaling
+- Scaling increments, speed, and size limits
+- Character growth permissions
+- HUD size and display preferences
+- Metric and imperial height units
+- 12-hour and 24-hour time formats
+- Interface language
+- Scaling backend and target management
+
+Settings can also be configured through the user INI file.
+
+See the [User Guide](docs/User_Guide.md) for installation, detailed controls, and configuration.
 
 ## Release Status
 
 **Version 1.0.0 — Release Candidate 5**
 
-RC5 is the current playtested candidate. The first public release is still in preparation.
+RC5 is the current playtested candidate, and the first public release is in preparation.
 
-This repository contains the corresponding source snapshot, technical documentation and distributable project assets. No installer is attached to this candidate source snapshot.
+This repository contains the corresponding source code, technical documentation, development tools, and distributable project assets.
 
-Custom first-person animations are currently excluded from this repository pending redistribution clarification.
+The installer is not currently included in this source snapshot. Custom first-person animations are also excluded pending clarification of their redistribution status.
 
 ## Development
 
 ScalerPhone is implemented as a native SKSE plugin with a Prisma UI front end.
 
-The project includes:
+The project brings together:
 
 - C++ runtime and scaling systems
+- Native and GTS scaling backends
 - Papyrus integration
 - HTML and JavaScript phone interface
+- Dynamic physical screen rendering
 - Mesh and texture generation tools
-- Localisation resources
+- Extensible localisation resources
 - Automated tests and verification tools
 
 The primary plugin build entry point is `m1/CMakeLists.txt`.
 
-See [Building from Source](docs/BUILDING.md) for the required toolchain, dependency layout and current build limitations.
+See [Building from Source](docs/BUILDING.md) for the toolchain, dependencies, and current build requirements.
 
 ## Documentation
 
 | Document | Description |
-|---|---|
-| [User Guide](docs/User_Guide.md) | Installation, controls and configuration |
+| --- | --- |
+| [User Guide](docs/User_Guide.md) | Installation, controls, and configuration |
 | [Building from Source](docs/BUILDING.md) | Developer setup and build requirements |
 | [Known Limitations](docs/KNOWN_LIMITATIONS.md) | Compatibility and verification notes |
 | [Translation Guide](docs/Translation_Guide.md) | Language support and translation |
 | [Changelog](CHANGELOG.md) | Version history |
-| [Third-Party Notices](THIRD_PARTY_NOTICES.md) | Dependencies and asset attribution |
+| [Third-Party Notices](THIRD_PARTY_NOTICES.md) | Dependencies, credits, and asset attribution |
 | [AI Disclosure](AI_DISCLOSURE.md) | AI involvement in development |
 
 ## Credits
 
-Special thanks to the developers and contributors behind SKSE, CommonLibSSE-NG, Prisma UI, Open Animation Replacer, SKSE Menu Framework, Giantess Mod, nifly and PyNifly.
+Special thanks to the [Giantess Mod / SizeMatter NG](https://github.com/Sermitse/GTS_Plugin) team for creating the gameplay that inspired this project.
+
+Thanks also to the developers and contributors behind SKSE, CommonLibSSE-NG, Prisma UI, Open Animation Replacer, SKSE Menu Framework, nifly, and PyNifly.
+
+ScalerPhone is made possible by the tools, knowledge, and contributions shared throughout the Skyrim modding community.
 
 Detailed credits and third-party licensing information are available in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## AI-Assisted Development
 
-This project is author-directed and extensively developed using AI coding tools. Product design, feature decisions and in-game testing are directed by the author, with substantial AI-generated implementation and documentation.
+ScalerPhone is an author-directed, AI-assisted project.
+
+Its concept, product design, feature decisions, and in-game testing are directed by the author, with substantial assistance from AI coding tools in implementation, testing, and documentation.
 
 See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the full disclosure.
 
 ## License
 
-No open-source license has been granted at this time. Third-party components and assets remain subject to their respective terms.
+The source code is available for public viewing. No open-source license has been granted at this time.
 
-THIS MOD IS NOT MADE, GUARANTEED OR SUPPORTED BY ZENIMAX OR ITS AFFILIATES.
+Third-party components and assets remain subject to their respective license terms.
 
 ---
 
