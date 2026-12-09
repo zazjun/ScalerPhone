@@ -29,12 +29,12 @@ Phase B 的两个语言版本均把 `ScalerPhone.esp` 的 WEAP `0x000800` 定义
 
 ## 重建与回读
 
-`tools/build_1p_staff_anims.py` 以只读方式加载动画归档的 r11 拟合及原版 BSA。它把每条 Staff 原片按原始帧数和时长取样，以 SE64 interleaved HKX 输出。左右各授权 21 条旋转轨，只有对应的 `Weapon` 或 `Shield` 允许平移。回读验证两条相机轨、对侧及其他受保护旋转和平移，核对全部缩放和绑定、浮点轨、注释及 root motion。左拇指按归档记录的 1P 手部 NIF 原始蒙皮逐帧测量。723 个左手帧中，拇指顶点进入 case、拇指穿越玻璃、指尖与 case 三角重叠的计数均为零，指尖到 case 的最小距离为 0.302625 模型单位。
+`tools/asset_pipeline/animation/build_1p_staff_anims.py` 以只读方式加载动画归档的 r11 拟合及原版 BSA。它把每条 Staff 原片按原始帧数和时长取样，以 SE64 interleaved HKX 输出。左右各授权 21 条旋转轨，只有对应的 `Weapon` 或 `Shield` 允许平移。回读验证两条相机轨、对侧及其他受保护旋转和平移，核对全部缩放和绑定、浮点轨、注释及 root motion。左拇指按归档记录的 1P 手部 NIF 原始蒙皮逐帧测量。723 个左手帧中，拇指顶点进入 case、拇指穿越玻璃、指尖与 case 三角重叠的计数均为零，指尖到 case 的最小距离为 0.302625 模型单位。
 
 在 ScalerPhone 源码目录执行以下命令。去掉 `-- --verify-only` 会重新生成并逐片验证，再发布到 Phase C 目录。
 
 ```powershell
-& blender -b --factory-startup --python-exit-code 5 --python tools/build_1p_staff_anims.py -- --verify-only
+& blender -b --factory-startup --python-exit-code 5 --python tools/asset_pipeline/animation/build_1p_staff_anims.py -- --verify-only
 ```
 
 OAR 根路径为 `meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/`。子模组优先级为右 100、左 101。条件为 `IsForm(Skyrim.esm | 14)` 与 `IsEquipped(ScalerPhone.esp | 800, Left hand)`，`Left hand` 在右手为 `false`、左手为 `true`。全部三个配置均通过 UTF-8 JSON 和路径校验。

@@ -126,7 +126,7 @@ The project brings together:
 - Extensible localisation resources
 - Automated tests and verification tools
 
-The primary plugin build entry point is `m1/CMakeLists.txt`.
+The primary plugin build entry point is [root CMakeLists.txt](CMakeLists.txt).
 
 See [Building from Source](docs/BUILDING.md) for the toolchain, dependencies, and current build requirements.
 

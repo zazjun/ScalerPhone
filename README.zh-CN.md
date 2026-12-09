@@ -128,7 +128,7 @@ ScalerPhone 采用原生 SKSE 插件架构，并通过 Prisma UI 实现手机交
 - 可扩展的多语言资源
 - 自动化测试及验证工具
 
-主要插件构建入口为 `m1/CMakeLists.txt`。
+主要插件构建入口为 [根目录 CMakeLists.txt](CMakeLists.txt)。
 
 有关开发环境、依赖项及构建要求，请参阅[源码构建指南](docs/BUILDING.md)。
 

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Size Scaler · HUD 预览</title>
+  <style>
+    :root { color-scheme: dark; font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-width: 1160px;
+      padding: 24px 28px 36px;
+      color: #eef1f7;
+      background:
+        radial-gradient(ellipse 65% 45% at 20% 0%, #263244, transparent 65%),
+        radial-gradient(ellipse 55% 40% at 85% 10%, #2c243a, transparent 60%),
+        #11151d;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    button {
+      color: #eef1f7;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    button[aria-pressed="true"] {
+      background: rgba(229, 67, 134, 0.24);
+      border-color: rgba(229, 67, 134, 0.55);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr));
+      gap: 16px;
+    }
+    article {
+      min-width: 0;
+      padding: 12px 10px 8px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+    }
+    h2 {
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      margin: 0 0 4px;
+      color: rgba(235, 240, 248, 0.82);
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 680px;
+      border: 0;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Size Scaler · HUD 预览</h1>
+    <button id="feedback" type="button" aria-pressed="true">播放按键反馈</button>
+  </header>
+  <main class="grid" id="gallery"></main>
+  <script>
+    (async () => {
+      const loadBundle = async (id) => {
+        const response = await fetch("../../../distribution/ScalerPhone/Languages/" + id + ".ini");
+        if (!response.ok) throw new Error("Language file unavailable");
+        return Object.fromEntries((await response.text()).split(/\r?\n/)
+          .filter((line) => line.startsWith("hud_"))
+          .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
+      };
+      const bundles = Object.create(null);
+      try {
+        [bundles["zh-CN"], bundles.en] = await Promise.all([loadBundle("zh-CN"), loadBundle("en")]);
+      } catch {
+        document.getElementById("gallery").textContent = "请从 ScalerPhone 源码根目录启动 HTTP 服务后打开此预览。";
+        return;
+      }
+      const common = { gts: true, personalLimit: 6, effectiveLimit: 6, step: 0.10, feedbackAgeMs: 999,
+        gameMinutes: 675, gameClock: "11:15 AM", appVersion: "1.0.0", appBuild: 0 };
+      const samples = [
+        ["女性人类 · 到达上限", { name: "艾希", actual: 1.64, estimatedHeightMeters: 2.9848, sex: "female", canGrow: true,
+          personalLimit: 1.64, effectiveLimit: 1.64, feedback: 1 }],
+        ["男性人类 · 玩家对照", { name: "雪漫守卫", actual: 0.65, estimatedHeightMeters: 1.183, sex: "male", canGrow: false,
+          personalLimit: 2, effectiveLimit: 1.65, feedback: -1, playerComparison: true, playerComparisonScale: 1.25, playerSex: "female" }],
+        ["女巨人 · 10.00×", { name: "女巨人", actual: 10, sex: "female", canGrow: true, personalLimit: 12, effectiveLimit: 12 }],
+        ["微小生物 · 原生缩放", { name: "霜狼", actual: 0.1, sex: "unknown", canGrow: false,
+          gts: false, personalLimit: null, effectiveLimit: 10, backendTarget: 0.08 }],
+        ["原生缩放 · 已知个人上限", { name: "艾希", actual: 1.23, sex: "female", canGrow: true,
+          gts: false, gtsReference: true, personalLimit: 1.65, effectiveLimit: 10 }],
+        ["原生缩放 · 未知个人上限", { name: "艾希", actual: 1.23, sex: "female", canGrow: true,
+          gts: false, gtsReference: true, personalLimit: null, effectiveLimit: 10 }],
+        ["控制暂停 · 保持真机比例", { paused: true }],
+        ["English · 自身 1:1", { name: "An unusually long custom player name", actual: 1.02, estimatedHeightMeters: 1.86, sex: "female",
+          canGrow: true, language: "en", personalLimit: 5, effectiveLimit: 4.25, requested: 1.15, backendTarget: 1.02,
+          playerComparison: true, playerComparisonScale: 1.02, targetIsPlayer: true, playerSex: "female",
+          deferredScale: true, awaitingSettle: true, feedback: 3 }]
+      ];
+      const button = document.getElementById("feedback");
+      let sequence = 0;
+      function publish(frame, sample, feedbackActive) {
+        const language = sample.language || "zh-CN";
+        frame.contentWindow.postMessage(JSON.stringify({ ...common, ...sample, language, strings: bundles[language], seq: ++sequence,
+          feedbackAgeMs: feedbackActive ? 0 : common.feedbackAgeMs }), "*");
+      }
+
+      const entries = samples.map(([title, sample]) => {
+        const card = document.createElement("article");
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        const frame = document.createElement("iframe");
+        frame.title = title;
+        frame.addEventListener("load", () => publish(frame, sample, button.getAttribute("aria-pressed") === "true"));
+        frame.src = "SizeScaler.html#preview";
+        card.append(heading, frame);
+        document.getElementById("gallery").append(card);
+        return { frame, sample };
+      });
+
+      button.addEventListener("click", () => {
+        const enabled = button.getAttribute("aria-pressed") !== "true";
+        button.setAttribute("aria-pressed", String(enabled));
+        for (const { frame, sample } of entries) publish(frame, sample, enabled);
+      });
+      setInterval(() => {
+        if (button.getAttribute("aria-pressed") === "true") {
+          for (const { frame, sample } of entries) if (sample.feedback) publish(frame, sample, true);
+        }
+      }, 160);
+    })();
+  </script>
+</body>
+</html>

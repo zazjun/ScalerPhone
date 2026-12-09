@@ -22,8 +22,8 @@ M5 候选为独立屏幕网格绑定本 MOD 所有的纹理和材质，只读同
 
 | 依赖或工具 | 许可或来源 | 用途及分发范围 |
 |---|---|---|
-| zlib 1.4 | zlib 许可，Jean-loup Gailly 和 Mark Adler 1995–2026 | 静态编入 `ScalerPhone.dll`，用于压缩记录的解码。完整包随附原版许可文本 `Notices/zlib.txt`。 [原文](../m0/notices/zlib.txt) |
-| nifly | GPL-3.0，本工作区 `work/ScalerPhone/nifly/LICENSE` | 离线构建 `m4/redesign` 的 NIF 生成器。发布包含手机 NIF 产物，生成器及 nifly 库仅用于开发。 |
+| zlib 1.4 | zlib 许可，Jean-loup Gailly 和 Mark Adler 1995–2026 | 静态编入 `ScalerPhone.dll`，用于压缩记录的解码。完整包随附原版许可文本 `Notices/zlib.txt`。 [原文](../distribution/notices/zlib.txt) |
+| nifly | GPL-3.0，本工作区 `work/ScalerPhone/nifly/LICENSE` | 离线构建 `tools/asset_pipeline/mesh/redesign` 的 NIF 生成器。发布包含手机 NIF 产物，生成器及 nifly 库仅用于开发。 |
 | DirectXTex / `texconv.exe` | MIT | 离线压缩 4K BC7 贴图并生成 mip 链。工具由开发者自行获取。 [DirectXTex 许可证](https://github.com/microsoft/DirectXTex/blob/main/LICENSE) |
 | NumPy / Pillow | NumPy 为 BSD-3-Clause，Pillow 为 HPND | `build_pbr_textures.py` 离线生成 4K 程序化材质。仅贴图产物随附加包交付。 [NumPy 许可证](https://github.com/numpy/numpy/blob/main/LICENSE.txt) · [Pillow 许可证](https://github.com/python-pillow/Pillow/blob/main/LICENSE) |
 | Skyrim AE 1.6.1170 / SKSE 2.2.6 / AE Address Library | 各上游发行组件 | 由用户安装匹配版本，Address Library 文件为 `versionlib-1-6-1170-0.bin`。 [SKSE](https://skse.silverlock.org/) · [Address Library](https://www.nexusmods.com/skyrimspecialedition/mods/32444) |
