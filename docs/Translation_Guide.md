@@ -1,9 +1,9 @@
-# ScalerPhone v0.6.11 translation guide
+# ScalerPhone v1.0.0 RC5 translation guide
 
 ## Files and selection
 
 - The official source files are in `ScalerPhone/Languages/`. In an MO2 mod directory use the same path relative to the mod root. Skyrim sees it as `Data/ScalerPhone/Languages/`.
-- The shipped English (`en.ini`) and Simplified Chinese (`zh-CN.ini`) catalogs each contain **263 keys**. English (`en`) is the default.
+- The shipped English (`en.ini`) and Simplified Chinese (`zh-CN.ini`) catalogs each contain **279 keys**. English (`en`) is the default.
 - The writable settings file is `Data/SKSE/Plugins/ScalerPhone/ScalerPhone.ini`. Its `[Display] Language` setting stores the language ID, which is the filename stem. For example, `Language=ja-JP` selects `ja-JP.ini`. MO2 normally creates the user file at `Overwrite/SKSE/Plugins/ScalerPhone/ScalerPhone.ini`. The packaged `Data/ScalerPhone.defaults.ini` is the read-only defaults template. Legacy numeric IDs 0 and 1 migrate to `zh-CN` and `en` respectively.
 - The game’s `Data/ScalerPhone/Languages/` directory takes precedence. ScalerPhone can also find `../../ScalerPhone/Languages/` relative to its DLL directory. The selected directory supplies the whole catalog.
 - The menu lists external files by `[Language] Name`, with English first and other entries in deterministic filename order. Use distinct filenames even when they differ only in case. ScalerPhone keeps the first valid file for an ID when duplicates occur.
@@ -27,7 +27,7 @@ A missing key inherits the value from the external English catalog, then from th
 
 ## Inventory and magic-menu language
 
-The release ships with the Chinese `ScalerPhone.esp` active by default. For English, exit Skyrim, back up that file outside the mod's Data tree, then copy `ScalerPhone.espENG` to `ScalerPhone.esp` in the winning mod root. The pair differs in four localized FULL/DESC fields and has equivalent non-text records. In MO2, check that `ScalerPhone.esp` is still enabled at its existing load-order position. The `.espENG` suffix keeps the English copy out of the plugin list until renamed. The language INI selected in the Size Scaler settings controls the mod's settings, notifications, HUD and DirectWrite handset text.
+The main mod ships the English plugin and static screen. Install the optional Chinese archive below it in MO2 so both `ScalerPhone.esp` and `textures/ScalerPhone/Screen.dds` win. The two ESPs differ only in four localized FULL/DESC values. The language selected in settings independently controls the HUD, settings, and dynamic handset screens, including the generated initialization and pause screens. Optional `hud_am` and `hud_pm` keys localize the dynamic 12-hour clock markers. Both shipped static DDS previews use the fixed time `9:00 AM`.
 
 ## Placeholders
 
@@ -37,7 +37,7 @@ Keep every numbered placeholder supplied by English, including repetitions. You 
 
 1. Copy `en.ini` to a new file such as `ja-JP.ini` in `ScalerPhone/Languages/`. Set `Name` to the display name and translate the values.
 2. Run `python -B tools/check_languages.py path/to/ja-JP.ini` from the ScalerPhone source directory. Run `python -B tools/check_languages.py` with no arguments to validate both official catalogs. The checker uses `m1/LocalizationKeys.inc` to verify UTF-8, key coverage, placeholders and duplicate keys in the official catalogs and any supplied translation. Use `--allow-partial` for a work in progress that relies on English fallback.
-3. Start or restart Skyrim to discover newly added or edited files. In the Size Scaler settings, select the language by its display name; the selection applies immediately to settings content, notifications, HUD, and dynamic handset screen during the current session. With auto-save enabled, closing the settings menu persists the choice; with auto-save disabled, click the persistent **Save Settings** button to persist it to `ScalerPhone.ini`.
+3. Start or restart Skyrim to discover newly added or edited files. In Scaler Phone → Settings, select the language by its display name; the selection applies immediately to settings content, notifications, HUD, and dynamic handset screen during the current session. With auto-save enabled, closing the settings menu persists the choice; with auto-save disabled, click the persistent **Save Settings** button to persist it to `ScalerPhone.ini`.
 4. Restart Skyrim to refresh the sidebar names. SKSE Menu Framework registers them at startup.
 
 The dynamic screen fits long labels into bounded text slots with ellipsis or clipping. Keep phone labels short enough to read at the in-game screen size. Glyph coverage and shaping depend on the installed fonts and each UI layer. Full right-to-left layout and universal script support have not been verified. Static inventory and magic-menu strings stored in the ESP follow the ESP’s language. The desktop HUD preview can load the official catalogs when served from the ScalerPhone source directory, for example with `python -m http.server` and the page `m1/ui/SizeScalerPreview.html`.

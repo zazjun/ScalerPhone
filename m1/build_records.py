@@ -17,8 +17,8 @@ FIRST_PERSON_MODEL = 0x01000803
 EITHER_HAND = 0x00013F44
 VOICE = 0x00025BEE
 PLACEHOLDER_WEAPON = 0x0001397E
-WEAP_TYPE_STAFF = 0x0001E716
-STAFF_ANIMATION_TYPE = 8
+WEAP_TYPE_DAGGER = 0x0001E713
+DAGGER_ANIMATION_TYPE = 2
 VANILLA_LESSER_POWER = 0x000AA01D
 POWER_SCRIPT = b"ScalerPhonePowerEffect"
 POWER_VMAD = struct.pack("<4H", 5, 2, 1, len(POWER_SCRIPT)) + POWER_SCRIPT + bytes(3)
@@ -57,7 +57,7 @@ def build(master, use_handset_model=False, use_power_script=False, third_person_
     def localized(form, field):
         return z(LOCALIZED_TEXT[form, field][english])
 
-    wanted = {EITHER_HAND, VOICE, PLACEHOLDER_WEAPON, VANILLA_LESSER_POWER, 0x00036BAD, WEAP_TYPE_STAFF}
+    wanted = {EITHER_HAND, VOICE, PLACEHOLDER_WEAPON, VANILLA_LESSER_POWER, 0x00036BAD, WEAP_TYPE_DAGGER}
     stock = {form: (tag, dict(fields)) for tag, form, _, fields in records(master) if form in wanted}
     assert stock[EITHER_HAND][0] == stock[VOICE][0] == "EQUP"
     assert stock[EITHER_HAND][1]["EDID"] == z("EitherHand")
@@ -65,15 +65,14 @@ def build(master, use_handset_model=False, use_power_script=False, third_person_
     stock_type, dagger = stock[PLACEHOLDER_WEAPON]
     assert stock_type == "WEAP" and dagger["EDID"] == z("IronDagger")
     assert dagger["WNAM"] == u32(0x00036BAD) and stock[0x00036BAD][0] == "STAT"
-    stock_type, staff_keyword = stock[WEAP_TYPE_STAFF]
-    assert stock_type == "KYWD" and staff_keyword["EDID"] == z("WeapTypeStaff")
+    stock_type, dagger_keyword = stock[WEAP_TYPE_DAGGER]
+    assert stock_type == "KYWD" and dagger_keyword["EDID"] == z("WeapTypeDagger")
     stock_type, night_eye = stock[VANILLA_LESSER_POWER]
     assert stock_type == "SPEL" and night_eye["ETYP"] == u32(VOICE)
     assert struct.unpack_from("<IfII", night_eye["SPIT"], 8) == (3, 0.5, 1, 0)
 
     animation = bytearray(dagger["DNAM"])
-    assert len(animation) == 100 and animation[0] == 2
-    animation[0] = STAFF_ANIMATION_TYPE
+    assert len(animation) == 100 and animation[0] == DAGGER_ANIMATION_TYPE
     struct.pack_into("<f", animation, 8, 0.0)       # Reach
     struct.pack_into("<I", animation, 44, 0x1041)    # Player only, out of combat AI, non-hostile
     struct.pack_into("<3f", animation, 56, 0.0, 0.0, 0.0)
@@ -87,7 +86,7 @@ def build(master, use_handset_model=False, use_power_script=False, third_person_
     weapon = record(b"WEAP", HANDSET, [
         (b"EDID", z("ScalerPhone_Handset")), (b"OBND", bounds),
         (b"FULL", localized(HANDSET, "FULL")), (b"MODL", third_person), (b"ETYP", u32(EITHER_HAND)),
-        (b"KSIZ", u32(1)), (b"KWDA", u32(WEAP_TYPE_STAFF)),
+        (b"KSIZ", u32(1)), (b"KWDA", u32(WEAP_TYPE_DAGGER)),
         (b"DESC", localized(HANDSET, "DESC")),
         (b"WNAM", first_person), (b"DATA", struct.pack("<IfH", *HANDSET_DATA)),
         (b"DNAM", animation), (b"CRDT", bytes(24)), (b"VNAM", u32(2)),
@@ -140,8 +139,8 @@ def verify(path, use_handset_model=False, use_power_script=False, third_person_f
     assert weapon["EDID"] == b"ScalerPhone_Handset\0" and weapon["ETYP"] == bytes.fromhex("443f0100")
     assert struct.unpack("<IfH", weapon["DATA"]) == HANDSET_DATA, "handset DATA (value, weight, damage)"
     animation = weapon["DNAM"]
-    assert len(animation) == 100 and animation[0] == STAFF_ANIMATION_TYPE, "handset animation type must be Staff"
-    assert weapon["KSIZ"] == u32(1) and weapon["KWDA"] == u32(WEAP_TYPE_STAFF), "handset keyword must be WeapTypeStaff"
+    assert len(animation) == 100 and animation[0] == DAGGER_ANIMATION_TYPE, "handset animation type must be Dagger"
+    assert weapon["KSIZ"] == u32(1) and weapon["KWDA"] == u32(WEAP_TYPE_DAGGER), "handset keyword must be WeapTypeDagger"
     assert struct.unpack_from("<I", animation, 44) == (0x1041,)
     assert struct.unpack_from("<f", animation, 8) == struct.unpack_from("<f", animation, 96) == (0.0,)
     assert weapon["CRDT"] == bytes(24) and "EITM" not in weapon and "CNAM" not in weapon
@@ -172,7 +171,7 @@ def verify(path, use_handset_model=False, use_power_script=False, third_person_f
                        ("ScalerPhone/Handset.nif", "ScalerPhone/Handset1stPerson.nif"))
     script = "with OnEffectStart bridge" if use_power_script else "without scripts"
     print(f"PASS {path.name}: Skyrim.esm only, {len(expected) - 1} additive forms, "
-          f"staff handset value 1999 / weight 1.0 / damage 0 / EitherHand, voice-slot lesser power {script}, "
+          f"dagger handset value 1999 / weight 1.0 / damage 0 / EitherHand, voice-slot lesser power {script}, "
           "no spell audiovisual FX")
 
 

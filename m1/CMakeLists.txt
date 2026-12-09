@@ -22,6 +22,12 @@ endforeach()
 target_include_directories(ScalerPhone_Inflate PUBLIC "${zlib_source}")
 
 enable_testing()
+add_executable(ScalerPhone_MenuLayoutTests MenuLayoutTests.cpp)
+target_compile_features(ScalerPhone_MenuLayoutTests PRIVATE cxx_std_20)
+add_test(NAME ScalerPhone_MenuLayout COMMAND ScalerPhone_MenuLayoutTests)
+add_executable(ScalerPhone_MenuComboFocusTests MenuComboFocusTests.cpp)
+target_compile_features(ScalerPhone_MenuComboFocusTests PRIVATE cxx_std_20)
+add_test(NAME ScalerPhone_MenuComboFocus COMMAND ScalerPhone_MenuComboFocusTests)
 add_library(ScalerPhone_Localization STATIC Localization.cpp)
 target_compile_features(ScalerPhone_Localization PUBLIC cxx_std_20)
 target_compile_definitions(ScalerPhone_Localization PRIVATE "$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN;NOMINMAX>")
@@ -108,6 +114,7 @@ if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
     add_executable(ScalerPhone_M5_RendererTests ../m5/RendererTests.cpp)
     target_compile_options(ScalerPhone_M5_RendererTests PRIVATE /W4 /utf-8)
     target_compile_definitions(ScalerPhone_M5_RendererTests PRIVATE
+        SCALER_TEST_PREVIEW_ART="${CMAKE_CURRENT_SOURCE_DIR}/../assets/HandsetRedesign/textures/ScalerPhone/ScreenPreview.png"
         SCALER_TEST_LENGTH_CASES="${CMAKE_CURRENT_SOURCE_DIR}/ui/LengthFormatCases.tsv"
         SCALER_TEST_LANGUAGES="${CMAKE_CURRENT_SOURCE_DIR}/../ScalerPhone/Languages")
     target_link_libraries(ScalerPhone_M5_RendererTests PRIVATE ScalerPhone_ScreenFrame)

@@ -72,6 +72,7 @@ namespace ScalerPhone
         acknowledgement_.Begin(now);
         lastSnapshot_.reset();
         open_ = true;
+        suspended_ = false;
         api_->Show(view_);
         return true;
     }
@@ -90,17 +91,25 @@ namespace ScalerPhone
         }
     }
 
+    void PhoneHud::SetSuspended(bool suspended, Clock::time_point now)
+    {
+        if (!open_ || std::exchange(suspended_, suspended) == suspended || suspended) return;
+        acknowledgement_.Begin(now);
+        lastSnapshot_.reset();
+        if (api_->IsValid(view_) && api_->IsHidden(view_)) api_->Show(view_);
+    }
+
     bool PhoneHud::Ready(Clock::time_point now)
     {
-        if (!open_ || Failure(now) || api_->IsHidden(view_) || api_->HasFocus(view_)) {
+        if (!open_ || Failure(now) || !api_->IsValid(view_) || api_->IsHidden(view_) || api_->HasFocus(view_)) {
             return false;
         }
-        return acknowledgement_.Ready(now);
+        return suspended_ ? acknowledgement_.HasAcknowledged() : acknowledgement_.Ready(now);
     }
 
     const char* PhoneHud::Failure(Clock::time_point now)
     {
-        if (!open_) {
+        if (!open_ || suspended_) {
             return nullptr;
         }
         if (!api_->IsValid(view_)) {

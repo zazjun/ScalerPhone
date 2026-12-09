@@ -1,10 +1,18 @@
 #pragma once
 
+#include <array>
+
 namespace ScalerPhone
 {
     constexpr unsigned WindowsScanCode(unsigned key)
     {
         return key & 0x80 ? 0xE000 | (key & 0x7F) : key;
+    }
+
+    // Display preference only; the option list and the input binding use physical scan codes.
+    constexpr bool UseResetSlashCaption(unsigned key, bool closedReset)
+    {
+        return key == 40 && closedReset;
     }
 
     struct ArrowDirection { int x{}, y{}; };
@@ -36,6 +44,16 @@ namespace ScalerPhone
         default: return -1;
         }
     }
+
+    inline constexpr std::array shortcutPickerOrder{
+        30u, 48u, 46u, 32u, 18u, 33u, 34u, 35u, 23u, 36u, 37u, 38u, 50u,
+        49u, 24u, 25u, 16u, 19u, 31u, 20u, 22u, 47u, 17u, 45u, 21u, 44u,
+        11u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 10u,
+        59u, 60u, 61u, 62u, 63u, 64u, 65u, 66u, 67u, 68u, 87u, 88u,
+        200u, 203u, 208u, 205u,
+        199u, 207u, 201u, 209u, 210u, 211u,
+        12u, 13u, 26u, 27u, 39u, 40u, 43u, 51u, 52u, 53u, 57u
+    };
 
     constexpr bool ShortcutKeyChoice(unsigned key)
     {

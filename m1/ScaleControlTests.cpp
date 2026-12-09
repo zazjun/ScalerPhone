@@ -804,6 +804,7 @@ int main(int argc, char** argv)
         };
         displayOnly(&Settings::language, std::string("zh-CN"), true);
         displayOnly(&Settings::lengthUnit, LengthUnit::imperial);
+        displayOnly(&Settings::timeFormat, TimeFormat::twentyFourHour);
         displayOnly(&Settings::hudScale, 125);
         displayOnly(&Settings::hudCorner, 2);
         displayOnly(&Settings::marginX, 19);
@@ -873,6 +874,10 @@ int main(int argc, char** argv)
         Require(ShortcutNumpadDigit(72) == 8 && ShortcutNumpadDigit(80) == 2
             && ShortcutNumpadDigit(75) == 4 && ShortcutNumpadDigit(77) == 6
             && ShortcutArrow(72).y == 0 && ShortcutNumpadDigit(200) == -1, "keypad and navigation are distinct");
+        for (unsigned key = 0; key < 256; ++key) {
+            Require(std::ranges::count(shortcutPickerOrder, key) == int(ShortcutKeyChoice(key)),
+                "sort the full existing picker whitelist with no new or duplicate keys");
+        }
     });
 
     test("scale numeric edits use hundredths without rounding the loaded configuration", [] {
@@ -1858,13 +1863,16 @@ int main(int argc, char** argv)
             std::string_view en;
             std::string_view zh;
         };
+        Require(Settings{}.reset == 40, "the reset key caption must not change the physical scan code");
         constexpr Copy expected[]{
+            {TextKey::menu_hotkey_quote, "/", "/"},
+            {TextKey::menu_input_heading, "Input Settings", "输入设置"},
             {TextKey::menu_backend_override_heading, "Scale Settings", "缩放设置"},
             {TextKey::menu_force_vanilla, "Use Native SetScale", "缩放采用原生 SetScale"},
             {TextKey::menu_force_vanilla_checked, "[x] Use Native SetScale", "[x] 缩放采用原生 SetScale"},
-            {TextKey::menu_hotkey_conflict, "Hotkey already in use", "快捷键已被占用"},
+            {TextKey::menu_hotkey_conflict, "Key already in use. Choose another.", "按键已被占用，请另选。"},
             {TextKey::menu_invalid_backend, "Invalid setting", "修改违规"},
-            {TextKey::menu_invalid_bounds, "Invalid setting", "修改违规"},
+            {TextKey::menu_invalid_bounds, "Minimum size cannot exceed maximum size.", "体型下限不能高于上限。"},
             {TextKey::menu_invalid_display, "Invalid change", "修改无效"},
             {TextKey::menu_invalid_hotkey, "Invalid change", "修改无效"},
             {TextKey::menu_invalid_mode, "Invalid setting", "修改违规"},
@@ -1872,25 +1880,33 @@ int main(int argc, char** argv)
             {TextKey::menu_invalid_scale, "Invalid change", "修改无效"},
             {TextKey::menu_invalid_step, "Invalid setting", "修改违规"},
             {TextKey::menu_maximum_scale, "Upper Size Limit", "体型上限"},
-            {TextKey::menu_maximum_scale_help, "Sets only the upper limit of size adjustment through the phone. Set to 0 to disable this limit.", "仅设定手机允许调整范围的最大值。设为 0 时不启用此限制。"},
+            {TextKey::menu_maximum_scale_help, "Maximum size adjustable by the phone. 0 removes the limit. Resets are unaffected.", "手机可调整的体型上限，0 为不限，不影响重置。"},
             {TextKey::menu_minimum_scale, "Lower Size Limit", "体型下限"},
-            {TextKey::menu_minimum_scale_help, "Sets only the lower limit of size adjustment through the phone. Set to 0 to disable this limit.", "仅设定手机允许调整范围的最小值。设为 0 时不启用此限制。"},
+            {TextKey::menu_minimum_scale_help, "Minimum size adjustable by the phone. 0 removes the limit. Resets are unaffected.", "手机可调整的体型下限，0 为不限，不影响重置。"},
             {TextKey::menu_only_female_growth, "Only Female Actors Can Grow", "仅女性角色可增大"},
             {TextKey::menu_reset_help, "Defaults to the apostrophe/quote key. Resets the bound actor using the mode selected under Scale Settings.", "默认撇号／双引号键。按「缩放设置」中选择的方式重置当前目标。"},
-            {TextKey::menu_reset_mode_help, "Resets the actor to their natural initial size or to Base 1.00×.", "选择重置时恢复角色的自然初始体型或设为基准 1.00×。"},
+            {TextKey::menu_reset_mode_help, "Reset to original size or base scale (1.00×).", "恢复初始体型或基准倍率（1.00×）。"},
             {TextKey::menu_reset_natural, "Natural initial size", "自然初始体型"},
             {TextKey::menu_reset_one, "Base 1.00×", "基准 1.00×"},
             {TextKey::menu_safety_heading, "Scale Parameters", "缩放参数"},
             {TextKey::menu_scale_rate, "Size Change Rate (×/s)", "体型变化速率（倍/秒）"},
             {TextKey::menu_scaling, "Scale Settings", "缩放设置"},
-            {TextKey::menu_settings_write_failed, "Save failed", "保存失败"},
+            {TextKey::menu_settings_write_failed, "Save failed. Changes remain active. Try again.", "保存失败，修改仍然有效，请重试。"},
             {TextKey::menu_step_large, "1.00×", "1.00×"},
             {TextKey::notify_reset_baseline_pending, "Size Scaler: Waiting for initial size data. Try resetting again shortly.",
                 "Size Scaler：正在读取初始体型数据，请稍后再试。"},
-            {TextKey::notify_settings_write_failed, "Save failed", "保存失败"},
+            {TextKey::notify_settings_write_failed, "Save failed. Changes remain active. Reopen Settings to retry.", "保存失败，修改仍然有效，请打开设置重试。"},
+            {TextKey::menu_dynamic_screen_help, "Updates the handset screen in real time.", "实时更新实体手机屏幕。"},
+            {TextKey::menu_auto_save_help, "Saves changes when closing the menu. Otherwise, changes last until you quit unless saved manually.", "关闭菜单时自动保存修改。关闭此选项后，未手动保存的修改仅在本次运行中有效。"},
+            {TextKey::menu_save_settings_help, "Saves current settings to ScalerPhone.ini at any time.", "随时将当前设置保存至 ScalerPhone.ini。"},
+            {TextKey::menu_settings_saved, "Settings saved", "设置已保存"},
+            {TextKey::menu_format_heading, "Language & Formats", "语言与格式"},
+            {TextKey::menu_comparison_mode, "Compare To", "对比基准"},
+            {TextKey::menu_scale_bounds_help, "Limits size adjustments through the phone. Set either limit to 0 to disable it. Resets are unaffected.", "仅限制手机可调整的体型范围，任一限值设为 0 即取消对应限制，不影响重置。"},
         };
         for (const auto& [key, en, zh] : expected) {
             Require(english.Text(key) == en && chinese.Text(key) == zh, TextKeyName(key).data());
+            Require(Language::BuiltInEnglish().Text(key) == en, TextKeyName(key).data());
         }
     });
 
@@ -1941,6 +1957,7 @@ int main(int argc, char** argv)
         Settings selected;
         selected.language = japanese.Id();
         selected.lengthUnit = LengthUnit::imperial;
+        selected.timeFormat = TimeFormat::twentyFourHour;
         const auto user = directory / "user" / "ScalerPhone.ini";
         Require(SaveSettingsFile(user, selected) && ReadSettingsFile(user) == selected, "save and reload language and unit for HUD");
         const auto reloaded = ReadSettingsFile(user);
@@ -1948,6 +1965,9 @@ int main(int argc, char** argv)
         sample.canGrow = {true, false};
         sample.english = catalog.Find(reloaded.language);
         sample.estimatedHeightMeters.unit = reloaded.lengthUnit;
+        sample.gameMinutes = 925;
+        sample.timeFormat = reloaded.timeFormat;
+        Require(reloaded.timeFormat == TimeFormat::twentyFourHour, "time format persisted");
         sample.estimatedHeightMeters = 1.82;
         const auto packet = BuildHudPacket(sample, 1, {1, 0, 0, 0});
         Require(packet.find("\"language\":\"ja-JP\"") != std::string::npos && packet.find("法劳达") != std::string::npos
@@ -2046,6 +2066,7 @@ int main(int argc, char** argv)
         Require(Settings{}.lengthUnit == LengthUnit::metric && config.lengthUnit == LengthUnit::metric
             && config.hudScale == 110, "older INIs use Metric and preserve existing settings");
         Require(GetPrivateProfileIntW(L"Display", L"LengthUnit", 9, file.c_str()) == 9, "reads leave the old INI intact");
+        Require(config.timeFormat == TimeFormat::twelveHour, "legacy missing clock format defaults to 12-hour");
         for (const auto unit : {LengthUnit::imperial, LengthUnit::metric}) {
             config.lengthUnit = unit;
             Require(SaveSettingsFile(file, config) && ReadSettingsFile(file) == config, "length unit round-trip");

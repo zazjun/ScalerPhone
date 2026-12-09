@@ -4,77 +4,69 @@
 
 namespace ScalerPhone::Screen
 {
-    // Desired state. The renderer keeps at most one binding, tagged with its owning
-    // generation. A retired binding is RestorePending until that renderer drains it.
+    enum class Content { inactive, preview, live, paused, hold, degraded };
+
+    constexpr Content HandsetContent(bool eligible, bool drawn, bool sheathing, bool armed, bool gameplay)
+    {
+        if (!eligible) return Content::inactive;
+        if (sheathing) return Content::hold;
+        if (!drawn) return Content::preview;
+        return armed && gameplay ? Content::live : Content::paused;
+    }
+
+    // A generation owns the GPU backup. Changing what is painted on the same
+    // handset keeps that backup; equipment, loading and disable retire it.
     class ScreenSession
     {
     public:
-        enum class Phase { inactive, awaitingSource, active, pausePending, paused, degraded };
-
-        bool Begin(bool openingPhone = false) noexcept
+        bool Present(Content content, bool retry = false) noexcept
         {
-            if (phase_ != Phase::inactive && !IsPaused() && !(openingPhone && phase_ == Phase::degraded)) return false;
-            ++generation_;
-            phase_ = Phase::awaitingSource;
+            if (content == Content::inactive) return Invalidate();
+            if (content == Content::degraded || (phase_ == Content::degraded && !retry) ||
+                (content == Content::hold && !WantsBinding()) || phase_ == content) return false;
+            if (!WantsBinding()) ++generation_;
+            ++revision_;
+            phase_ = content;
             return true;
         }
 
         bool Invalidate() noexcept
         {
-            if (phase_ == Phase::inactive) return false;
+            if (phase_ == Content::inactive) return false;
             ++generation_;
-            phase_ = Phase::inactive;
-            return true;
-        }
-
-        bool Pause(std::uint64_t expected) noexcept
-        {
-            if (expected != generation_) return false;
-            if (phase_ == Phase::awaitingSource) return Invalidate();
-            if (phase_ != Phase::active) return false;
-            phase_ = Phase::pausePending;
-            return true;
-        }
-
-        bool RefreshPause(std::uint64_t expected) noexcept
-        {
-            if (expected != generation_ || !IsPaused()) return false;
-            phase_ = Phase::pausePending;
+            ++revision_;
+            phase_ = Content::inactive;
             return true;
         }
 
         bool Degrade(std::uint64_t expected) noexcept
         {
             if (expected != generation_ || !WantsBinding()) return false;
-            phase_ = Phase::degraded;
+            ++revision_;
+            phase_ = Content::degraded;
             return true;
         }
 
-        bool Uploaded(std::uint64_t expected, Phase phase) noexcept
+        [[nodiscard]] bool AcceptsFrame(std::uint64_t expected, Content phase) const noexcept
         {
-            if (!AcceptsFrame(expected, phase)) return false;
-            phase_ = phase == Phase::pausePending ? Phase::paused : Phase::active;
-            return true;
+            return generation_ == expected && phase_ == phase && WantsBinding() && phase != Content::hold;
         }
 
-        [[nodiscard]] bool AcceptsFrame(std::uint64_t expected, Phase phase) const noexcept
+        [[nodiscard]] bool WantsBinding() const noexcept
         {
-            return generation_ == expected && phase_ == phase && (WantsLive() || phase == Phase::pausePending);
+            return phase_ != Content::inactive && phase_ != Content::degraded;
         }
-
-        [[nodiscard]] bool WantsLive() const noexcept { return phase_ == Phase::awaitingSource || phase_ == Phase::active; }
-        [[nodiscard]] bool IsPaused() const noexcept { return phase_ == Phase::pausePending || phase_ == Phase::paused; }
-        [[nodiscard]] bool WantsBinding() const noexcept { return WantsLive() || IsPaused(); }
         [[nodiscard]] bool RestorePending(std::uint64_t owner, bool hasSwap) const noexcept
         {
             return hasSwap && (owner != generation_ || !WantsBinding());
         }
-
-        [[nodiscard]] Phase Current() const noexcept { return phase_; }
+        [[nodiscard]] std::uint64_t Revision() const noexcept { return revision_; }
+        [[nodiscard]] Content Current() const noexcept { return phase_; }
         [[nodiscard]] std::uint64_t Generation() const noexcept { return generation_; }
 
     private:
         std::uint64_t generation_{};
-        Phase phase_{Phase::inactive};
+        std::uint64_t revision_{};
+        Content phase_{Content::inactive};
     };
 }

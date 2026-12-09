@@ -63,20 +63,20 @@ Fetched by `FetchContent` from `<root>/work/ScalerPhone/zlib-1.4.tar.xz` when th
 - **Papyrus.** `m4/build_power_scripts.py` needs Caprica at `<root>/work/tools/caprica/Caprica.exe`, the Creation Kit import set at `<root>/work/spell-prototype/imports` (including `TESV_Papyrus_Flags.flg`), and a PEX reader module `verify_size_spell_pex.py` that the project keeps outside this repository. The compiled `.pex` files are not in the tree either; only the two `.psc` sources under `m4/`.
 - **Meshes.** `m4/build-mesh.cmd` and `m4/redesign/build-redesign-mesh.cmd` (with `m4/CMakeLists.txt` and `m4/redesign/CMakeLists.txt`) build the handset generators and need nifly.
 - **Textures.** `m4/redesign/build_pbr_textures.py` needs `texconv` from DirectXTex, on `PATH` or via `SCALER_TEXCONV`.
-- **Animations.** The first-person clips are produced by `tools/build_1p_staff_anims.py`, which reads `Skyrim - Animations.bsa` (path via `SCALER_ANIMATIONS_BSA`), requires Blender 4.5.17 with PyNifly 30.4.0, and rejects any archive whose SHA-256 is not `d91c3e6c…ceddd`.
-- **ESP records.** Already committed under `assets/records/phase-b/`, so no Creation Kit round trip is needed to place them.
+- **Animations.** RC5 uses first-person dagger OAR configuration under `assets/animations/1p_dagger/`. The seven paired HKX clips are maintained outside this source snapshot. `tools/build_1p_staff_anims.py` is the earlier staff workflow, not an RC5 asset generator.
+- **ESP records.** Already committed under `assets/records/phase-b/`. The optional verification script needs the workspace’s `scripts/skyrim_plugin_records.py`, which is not included in this repository.
 
 ## Assembling a release package
 
 `tools/build_release.py` produces three archives: the main mod with the English plugin, the optional Chinese plugin overlay, and a debug-symbol package. It validates the inputs, checks the DLL/PDB RSDS pairing, and writes a per-file `SHA256SUMS.txt`.
 
-It requires the first-person animation assets. In a source snapshot where those are withheld, it fails on the missing files — by design, not as a defect. Everything else it packages is present in this repository.
+Use `--candidate RC5` for the standard candidate archive names. Assembly also needs the matching DLL/PDB, compiled Papyrus scripts, the record helper above and the withheld first-person animation clips. This source snapshot cannot assemble the accepted Full by itself.
 
-The script also refuses to write into the archived release directories, so it cannot overwrite a shipped build by accident.
+Use a new explicit `--out-dir` to avoid overwriting an existing archive. The accepted menu-integrated Full was assembled from the original RC5 Full by replacing the menu DLL, two language files and two navigation guides; the other 40 entries were unchanged.
 
 ## Verified status
 
-The build recorded for the shipped DLL reported: CTest 5/5, native unit tests 187/187, loader export checks 19/19. Those numbers come from the author's machine with the layout above.
+The frozen RC5 build in the development workspace passed CTest 7/7, native HUD tests 2/2, loader checks 19/19 and both 279-key language catalogs. An offline harness also observed English and Chinese Settings/Targets registration under Scaler Phone. These checks cover the accepted build, not a clean clone.
 
 **This source tree has not been built or tested in a clean environment.** A fresh clone, with only the files in this repository, has not been shown to compile: the vcpkg dependency set, the CMake binary, Caprica, the Papyrus imports and the PEX verifier all have to be supplied first.
 
@@ -97,4 +97,4 @@ python -B m1/build_records.py --verify-dual assets/records/phase-b
 node --test m1/ui/PhonePresentation.test.cjs m1/ui/PhoneView.test.cjs
 ```
 
-Add `python -B tools/build_release.py --dry-check` if the animation assets are present.
+With every assembly input available, use `python -B tools/build_release.py --candidate RC5 --dry-check` to verify the input set.

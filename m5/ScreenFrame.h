@@ -25,7 +25,7 @@ namespace ScalerPhone::Screen
     class ScreenRenderer
     {
     public:
-        ScreenRenderer();
+        explicit ScreenRenderer(std::filesystem::path previewArt = L"Data/textures/ScalerPhone/ScreenPreview.png");
         ~ScreenRenderer();
         ScreenRenderer(const ScreenRenderer&) = delete;
         ScreenRenderer& operator=(const ScreenRenderer&) = delete;

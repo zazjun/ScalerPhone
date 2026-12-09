@@ -38,21 +38,24 @@ USER_GUIDE = "使用指南.md"
 PLUGINS = "SKSE/Plugins"
 USER_INI = f"{PLUGINS}/ScalerPhone/ScalerPhone.ini"
 MESHES = "meshes/ScalerPhone"
-OAR_1P = "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone"
+OAR_1P = "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone_Handheld_AnimationPack_v1"
 OAR_3P = "meshes/actors/character/animations/OpenAnimationReplacer"
-STAFF_CONFIG_HANDS = {
-    f"{OAR_1P}/1P_Left_Staff/config.json": True,
-    f"{OAR_1P}/1P_Right_Staff/config.json": False,
+DAGGER_CONFIG_HANDS = {
+    f"{OAR_1P}/1P_{side}_{pose}/config.json": side == "L"
+    for side in ("L", "R") for pose in ("Idle", "Walk", "Run")
 }
-STAFF_OAR_FILES = (
+DAGGER_OAR_FILES = (
     f"{OAR_1P}/config.json",
-    *STAFF_CONFIG_HANDS,
-    *(f"{OAR_1P}/1P_Left_Staff/{name}.hkx"
-      for name in ("staff_idle", "staffmagic_1stp_walk", "staffmagic_1stp_run")),
-    *(f"{OAR_1P}/1P_Right_Staff/{name}.hkx"
-      for name in ("staffright_idle", "staffmagicright_1stp_walk", "staffmagicright_1stp_run")),
+    *DAGGER_CONFIG_HANDS,
+    f"{OAR_1P}/1P_L_Idle/dw1hm1hmidle.hkx",
+    f"{OAR_1P}/1P_R_Idle/1hm_idle.hkx",
+    f"{OAR_1P}/1P_R_Idle/dw1hm1hmidle.hkx",
+    *(f"{OAR_1P}/1P_{side}_{gait.title()}/{clip}_1stp_{gait}.hkx"
+      for side, clip in (("L", "1hmlefthand"), ("R", "1hm")) for gait in ("walk", "run")),
 )
 TEXTURES = "textures/ScalerPhone"
+SCREEN = f"{TEXTURES}/Screen.dds"
+CHINESE_SCREEN = REPO / "assets/HandsetRedesign" / TEXTURES / "Screen.zh-CN.dds"
 LANGUAGES = ("ScalerPhone/Languages/en.ini", "ScalerPhone/Languages/zh-CN.ini")
 HUD = tuple(f"PrismaUI/views/ScalerPhone/{name}" for name in ("SizeScaler.html", "PhoneView.js", "PhonePresentation.js"))
 HANDSETS = ("Handset.nif", "Handset1stPerson.nif")
@@ -172,7 +175,7 @@ def input_files(build_dir, esp_dir, scripts_dir=POWER_SCRIPTS):
         f"{PLUGINS}/ScalerPhone.dll": build_dir / "ScalerPhone.dll",
         DEFAULTS: REPO / "m1" / DEFAULTS,
         **{f"{MESHES}/{name}": assets / MESHES / name for name in HANDSETS},
-        **{name: REPO / "assets/animations/1p_staff" / name for name in STAFF_OAR_FILES},
+        **{name: REPO / "assets/animations/1p_dagger" / name for name in DAGGER_OAR_FILES},
         USER_GUIDE: REPO / "docs/User_Guide.md",
         "Translation_Guide.md": REPO / "docs/Translation_Guide.md",
         "CHANGELOG.md": REPO / "CHANGELOG.md",
@@ -184,7 +187,7 @@ def input_files(build_dir, esp_dir, scripts_dir=POWER_SCRIPTS):
            for name in ("ScalerPhoneNative.pex", "ScalerPhonePowerEffect.pex")},
         **{name: REPO / "m1/ui" / Path(name).name for name in HUD},
         **{f"{TEXTURES}/{name}": assets / TEXTURES / name
-           for name in ("Case.dds", "Case_n.dds", "Flat_n.dds", "Screen.dds")},
+           for name in ("Case.dds", "Case_n.dds", "Flat_n.dds", "Screen.dds", "ScreenPreview.png")},
         **{f"Notices/{path.relative_to(notices).as_posix()}": path
            for path in notices.rglob("*") if path.is_file()},
         **{f"Notices/{name}": notices / name for name in REQUIRED_NOTICES},
@@ -193,30 +196,30 @@ def input_files(build_dir, esp_dir, scripts_dir=POWER_SCRIPTS):
     }
 
 
-def verify_staff_package(names, read_entry):
+def verify_dagger_package(names, read_entry):
     user_ini = USER_INI.casefold()
     third_person = OAR_3P.casefold()
     for name in names:
         lower = name.rstrip("/").casefold()
-        if lower in (user_ini, third_person) or lower.startswith(third_person + "/"):
+        if lower in (user_ini, third_person) or lower.startswith(third_person + "/") or "staff" in lower and "/openanimationreplacer/" in lower:
             raise ValueError(f"forbidden release entry: {name}")
 
-    missing = set(STAFF_OAR_FILES) - set(names)
+    missing = set(DAGGER_OAR_FILES) - set(names)
     if missing:
-        raise ValueError(f"missing first-person Staff OAR files: {sorted(missing)}")
+        raise ValueError(f"missing first-person Dagger OAR files: {sorted(missing)}")
 
     def reject_json_constant(value):
         raise ValueError(f"invalid JSON constant: {value}")
 
-    for name in (f"{OAR_1P}/config.json", *STAFF_CONFIG_HANDS):
+    for name in (f"{OAR_1P}/config.json", *DAGGER_CONFIG_HANDS):
         try:
             config = json.loads(read_entry(name).decode("utf-8"), parse_constant=reject_json_constant)
         except ValueError as error:
             raise ValueError(f"{name}: invalid UTF-8 JSON: {error}") from error
         if not isinstance(config, dict):
             raise ValueError(f"{name}: expected an OAR config object")
-        if name not in STAFF_CONFIG_HANDS:
-            if config.get("name") != "ScalerPhone":
+        if name not in DAGGER_CONFIG_HANDS:
+            if config.get("name") != "ScalerPhone_Handheld_AnimationPack_v1":
                 raise ValueError(f"{name}: expected ScalerPhone package metadata")
             continue
         conditions = config.get("conditions")
@@ -224,11 +227,15 @@ def verify_staff_package(names, read_entry):
             raise ValueError(f"{name}: expected a list of OAR conditions")
         equipped = [condition for condition in conditions
                     if isinstance(condition, dict) and condition.get("condition") == "IsEquipped"]
-        if (len(equipped) != 1
-                or equipped[0].get("Form") != {"pluginName": "ScalerPhone.esp", "formID": "800"}
-                or equipped[0].get("Left hand") is not STAFF_CONFIG_HANDS[name]):
-            raise ValueError(f"{name}: expected IsEquipped for ScalerPhone.esp | 800 in the matching hand")
-    print("PASS first-person Staff OAR: 6 HKX, 3 UTF-8 JSON configs, matching hand conditions, no 3P OAR or user INI")
+        hand = DAGGER_CONFIG_HANDS[name]
+        if (len(equipped) != 2
+                or any(c.get("Form") != {"pluginName": "ScalerPhone.esp", "formID": "800"} for c in equipped)
+                or {(c.get("Left hand"), c.get("negated", False)) for c in equipped} != {(hand, False), (not hand, True)}
+                or not any(c.get("condition") == "IsWeaponDrawn" for c in conditions)
+                or not any(c.get("condition") == "IsForm" and c.get("Form") ==
+                           {"pluginName": "Skyrim.esm", "formID": "14"} for c in conditions)):
+            raise ValueError(f"{name}: expected drawn single-hand handset on the player")
+    print("PASS first-person Dagger OAR: 7 HKX and 7 configs, no Staff/3P OAR or user INI")
 
 
 def validate_inputs(files, build_dir, esp_dir):
@@ -241,7 +248,7 @@ def validate_inputs(files, build_dir, esp_dir):
     if missing:
         raise FileNotFoundError("missing release inputs:\n  " + "\n  ".join(missing))
 
-    verify_staff_package(files, lambda name: files[name].read_bytes())
+    verify_dagger_package(files, lambda name: files[name].read_bytes())
 
     dll = build_dir / "ScalerPhone.dll"
     pdb = build_dir / "ScalerPhone.pdb"
@@ -274,7 +281,7 @@ def validate_inputs(files, build_dir, esp_dir):
         ini.read_file(stream)
     if ini.get("Config", "Version", fallback=None) != "2":
         raise ValueError(f"{path}: expected [Config] Version=2")
-    for key, expected in (("DynamicScreen", "1"), ("DynamicScreenMaxHz", "15"), ("Language", "en"), ("LengthUnit", "0")):
+    for key, expected in (("DynamicScreen", "1"), ("DynamicScreenMaxHz", "15"), ("Language", "en"), ("LengthUnit", "0"), ("TimeFormat", "0")):
         if not ini.has_section("Display") or ini["Display"].get(key) != expected:
             raise ValueError(f"{path}: expected [Display] {key}={expected}")
     for key, expected in (("Mode", "1"), ("Minimum", "0.10"), ("Maximum", "100.00")):
@@ -307,8 +314,8 @@ def write_zip(path, files):
 def verify_archive(path, source_hashes, *, full=False):
     with zipfile.ZipFile(path) as archive:
         if full:
-            verify_staff_package(archive.namelist(), archive.read)
-        # Exact entry hashes also bind both archived ESPs to the validated Staff pair.
+            verify_dagger_package(archive.namelist(), archive.read)
+        # Exact entry hashes also bind both archived ESPs to the validated dagger pair.
         if sorted(archive.namelist()) != sorted(source_hashes):
             raise ValueError(f"{path}: unexpected ZIP entries")
         for name, digest in source_hashes.items():
@@ -322,7 +329,7 @@ def manifest_bytes(hashes):
 
 
 def hotfix_files(full, full_hashes):
-    overlay = (f"{PLUGINS}/ScalerPhone.dll", SHIPPED_PLUGIN, DEFAULTS, *LANGUAGES, *HUD, *STAFF_OAR_FILES,
+    overlay = (f"{PLUGINS}/ScalerPhone.dll", SHIPPED_PLUGIN, DEFAULTS, *LANGUAGES, *HUD, *DAGGER_OAR_FILES,
                USER_GUIDE, "Translation_Guide.md", "CHANGELOG.md", "THIRD_PARTY_NOTICES.md",
                "AI_DISCLOSURE.md")
     readme = (
@@ -347,23 +354,31 @@ def hash_entry(value):
 
 
 def chinese_files(esp_dir):
-    """Optional Chinese plugin overlay, installed above the English main mod."""
+    """Install the Chinese plugin and static preview together."""
     readme = (
-        "# Chinese plugin for Size Scaler - Smartphone\n\n"
-        f"Install this ZIP as a separate MO2 mod **above** the main v{VERSION} mod so it wins\n"
-        "the conflict for `ScalerPhone.esp`. The main archive ships the English plugin under\n"
-        "that name; this overlay replaces it with the Chinese one. Nothing else changes.\n\n"
-        "FormIDs, non-text records and save compatibility are identical between the two\n"
-        "plugins. The HUD language is a separate in-game setting and is not affected.\n\n"
-        "To go back to English, disable this overlay. No renaming required.\n\n"
-        "中文说明：本压缩包是可选的中文插件覆盖层。请作为一个独立 MO2 模组安装在主包**下方**\n"
-        "（即优先级高于主包），它会以同名 `ScalerPhone.esp` 覆盖英文插件。FormID、非文本记录和\n"
-        "存档兼容性两者完全一致。HUD 语言是独立设置项。停用本覆盖层即回到英文插件。\n"
+        "Install this MO2 overlay below the English main mod so both "
+        "`ScalerPhone.esp` and `textures/ScalerPhone/Screen.dds` win their conflicts. "
+        "The phone interface language stays an independent setting.\n\n"
+        "请将覆盖包作为独立 MO2 模组放在主包下方，使中文 ESP 和中文静态 Screen.dds 同时获胜。"
+        "手机界面及动态预览仍按菜单语言设置显示。停用覆盖包即可恢复英文静态资源。\n"
     )
     return {
         CHINESE_PLUGIN: esp_dir / "ScalerPhone.esp",
+        SCREEN: CHINESE_SCREEN,
         CHINESE_README: readme.encode("utf-8"),
     }
+
+def verify_static_previews(english, chinese):
+    def validate(data):
+        if (len(data) != 2796332 or data[:4] != b"DDS " or
+                struct.unpack_from("<7I", data, 4) != (124, 0x2100F, 1024, 512, 2048, 0, 11) or
+                struct.unpack_from("<8I", data, 76) != (32, 0x41, 0, 32, 0xFF0000, 0xFF00, 0xFF, 0xFF000000)):
+            raise ValueError("expected 512x1024 BGRA Screen.dds with all 11 mips")
+        return data[:128]
+
+    if validate(english) != validate(chinese) or english == chinese:
+        raise ValueError("static previews must share the DDS layout and differ in language pixels")
+    print("PASS English/Chinese static preview DDS specifications")
 
 
 def symbols_files(build_dir):
@@ -425,26 +440,34 @@ def verify_hotfix_overlay(prior_path, hotfix_path, full_path):
         print(f"PASS {hotfix_path.name}: virtual overlay matches all {len(full_paths)} Full ZIP files")
 
 
-def verify_outputs(directory, full_hashes, overlay_hashes, prior_full, chinese_hashes=None, symbols_hashes=None):
-    verify_archive(directory / FULL, full_hashes, full=True)
-    hashes = {FULL: sha256_file(directory / FULL), **{name: full_hashes[name] for name in KEY_BINARIES}}
+def verify_outputs(directory, full_hashes, overlay_hashes, prior_full, chinese_hashes=None, symbols_hashes=None,
+                   archives=(FULL, CHINESE, SYMBOLS)):
+    full_name, chinese_name, symbols_name = archives
+    verify_archive(directory / full_name, full_hashes, full=True)
+    hashes = {full_name: sha256_file(directory / full_name), **{name: full_hashes[name] for name in KEY_BINARIES}}
     if chinese_hashes is not None:
-        verify_archive(directory / CHINESE, chinese_hashes)
-        hashes[CHINESE] = sha256_file(directory / CHINESE)
+        verify_archive(directory / chinese_name, chinese_hashes)
+        with zipfile.ZipFile(directory / full_name) as main, zipfile.ZipFile(directory / chinese_name) as zh:
+            names = set(zh.namelist())
+            if names != {CHINESE_PLUGIN, SCREEN, CHINESE_README} or names.intersection(main.namelist()) != {CHINESE_PLUGIN, SCREEN}:
+                raise ValueError("Chinese overlay must override only the plugin and static preview")
+            verify_static_previews(main.read(SCREEN), zh.read(SCREEN))
+        hashes[chinese_name] = sha256_file(directory / chinese_name)
     if symbols_hashes is not None:
-        verify_archive(directory / SYMBOLS, symbols_hashes)
-        hashes[SYMBOLS] = sha256_file(directory / SYMBOLS)
+        verify_archive(directory / symbols_name, symbols_hashes)
+        hashes[symbols_name] = sha256_file(directory / symbols_name)
     if overlay_hashes is not None:
         verify_archive(directory / HOTFIX, overlay_hashes)
-        verify_hotfix_overlay(prior_full, directory / HOTFIX, directory / FULL)
+        verify_hotfix_overlay(prior_full, directory / HOTFIX, directory / full_name)
         hashes[HOTFIX] = sha256_file(directory / HOTFIX)
     return manifest_bytes(hashes)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out-dir", type=Path, default=OUT_DIR,
+    parser.add_argument("--out-dir", type=Path,
                         help=f"release directory (default: {OUT_DIR.relative_to(WORKSPACE)})")
+    parser.add_argument("--candidate", choices=("RC5",), help="label the v1.0.0 test archives")
     parser.add_argument("--build-dir", type=Path, default=WORKSPACE / "work/ScalerPhone/build-m1-nmake",
                         help="directory containing the production DLL and PDB")
     parser.add_argument("--esp-dir", type=Path, default=ESP_STAGE,
@@ -461,10 +484,19 @@ def main():
     parser.add_argument("--prior-full", type=Path, default=PRIOR_FULL,
                         help=f"prior Full ZIP for --hotfix-overlay (default: {PRIOR_FULL.relative_to(WORKSPACE)})")
     args = parser.parse_args()
+    if args.candidate and args.hotfix_overlay:
+        parser.error("release candidates use the full MO2 archive")
+    if args.out_dir is None:
+        args.out_dir = OUTPUTS / f"Release-v{VERSION}-{args.candidate}" if args.candidate else OUT_DIR
+    archives = (FULL, CHINESE, SYMBOLS)
+    if args.candidate:
+        archives = tuple(name.replace(f"v{VERSION}_", f"v{VERSION}-{args.candidate}_") for name in archives)
+    full_name, chinese_name, symbols_name = archives
 
     try:
         full = input_files(args.build_dir, args.esp_dir, args.scripts_dir)
         guid, age = validate_inputs(full, args.build_dir, args.esp_dir)
+        verify_static_previews(full[SCREEN].read_bytes(), CHINESE_SCREEN.read_bytes())
         source_hashes = {name: sha256_file(path) for name, path in full.items()}
         chinese = chinese_files(args.esp_dir)
         symbols = symbols_files(args.build_dir)
@@ -476,15 +508,15 @@ def main():
         overlay_hashes = {name: hash_entry(value) for name, value in overlay.items()} if overlay else None
         if args.dry_check:
             print(f"DLL/PDB RSDS GUID {guid}, Age {age}")
-            print(f"PASS {FULL}: {len(full)} verified inputs, English plugin as {SHIPPED_PLUGIN}, no PDB")
-            print(f"PASS {CHINESE}: {len(chinese)} entries")
-            print(f"PASS {SYMBOLS}: {len(symbols)} entries, RSDS pairing checked against the release DLL")
+            print(f"PASS {full_name}: {len(full)} verified inputs, English plugin as {SHIPPED_PLUGIN}, no PDB")
+            print(f"PASS {chinese_name}: {len(chinese)} entries")
+            print(f"PASS {symbols_name}: {len(symbols)} entries, RSDS pairing checked against the release DLL")
             if overlay:
                 print(f"PASS {HOTFIX}: {len(overlay)} entries")
             return
         if args.verify_only:
             expected = verify_outputs(args.out_dir, source_hashes, overlay_hashes, args.prior_full,
-                                      chinese_hashes, symbols_hashes)
+                                      chinese_hashes, symbols_hashes, archives)
             if (args.out_dir / SUMS).read_bytes() != expected:
                 raise ValueError(f"{args.out_dir / SUMS}: manifest differs from verified hashes")
         else:
@@ -494,18 +526,18 @@ def main():
                     raise ValueError(f"choose a release directory outside the archived {archived}")
             args.out_dir.mkdir(parents=True, exist_ok=True)
             staging = args.out_dir / f".release-{uuid.uuid4().hex}"
-            filenames = (FULL, CHINESE, SYMBOLS, SUMS)
+            filenames = (*archives, SUMS)
             if overlay:
                 filenames = (*filenames, HOTFIX)
             staging.mkdir()
             try:
-                write_zip(staging / FULL, full)
-                write_zip(staging / CHINESE, chinese)
-                write_zip(staging / SYMBOLS, symbols)
+                write_zip(staging / full_name, full)
+                write_zip(staging / chinese_name, chinese)
+                write_zip(staging / symbols_name, symbols)
                 if overlay:
                     write_zip(staging / HOTFIX, overlay)
                 manifest = verify_outputs(staging, source_hashes, overlay_hashes, args.prior_full,
-                                          chinese_hashes, symbols_hashes)
+                                          chinese_hashes, symbols_hashes, archives)
                 (staging / SUMS).write_bytes(manifest)
                 for filename in filenames:
                     (staging / filename).replace(args.out_dir / filename)
@@ -517,9 +549,9 @@ def main():
         parser.exit(1, f"error: {error}\n")
 
     print(f"DLL/PDB RSDS GUID {guid}, Age {age}")
-    archives = f"{FULL}, {CHINESE}, {SYMBOLS}" + (f", {HOTFIX}" if args.hotfix_overlay else "")
+    published = ", ".join(archives) + (f", {HOTFIX}" if args.hotfix_overlay else "")
     print(f"{'Verified' if args.verify_only else 'Built and verified'} "
-          f"{archives} and {SUMS} in {args.out_dir.resolve()}")
+          f"{published} and {SUMS} in {args.out_dir.resolve()}")
 
 
 if __name__ == "__main__":

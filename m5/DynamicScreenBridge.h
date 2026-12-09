@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ScreenFrame.h"
+#include "ScreenSession.h"
 #include "ScreenProbeDiag.h"
 
 #include <cstdint>
@@ -60,13 +61,9 @@ namespace ScalerPhone::Screen
     RE::BSLightingShaderProperty* FindScreenLighting(RE::BSGeometry* geometry);
     void EnableDynamicScreen(bool enabled, unsigned maxHz) noexcept;
     void ConfigureDynamicScreen(bool enabled, unsigned maxHz) noexcept;
-    void BeginDynamicSession(bool openingPhone = false) noexcept;
-    void UpdateDynamicScreen(RE::PlayerCharacter* player, const HudSnapshot& snapshot,
-        PhoneHud::Clock::time_point now, std::uint32_t targetFormId, PhoneHud::Clock::time_point feedbackAt) noexcept;
-    bool CanPauseDynamicScreen() noexcept;
-    void PauseDynamicScreen(bool english, PhoneHud::Clock::time_point now, bool refresh = false) noexcept;
-    bool IsPauseHeld() noexcept;
-    void CheckPausedScreen(RE::PlayerCharacter& player) noexcept;
+    void PresentDynamicScreen(RE::PlayerCharacter& player, Content content, const HudSnapshot& snapshot,
+        PhoneHud::Clock::time_point now, std::uint32_t targetFormId = 0,
+        PhoneHud::Clock::time_point feedbackAt = {}, bool retry = false) noexcept;
     void OnRenderFrame() noexcept;
     void InvalidateSession() noexcept;
 #endif

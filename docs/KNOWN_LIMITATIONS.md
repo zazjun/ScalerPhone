@@ -4,15 +4,13 @@ Current limits, stated plainly. Everything here is either a deliberate design de
 
 ## Third-person custom animations are paused
 
-First-person grips ship for Open Animation Replacer. Third person uses the vanilla staff animation. Every phone function works in third person; only the custom pose is missing. This is a deliberate hold, not a defect.
+The local RC5 Full includes first-person dagger grips for Open Animation Replacer. Third person uses the vanilla dagger animation. Every phone function works in third person; only the custom pose is missing. This is a deliberate hold, not a defect.
 
-Without OAR, first person falls back to the vanilla staff animation as well.
+Without OAR, first person falls back to the vanilla dagger animation as well.
 
 ## First-person animation distribution
 
-The six first-person HKX files are modified from Skyrim's own `Skyrim - Animations.bsa`: the original motion and timing are retained and only the `Weapon` / `Shield` tracks are rewritten for the grip.
-
-They ship in the binary release. Their redistribution status is **pending confirmation from the host platform**, and that is why they are not in the public source repository. Nothing about this should be read as an approval that has already been obtained.
+Seven first-person HKX clips are in the local RC5 Full alongside their OAR configuration. The clips remain excluded from this GitHub source snapshot while redistribution is unresolved; see [Third-Party Notices](../THIRD_PARTY_NOTICES.md).
 
 ## The dual-attack input is consumed
 
@@ -43,7 +41,7 @@ The current Havok ray plus visual-bounding-sphere fallback is unchanged and is n
 | AE 1.6.1170 | yes | not re-run in the release environment | not tested |
 | AE 1.6.640 | disabled by design | — | — |
 
-The per-item SE/AE acceptance matrix has not been signed off item by item.
+The author accepted the integrated RC5 build in game. The per-item SE/AE acceptance matrix above has not been signed off; it was not rerun for source synchronization.
 
 ## Uninstall and save compatibility
 

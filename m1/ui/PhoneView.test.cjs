@@ -48,7 +48,7 @@ const node = (id) => nodes.get(id);
 const height = (id) => parseFloat(node(id).style.height);
 const state = { name: `法劳达 "<目标>"`, actual: 1, estimatedHeightMeters: 1.82, sex: "female", canGrow: true, canShrink: true,
     step: 0.1, gts: true, personalLimit: 8, effectiveLimit: 7, backendTarget: 1.5, requested: 2,
-    feedbackAgeMs: 0, gameMinutes: 675, appVersion: "1.0.0", appBuild: 0 };
+    feedbackAgeMs: 0, gameMinutes: 675, gameClock: "11:15 AM", appVersion: "1.0.0", appBuild: 0 };
 
 assert.equal(node("phone").hidden, true);
 context.window.scalerPhoneRender("{broken");
@@ -65,7 +65,7 @@ assert.equal(node("heightEstimate").textContent, "约 1.82 m");
 assert.equal(node("limitPrimary").textContent, "上限 8.00×");
 assert.equal(node("limitSecondary").textContent, "有效 7.00×");
 assert.equal(node("goalBadge").textContent, "目标 2.00×");
-assert.equal(node("gameClock").textContent, "11:15");
+assert.equal(node("gameClock").textContent, "11:15 AM");
 assert.equal(node("appVersion").textContent, "v1.0.0");
 assert.deepEqual(acknowledgements, ["1"]);
 
@@ -99,7 +99,7 @@ accept({ seq: 5, hidden: true });
 accept({ ...state, seq: 4 });
 assert.equal(node("phone").hidden, true);
 assert.deepEqual(acknowledgements, ["1", "2", "3", "4"]);
-accept({ ...state, seq: 6, paused: true, gameMinutes: 0 });
+accept({ ...state, seq: 6, paused: true, gameMinutes: 0, gameClock: "00:00" });
 assert.equal(node("phone").dataset.theme, "neutral");
 assert.equal(node("readout").textContent, "—");
 assert.equal(node("stage").hidden, true);
@@ -109,7 +109,7 @@ assert.equal(node("gameClock").textContent, "00:00");
 accept({ ...state, seq: 7 });
 accept({ ...state, seq: 8 });
 assert.deepEqual(acknowledgements, ["1", "2", "3", "4", "6", "7", "8"], "layout acknowledges without animation frames");
-accept({ ...state, seq: 9, actual: 1.21, requested: 7, backendTarget: 1.5, gameMinutes: 1439,
+accept({ ...state, seq: 9, actual: 1.21, requested: 7, backendTarget: 1.5, gameMinutes: 1439, gameClock: "23:59",
     deferredScale: true, awaitingSettle: true, femaleHuman: false });
 assert.equal(node("atLimit").hidden, true, "a requested cap is not the actual cap");
 assert.equal(node("readout").textContent, "1.21×", "the visual scale remains separate from the capped goal");
@@ -281,6 +281,7 @@ if (fs.existsSync(nativeFixture)) {
     assert.equal(node("appVersion").textContent, "v1.0.0", "the native packet supplies the version badge");
     assert.equal(node("targetName").innerHTML, undefined);
     assert.equal(packet.lengthUnit, 1);
+    assert.equal(node("gameClock").textContent, "15:25", "saved C++ clock format reaches the HUD");
     publish({ ...packet, paused: false, actual: 1 });
     assert.equal(node("heightEstimate").textContent, "≈ 6′ 0″", "the native packet supplies the saved Imperial preference");
     assert.equal(node("grow").attributes["aria-disabled"], "false");

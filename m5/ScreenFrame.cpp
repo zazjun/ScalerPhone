@@ -34,7 +34,7 @@ namespace ScalerPhone::Screen
         view.ratio = active ? *sample.actual : 1.0;
         view.comparisonRatio = view.ratio;
         view.readout = active ? ratio(view.ratio) : text(TextKey::hud_unavailable_value);
-        view.clock = GameClock(sample.gameMinutes, language);
+        view.clock = Utf8ToWide(FormatGameClock(sample.gameMinutes, sample.timeFormat, language));
         view.version = SCALERPHONE_SCREEN_VERSION;
         view.network = text(TextKey::hud_network);
         view.growLabel = text(TextKey::hud_grow);
@@ -262,6 +262,7 @@ namespace ScalerPhone::Screen
             SurfaceSize size{};
             ComPtr<IWICBitmap> bitmap;
             ComPtr<ID2D1RenderTarget> target;
+            ComPtr<ID2D1Bitmap> preview;
             ComPtr<ID2D1SolidColorBrush> solid;
             ComPtr<ID2D1LinearGradientBrush> reference, playerReference;
             ComPtr<ID2D1RadialGradientBrush> camera, cardLight;
@@ -310,7 +311,7 @@ namespace ScalerPhone::Screen
 
     struct ScreenRenderer::Impl
     {
-        Impl() : wic(WicFactory())
+        explicit Impl(std::filesystem::path art) : wic(WicFactory()), previewArt(std::move(art))
         {
             Check(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, d2d.GetAddressOf()), "create Direct2D factory");
             Check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory),
@@ -417,8 +418,35 @@ namespace ScalerPhone::Screen
             return text;
         }
 
+        ID2D1Bitmap* PreviewArt(Surface& surface)
+        {
+            if (!previewPixels) {
+                ComPtr<IWICBitmapDecoder> decoder;
+                Check(wic->CreateDecoderFromFilename(previewArt.c_str(), nullptr, GENERIC_READ,
+                    WICDecodeMetadataCacheOnLoad, decoder.GetAddressOf()), "open handset preview artwork");
+                ComPtr<IWICBitmapFrameDecode> frame;
+                Check(decoder->GetFrame(0, frame.GetAddressOf()), "read handset preview artwork");
+                UINT width{}, height{};
+                Check(frame->GetSize(&width, &height), "read handset preview dimensions");
+                if (width != 512 || height != 1024) throw std::runtime_error("invalid handset preview dimensions");
+                ComPtr<IWICFormatConverter> converted;
+                Check(wic->CreateFormatConverter(converted.GetAddressOf()), "create preview pixel converter");
+                Check(converted->Initialize(frame.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone,
+                    nullptr, 0.0, WICBitmapPaletteTypeCustom), "convert handset preview artwork");
+                Check(wic->CreateBitmapFromSource(converted.Get(), WICBitmapCacheOnLoad,
+                    previewPixels.GetAddressOf()), "cache handset preview artwork");
+            }
+            if (!surface.preview) {
+                Check(surface.target->CreateBitmapFromWicBitmap(previewPixels.Get(), nullptr,
+                    surface.preview.GetAddressOf()), "create handset preview bitmap");
+            }
+            return surface.preview.Get();
+        }
+
         Apartment apartment;
         ComPtr<IWICImagingFactory> wic;
+        const std::filesystem::path previewArt;
+        ComPtr<IWICBitmap> previewPixels;
         ComPtr<ID2D1Factory> d2d;
         ComPtr<IDWriteFactory> write;
         ComPtr<ID2D1PathGeometry> straight, feminine;
@@ -718,6 +746,29 @@ namespace ScalerPhone::Screen
                 Line(201.8f, 531, 205.75f, 535, ink, 1.4f, stroke);
             }
 
+            void PaintPreview(const Language& language) const
+            {
+                // Keep the shipped layout and background art, including the
+                // silhouettes and buttons. The points follow the original DDS.
+                target.SetTransform(Matrix3x2F::Scale(surface.size.width / 512.0f, surface.size.height / 1024.0f));
+                target.DrawBitmap(renderer.PreviewArt(surface), RectF(0, 0, 512, 1024));
+                target.SetTransform(Matrix3x2F::Scale(surface.size.width / 256.0f, surface.size.height / 512.0f));
+                const auto text = [&](TextKey key, Font font, float x, float y, float width, unsigned color) {
+                    Center(renderer.Text(Utf8ToWide(language.Text(key)), font, width), x / 2, y / 2, color);
+                };
+                Label(renderer.Text(L"9:00 AM", Font::clock), 16, 8, 0xc8c9cc);
+                text(TextKey::preview_ready, Font::pill, 438, 85, 37, lightInk);
+                text(TextKey::preview_title, Font::emptyName, 256, 219, 175, 0xbf1d59);
+                Round(RectF(93, 123, 163, 140.5f), 8.75f, Ink(0xeedce5));
+                text(TextKey::preview_wait, Font::pill, 256, 263, 63, 0x9c1348);
+                text(TextKey::preview_current, Font::pill, 158, 746, 68, 0xbf1d59);
+                text(TextKey::preview_baseline, Font::pill, 354, 746, 68, 0x9a5f76);
+                text(TextKey::preview_mode, Font::pill, 181, 812, 68, 0x9a5f76);
+                text(TextKey::preview_standby, Font::pill, 329, 812, 68, 0x9a5f76);
+                text(TextKey::hud_grow, Font::action, 174, 890, 67, lightInk);
+                text(TextKey::hud_shrink, Font::action, 409, 890, 68, 0xbf1d59);
+            }
+
             void Paint(const HudSnapshot& sample, const ScreenPresentation& view) const
             {
                 const auto index = static_cast<std::size_t>(view.theme);
@@ -756,7 +807,9 @@ namespace ScalerPhone::Screen
                 auto& target = *surface.target.Get();
                 target.BeginDraw();
                 try {
-                    Canvas{*this, surface, target}.Paint(sample, presentation);
+                    const Canvas canvas{*this, surface, target};
+                    if (sample.screenPreview) canvas.PaintPreview(sample.english.Get());
+                    else canvas.Paint(sample, presentation);
                 } catch (...) {
                     if (target.EndDraw() == D2DERR_RECREATE_TARGET) surface = {};
                     throw;
@@ -777,7 +830,7 @@ namespace ScalerPhone::Screen
         }
     };
 
-    ScreenRenderer::ScreenRenderer() : impl_(std::make_unique<Impl>()) {}
+    ScreenRenderer::ScreenRenderer(std::filesystem::path previewArt) : impl_(std::make_unique<Impl>(std::move(previewArt))) {}
     ScreenRenderer::~ScreenRenderer() = default;
 
     Pixels ScreenRenderer::Draw(const HudSnapshot& sample, SurfaceSize size) { return impl_->Draw(sample, size); }

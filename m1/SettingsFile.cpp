@@ -52,6 +52,7 @@ namespace ScalerPhone
             visit(L"Scale", L"UnitsPerSecond", config.rate);
             visit(L"Scale", L"DefaultStep", config.defaultStep);
             visit(L"Display", L"LengthUnit", config.lengthUnit);
+            visit(L"Display", L"TimeFormat", config.timeFormat);
             visit(L"Display", L"AllowUnequippedHUD", config.allowUnequippedHUD);
             visit(L"Display", L"HUDScale", config.hudScale);
             visit(L"Display", playerComparisonKey, config.playerComparison);

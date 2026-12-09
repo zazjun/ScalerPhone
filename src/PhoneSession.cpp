@@ -32,10 +32,6 @@ namespace ScalerPhone::RuntimeDetail
             openedHand = sample.equipment.equipped;
             openedAccess = access;
             armed = true;
-            if (sample.ScreenEligible()) {
-                Screen::BeginDynamicSession(true);
-                if (handsetEquipChanged.Pending()) Screen::InvalidateSession();
-            }
             stance.CancelOpen();
             ++targetMenuEpoch;
             hudReadyLogged = false;
@@ -49,7 +45,7 @@ namespace ScalerPhone::RuntimeDetail
     void ClosePhone()
     {
         const bool wasArmed = std::exchange(armed, false);
-        const auto hand = std::exchange(openedHand, PhoneHand::none);
+        openedHand = PhoneHand::none;
         ClearRemoteProbeHud();
         if (wasArmed) ++targetMenuEpoch;
         stance.CancelOpen();
@@ -57,19 +53,6 @@ namespace ScalerPhone::RuntimeDetail
         phoneHud.Close();
         StopMotion();
 
-        if (wasArmed && Screen::CanPauseDynamicScreen()) {
-            const auto context = CurrentContext();
-            const auto sample = InspectHandset(context.player);
-            if (!loadingSave.load() && !resetRequested.load() && !handsetEquipChanged.Pending() &&
-                !context.endSession && !context.loadingMenu && sample.ScreenEligible() &&
-                sample.equipment.equipped == hand) {
-                Screen::PauseDynamicScreen(true, Clock::now());
-            } else {
-                Screen::InvalidateSession();
-            }
-        } else if (wasArmed) {
-            Screen::InvalidateSession();
-        }
 #if defined(SCALERPHONE_M5_PROBE)
         Screen::EndCapture();
 #endif

@@ -253,16 +253,6 @@ namespace ScalerPhone
             if (closeUnequipped && armed && openedHand == PhoneHand::none) {
                 ClosePhone();
             }
-            if (changes.language && config.dynamicScreen && Screen::IsPauseHeld()) {
-                const auto context = CurrentContext();
-                const auto sample = InspectHandset(context.player);
-                if (sample.ScreenEligible() && !handsetEquipChanged.Pending() && !loadingSave.load() &&
-                    !resetRequested.load() && !context.endSession && !context.loadingMenu) {
-                    Screen::PauseDynamicScreen(true, Clock::now(), true);
-                } else {
-                    Screen::InvalidateSession();
-                }
-            }
             if (changes.backend) {
                 const auto target = targetHandle.get();
                 SelectBackend(target ? backend.HumanoidSkeleton(*target) : std::nullopt);
@@ -615,7 +605,8 @@ namespace ScalerPhone
             const auto phoneContext = CurrentContext();
             SampleHandsetAttack(phoneContext);
             const auto* cell = phoneContext.player ? phoneContext.player->GetParentCell() : nullptr;
-            const auto cellId = cell ? cell->GetFormID() : RE::FormID{};
+            const auto* world = cell && !cell->IsInteriorCell() ? phoneContext.player->GetWorldspace() : nullptr;
+            const auto cellId = world ? world->GetFormID() : cell ? cell->GetFormID() : RE::FormID{};
             const auto previousCell = std::exchange(dynamicCell, cellId);
             const bool equipChanged = handsetEquipChanged.Consume();
             const bool drawBlocked = phoneContext.endSession || phoneContext.loadingMenu || loadingSave.load();
@@ -649,43 +640,62 @@ namespace ScalerPhone
                 UpdateTargetDiagnostics(now);
                 return;
             }
-            if (!retireScreen && Screen::IsPauseHeld()) {
-                const auto sample = InspectHandset(phoneContext.player);
-                if (!sample.ScreenEligible() || handsetEquipChanged.Pending()) {
-                    Screen::InvalidateSession();
-                } else if (now >= nextHudUpdate) {
-                    nextHudUpdate = now + std::chrono::milliseconds(100);
-                    Screen::CheckPausedScreen(*phoneContext.player);
-                }
-            }
             UpdatePhoneStance(phoneContext, now);
             if (phoneContext.gameplay) waitingForPlayerEquip.store(false);
             UpdateTargetDiagnostics(now);
-            if (!armed) {
-                return;
-            }
             CheckHandset(phoneContext.player);
-            if (!armed) {
-                return;
+            const bool paused = !phoneContext.gameplay && !phoneContext.console;
+            phoneHud.SetSuspended(paused, now);
+            if (armed && !paused) {
+                if (const auto* failure = phoneHud.Failure(now)) {
+                    ClosePhone();
+                    spdlog::warn("Phone HUD controls stopped: {}", failure);
+                    Notify(TextKey::notify_hud_unresponsive);
+                }
             }
-            bool updateDynamicScreen = false;
-            if (settings.dynamicScreen && !drawBlocked && cellId && !resetRequested.load()) {
-                updateDynamicScreen = InspectHandset(phoneContext.player).ScreenEligible() && !handsetEquipChanged.Pending();
-                if (!updateDynamicScreen) Screen::InvalidateSession();
+
+            const auto physicalPhone = InspectHandset(phoneContext.player);
+            static auto previousContent = Screen::Content::inactive;
+            static const Language* screenLanguage{};
+            static Clock::time_point nextScreenSample;
+            static auto previousTimeFormat = TimeFormat::twelveHour;
+            const bool canPresent = settings.dynamicScreen && !retireScreen && cellId &&
+                !resetRequested.load() && !handsetEquipChanged.Pending() && phoneContext.player;
+            const bool modelRefreshing = canPresent && !physicalPhone.sampled && !phoneContext.player->Is3DLoaded();
+            const bool drawing = physicalPhone.weaponState == RE::WEAPON_STATE::kWantToDraw ||
+                physicalPhone.weaponState == RE::WEAPON_STATE::kDrawing;
+            const bool holdFrame = physicalPhone.weaponState == RE::WEAPON_STATE::kWantToSheathe ||
+                physicalPhone.weaponState == RE::WEAPON_STATE::kSheathing ||
+                (drawing && previousContent == Screen::Content::hold);
+            const auto content = modelRefreshing ? Screen::Content::hold :
+                Screen::HandsetContent(canPresent && physicalPhone.equipment.equipped != PhoneHand::none &&
+                    physicalPhone.usablePose, physicalPhone.Drawn(), holdFrame, armed, !paused);
+            const bool screenChanged = content != std::exchange(previousContent, content);
+            const bool languageChanged = screenLanguage != std::exchange(screenLanguage, activeLanguage);
+            const bool timeChanged = previousTimeFormat != std::exchange(previousTimeFormat, settings.timeFormat);
+            if (content == Screen::Content::inactive) {
+                Screen::InvalidateSession();
+            } else if (content != Screen::Content::live && (screenChanged || languageChanged || timeChanged || now >= nextScreenSample)) {
+                nextScreenSample = now + std::chrono::milliseconds(100);
+                HudSnapshot physical;
+                physical.screenPreview = content == Screen::Content::preview;
+                physical.paused = content == Screen::Content::paused;
+                physical.english = *activeLanguage;
+                physical.timeFormat = settings.timeFormat;
+                if (physical.paused) {
+                    if (const auto* calendar = RE::Calendar::GetSingleton(); calendar && calendar->gameHour) {
+                        physical.gameMinutes = GameClockMinutes(calendar->GetHour());
+                    }
+                }
+                Screen::PresentDynamicScreen(*phoneContext.player, content, physical, now);
             }
-            if (const auto* failure = phoneHud.Failure(now)) {
-                ClosePhone();
-                spdlog::warn("Phone HUD controls stopped: {}", failure);
-                Notify(TextKey::notify_hud_unresponsive);
-                return;
-            }
+            if (!armed) return;
             if (phoneHud.Ready(now) && !std::exchange(hudReadyLogged, true)) {
                 spdlog::info("Phone HUD rendered and acknowledged");
             }
             static bool lastPublishedPaused = false;
-            const bool paused = !phoneContext.gameplay && !phoneContext.console;
             // Resume the direction display on the first unpaused update, even within the refresh interval.
-            if (now < nextHudUpdate && paused == lastPublishedPaused) {
+            if (now < nextHudUpdate && paused == lastPublishedPaused && !screenChanged) {
                 return;
             }
             nextHudUpdate = now + std::chrono::milliseconds(100);
@@ -698,6 +708,7 @@ namespace ScalerPhone
             HudSnapshot snapshot;
             snapshot.paused = !context.gameplay && !context.console;
             snapshot.english = *activeLanguage;
+            snapshot.timeFormat = settings.timeFormat;
             snapshot.estimatedHeightMeters.unit = settings.lengthUnit;
             snapshot.immediate = settings.mode == ScaleMode::immediate;
             snapshot.deferredScale = settings.Deferred();
@@ -772,17 +783,9 @@ namespace ScalerPhone
 #if defined(SCALERPHONE_M5_PROBE)
             Screen::CaptureView(context.player, snapshot, now);
 #endif
-            if (updateDynamicScreen && !loadingSave.load() && !resetRequested.load()) {
-                if (InspectHandset(context.player).ScreenEligible()) {
-                    Screen::BeginDynamicSession();
-                    if (!handsetEquipChanged.Pending()) {
-                        Screen::UpdateDynamicScreen(context.player, snapshot, now, control.Target(), lastFeedback);
-                    } else {
-                        Screen::InvalidateSession();
-                    }
-                } else {
-                    Screen::InvalidateSession();
-                }
+            if (content == Screen::Content::live && !loadingSave.load() && !resetRequested.load() &&
+                !handsetEquipChanged.Pending() && context.player) {
+                Screen::PresentDynamicScreen(*context.player, content, snapshot, now, control.Target(), lastFeedback, screenChanged);
             }
             lastPublishedPaused = snapshot.paused;
             phoneHud.Publish(std::move(snapshot), now);

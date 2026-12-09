@@ -16,11 +16,6 @@
     const compact = (value) => value < 0.01 || value >= 1000 ? value.toExponential(2) : value.toFixed(2);
     const bounded = (value, min, max, fallback) => Number.isInteger(value) && value >= min && value <= max ? value : fallback;
 
-    function gameClock(minutes, unavailable) {
-        if (!Number.isInteger(minutes) || minutes < 0 || minutes >= 1440) return unavailable;
-        return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
-    }
-
     function setLabel(id, label) {
         const node = element(id);
         if (!node) return;
@@ -51,7 +46,7 @@
         phone.dataset.playerComparison = String(playerComparison);
         targetFigure.dataset.sex = sample.sex || "unknown";
         comparisonFigure.dataset.sex = playerComparison ? sample.playerSex || "unknown" : "unknown";
-        element("gameClock").textContent = gameClock(sample.gameMinutes, text("hud_unavailable_time"));
+        element("gameClock").textContent = typeof sample.gameClock === "string" ? sample.gameClock : text("hud_unavailable_time");
         const version = typeof sample.appVersion === "string" && /^\d+\.\d+\.\d+$/.test(sample.appVersion)
             ? "v" + sample.appVersion : "";
         const build = Number.isSafeInteger(sample.appBuild) && sample.appBuild > 0 ? "." + sample.appBuild : "";

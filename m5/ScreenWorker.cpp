@@ -50,8 +50,8 @@ namespace ScalerPhone::Screen
         {
             const auto& a = before.sample;
             return before.targetId != targetId || before.size != size || a.name != b.name
-                || a.paused != b.paused || Positive(a.actual) != Positive(b.actual) || a.sex != b.sex
-                || a.english != b.english || !SameNumber(a.step, b.step) || a.immediate != b.immediate
+                || a.screenPreview != b.screenPreview || a.paused != b.paused || Positive(a.actual) != Positive(b.actual) || a.sex != b.sex
+                || a.english != b.english || a.timeFormat != b.timeFormat || !SameNumber(a.step, b.step) || a.immediate != b.immediate
                 || a.deferredScale != b.deferredScale || a.awaitingSettle != b.awaitingSettle || a.gts != b.gts
                 || a.gtsReference != b.gtsReference || a.backendFallback != b.backendFallback
                 || a.writesBlocked != b.writesBlocked || a.canGrow != b.canGrow

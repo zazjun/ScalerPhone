@@ -8,6 +8,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <format>
 #include <optional>
 #include <string>
 
@@ -19,6 +20,16 @@ namespace ScalerPhone
             return std::nullopt;
         }
         return static_cast<int>(hour * 60.0) % (24 * 60);
+    }
+
+    inline std::string FormatGameClock(std::optional<int> minutes, TimeFormat format, const Language& language = Language::BuiltInEnglish())
+    {
+        if (!minutes || *minutes < 0 || *minutes >= 1440) return language.Text(TextKey::hud_unavailable_time);
+        const int hour = *minutes / 60;
+        const int minute = *minutes % 60;
+        if (format == TimeFormat::twentyFourHour) return std::format("{:02}:{:02}", hour, minute);
+        return std::format("{}:{:02} {}", (hour + 11) % 12 + 1, minute,
+            language.Text(hour < 12 ? TextKey::hud_am : TextKey::hud_pm));
     }
 
     struct HeightReadout
@@ -91,8 +102,10 @@ namespace ScalerPhone
         bool deferredScale{};
         bool awaitingSettle{};
         std::optional<int> gameMinutes;
+        TimeFormat timeFormat = TimeFormat::twelveHour;
         HudLanguage english; // Retain the field used by the existing M5 bridge and priority comparison.
         bool paused{};
+        bool screenPreview{};
         int hudScale = 100;
         int hudCorner = 0;
         int marginX = 3;
@@ -111,6 +124,7 @@ namespace ScalerPhone
         void Initialize();
         bool Open(Clock::time_point now);
         void Close();
+        void SetSuspended(bool suspended, Clock::time_point now);
         bool Ready(Clock::time_point now);
         const char* Failure(Clock::time_point now);
         bool HasAnyFocus() const;
@@ -122,6 +136,7 @@ namespace ScalerPhone
         HudAck acknowledgement_;
         bool listenerRegistered_{};
         bool open_{};
+        bool suspended_{};
         std::optional<HudSnapshot> lastSnapshot_;
         Clock::time_point nextHeartbeat_{};
     };

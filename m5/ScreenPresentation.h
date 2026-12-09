@@ -144,12 +144,6 @@ namespace ScalerPhone::Screen
         return feetInches(rounded / inchesPerFoot, rounded % inchesPerFoot);
     }
 
-    inline std::wstring GameClock(std::optional<int> minutes, const Language& language = Language::BuiltInEnglish())
-    {
-        if (!minutes || *minutes < 0 || *minutes >= 1440) return Utf8ToWide(language.Text(TextKey::hud_unavailable_time));
-        return std::format(L"{:02}:{:02}", *minutes / 60, *minutes % 60);
-    }
-
     enum class Theme { neutral, pink, blue };
 
     struct ScreenPresentation

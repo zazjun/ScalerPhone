@@ -179,10 +179,37 @@ namespace
         }
 
         Verify(install(), "renderer-change fixture could not install");
+        auto alias = layout;
+        Verify(swap.Upload(&alias, probe.device.Get(), probe.context.Get(), update),
+            "renderer wrapper changed around the same texture; live pixels must stay bound");
+        probe.VerifyMips(original.Get(), readback.Get(), expectedUpdate);
         RendererDataLayout replacement{};
         Verify(!swap.Check(&replacement, probe.device.Get(), probe.context.Get()) && swap.Failed(),
             "renderer replacement did not invalidate the active capture");
+        // The draw consumer restores the retired surface and immediately
+        // installs the retained pixels on an independent perspective texture.
         Verify(swap.Restore(), "pinned original could not restore after renderer replacement");
+        auto nextTexture = probe.Texture(count, D3D11_BIND_SHADER_RESOURCE, false, format);
+        ComPtr<ID3D11ShaderResourceView> nextView;
+        Check(probe.device->CreateShaderResourceView(nextTexture.Get(), nullptr, &nextView), "Create replacement SRV");
+        auto nextOriginal = initial;
+        nextOriginal.front().front() ^= 0x00FFFFFFu;
+        probe.Upload(nextTexture.Get(), nextOriginal);
+        auto nextLayout = layout;
+        nextLayout.texture = nextTexture.Get();
+        nextLayout.resourceView = nextView.Get();
+        swap.ResetSession();
+        Verify(swap.Install(&nextLayout, InspectD3D11Surface(&nextLayout), probe.device.Get(), probe.context.Get(), update),
+            "cached frame could not install during a different-texture handoff");
+        probe.VerifyMips(nextTexture.Get(), readback.Get(), expectedUpdate);
+        Verify(swap.Restore(), "new binding failed to recover its own original texture");
+        probe.VerifyMips(nextTexture.Get(), readback.Get(), nextOriginal);
+        nextView.Reset();
+        nextTexture.Reset();
+        Verify(install(), "second renderer-change fixture could not install");
+        Verify(!swap.Check(&replacement, probe.device.Get(), probe.context.Get()) && swap.Failed(),
+            "empty renderer unexpectedly retained the capture");
+        Verify(swap.Restore(), "restoring after an invalid renderer failed");
         verifyLayout();
         Verify(!replacement.texture && !replacement.resourceView, "replacement renderer was modified");
         probe.VerifyMips(original.Get(), readback.Get(), initial);

@@ -30,6 +30,7 @@ namespace ScalerPhone
             .language = before.language != after.language,
             .dynamicScreen = before.dynamicScreen != after.dynamicScreen || before.dynamicScreenMaxHz != after.dynamicScreenMaxHz,
             .display = before.language != after.language || before.lengthUnit != after.lengthUnit
+                || before.timeFormat != after.timeFormat
                 || before.hudScale != after.hudScale || before.hudCorner != after.hudCorner
                 || before.marginX != after.marginX || before.marginY != after.marginY
                 || before.playerComparison != after.playerComparison
@@ -118,6 +119,9 @@ namespace ScalerPhone
             if (!ValidLanguageId(config.language)) return Invalid<&Settings::language>(SettingsError::display);
             if (config.lengthUnit < LengthUnit::metric || config.lengthUnit > LengthUnit::imperial) {
                 return Invalid<&Settings::lengthUnit>(SettingsError::display);
+            }
+            if (config.timeFormat != TimeFormat::twelveHour && config.timeFormat != TimeFormat::twentyFourHour) {
+                return Invalid<&Settings::timeFormat>(SettingsError::display);
             }
             if (config.hudScale < 50 || config.hudScale > 200) return Invalid<&Settings::hudScale>(SettingsError::display);
             if (config.hudCorner < 0 || config.hudCorner > 3) return Invalid<&Settings::hudCorner>(SettingsError::display);

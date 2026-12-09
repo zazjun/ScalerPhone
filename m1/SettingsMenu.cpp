@@ -4,6 +4,8 @@
 
 #include "SettingsMenu.h"
 #include "Localization.h"
+#include "MenuComboFocus.h"
+#include "MenuLayout.h"
 #include "SettingsDraft.h"
 #include "ShortcutKeys.h"
 
@@ -13,6 +15,7 @@
 #include <chrono>
 #include <cmath>
 #include <format>
+#include <initializer_list>
 #include <iterator>
 #include <mutex>
 #include <string_view>
@@ -71,9 +74,24 @@ namespace ScalerPhone
         bool (*sliderInt)(const char*, int*, int, int, const char*, int);
         bool (*button)(const char*);
         struct MenuSize { float x{}, y{}; };
+        bool (*pageButton)(const char*, MenuSize);
+        void (*contentAvailable)(MenuSize*);
+        void (*calcTextSize)(MenuSize*, const char*, const char*, bool, float);
+        void (*alignTextToFrame)();
+        bool (*itemClicked)(int);
+        void (*pushItemWidth)(float);
+        void (*popItemWidth)();
+        void (*pushStyleColor)(int, MenuColor);
+        void (*popStyleColor)(int);
+        const char* (*styleColorName)(int);
+        void (*pushStyleVarFloat)(int, float);
+        void (*pushStyleVarVec2)(int, MenuSize);
+        void (*popStyleVar)(int);
+        void (*dummy)(MenuSize);
         bool (*beginCombo)(const char*, const char*, int);
         void (*endCombo)();
         bool (*selectable)(const char*, bool, int, MenuSize);
+        MenuComboFocus comboFocus;
         void (*cursorPosition)(MenuSize*);
         void* (*windowDrawList)();
         void (*drawLine)(void*, MenuSize, MenuSize, std::uint32_t, float);
@@ -98,9 +116,89 @@ namespace ScalerPhone
             ~EndScope() { if (end) end(); }
         };
 
+        float AvailableWidth()
+        {
+            MenuSize size;
+            if (contentAvailable) contentAvailable(&size);
+            return size.x;
+        }
+
+        float TextWidth(const char* value, bool hideId = false)
+        {
+            MenuSize size;
+            if (calcTextSize) calcTextSize(&size, value, nullptr, hideId, -1.0F);
+            return size.x;
+        }
+
+        bool FitsOnOneLine(const char* first, const char* second)
+        {
+            return sameLine && calcTextSize && fontSize
+                && TextWidth(first, true) + TextWidth(second, true) + fontSize() * 2.5F <= AvailableWidth();
+        }
+
+        struct ScopedMenuStyle
+        {
+            ScopedMenuStyle()
+            {
+                if (pushStyleColor && popStyleColor && styleColorName) {
+                    for (int slot = 18; slot <= 37; ++slot) {
+                        const auto* name = styleColorName(slot);
+                        if (!name) continue;
+                        const std::string_view role{name};
+                        MenuColor tint{};
+                        if (role == "CheckMark") {
+                            tint = {0.90F, 0.73F, 0.42F, 1.0F};
+                        } else if (role == "SliderGrab") {
+                            tint = {0.75F, 0.57F, 0.30F, 1.0F};
+                        } else if (role == "SliderGrabActive") {
+                            tint = {0.95F, 0.79F, 0.47F, 1.0F};
+                        } else if (role == "Header") {
+                            tint = {0.19F, 0.18F, 0.16F, 1.0F};
+                        } else if (role == "HeaderHovered" || role == "TabHovered") {
+                            tint = {0.30F, 0.26F, 0.19F, 1.0F};
+                        } else if (role == "HeaderActive" || role == "TabActive" || role == "TabSelected") {
+                            tint = {0.36F, 0.29F, 0.18F, 1.0F};
+                        } else if (role == "Button") {
+                            tint = {0.28F, 0.24F, 0.17F, 1.0F};
+                        } else if (role == "ButtonHovered") {
+                            tint = {0.43F, 0.34F, 0.20F, 1.0F};
+                        } else if (role == "ButtonActive") {
+                            tint = {0.52F, 0.40F, 0.22F, 1.0F};
+                        } else {
+                            continue;
+                        }
+                        pushStyleColor(slot, tint);
+                        ++colors;
+                    }
+                }
+                if (popStyleVar && pushStyleVarVec2 && fontSize) {
+                    const float font = fontSize();
+                    pushStyleVarVec2(11, {font * 0.38F, font * 0.17F}); // FramePadding
+                    pushStyleVarVec2(14, {font * 0.46F, font * 0.26F}); // ItemSpacing
+                    pushStyleVarVec2(15, {font * 0.36F, font * 0.20F}); // ItemInnerSpacing
+                    vars = 3;
+                    if (pushStyleVarFloat) {
+                        pushStyleVarFloat(12, 3.0F); // FrameRounding
+                        ++vars;
+                    }
+                }
+            }
+            ~ScopedMenuStyle()
+            {
+                if (vars) popStyleVar(vars);
+                if (colors) popStyleColor(colors);
+            }
+            ScopedMenuStyle(const ScopedMenuStyle&) = delete;
+            ScopedMenuStyle& operator=(const ScopedMenuStyle&) = delete;
+        private:
+            int colors{};
+            int vars{};
+        };
+
         void Heading(const char* label)
         {
-            if (spacing) spacing();
+            if (dummy && fontSize) dummy({0.0F, fontSize() * 0.27F});
+            else if (spacing) spacing();
             if (separatorText) {
                 separatorText(label);
             } else {
@@ -127,6 +225,141 @@ namespace ScalerPhone
             else text(value, nullptr);
         }
 
+        void StatusLine(const char* message, MenuColor color);
+
+        void AccentHeading(const char* label, bool wrap = false)
+        {
+            if (dummy && fontSize) dummy({0.0F, fontSize() * 0.10F});
+            constexpr MenuColor gold{0.93F, 0.78F, 0.49F, 1.0F};
+            if (wrap) StatusLine(label, gold);
+            else ColoredText(gold, label);
+            if (separator) separator();
+        }
+
+        bool Section(MenuLanguage lang, TextKey key, const char* id)
+        {
+            const char* title = lang(key);
+            if (!collapsingHeader || (contentAvailable && calcTextSize && fontSize
+                    && TextWidth(title) + fontSize() * 1.75F > AvailableWidth() && textWrapped)) {
+                if (contentAvailable && calcTextSize && TextWidth(title) > AvailableWidth() && textWrapped) {
+                    Paragraph(title);
+                    if (separator) separator();
+                } else {
+                    AccentHeading(title);
+                }
+                return true;
+            }
+            constexpr int defaultOpen = 1 << 5;
+            return collapsingHeader(lang.Widget(key, id).c_str(), defaultOpen);
+        }
+
+        MenuLayout::AdjacentPair PagePair(const char* first, const char* second, float framePadding,
+                                          bool hideWidgetId = true)
+        {
+            if (!sameLine || !calcTextSize || !fontSize) return {};
+            const float font = fontSize();
+            return MenuLayout::PlanAdjacentPair(AvailableWidth(), font, TextWidth(first, hideWidgetId),
+                TextWidth(second, hideWidgetId), font * framePadding);
+        }
+
+        void ReadoutPair(const std::string& first, const std::string& second)
+        {
+            const bool singleLine = first.find_first_of("\r\n") == std::string::npos
+                && second.find_first_of("\r\n") == std::string::npos;
+            const auto plan = singleLine ? PagePair(first.c_str(), second.c_str(), 0.0F, false)
+                                         : MenuLayout::AdjacentPair{};
+            Paragraph(first.c_str());
+            if (plan.beside) sameLine(0.0F, plan.gap);
+            Paragraph(second.c_str());
+        }
+
+        bool PageAction(const char* label)
+        {
+            return pageButton ? pageButton(label, {}) : button(label);
+        }
+
+        void StatusLine(const char* message, MenuColor color)
+        {
+            if (pushStyleColor && popStyleColor) {
+                pushStyleColor(0, color); // Text, scoped to this wrapped status.
+                const EndScope restore{+[] { popStyleColor(1); }};
+                Paragraph(message);
+            } else {
+                Paragraph(message); // Older hosts still get wrapping without scoped tint.
+            }
+        }
+
+        constexpr MenuColor statusSuccess{0.35F, 0.88F, 0.47F, 1.0F};
+        constexpr MenuColor statusWarning{1.0F, 0.75F, 0.32F, 1.0F};
+        constexpr MenuColor statusFailure{1.0F, 0.48F, 0.37F, 1.0F};
+
+        bool SquareCheckbox(const char* label, bool* value)
+        {
+            const bool square = pushStyleVarFloat && popStyleVar;
+            if (square) pushStyleVarFloat(12, 0.0F); // FrameRounding
+            const EndScope rounding{square ? +[] { popStyleVar(1); } : nullptr};
+            return check(label, value);
+        }
+
+        void Note(const char* value)
+        {
+            const bool dim = styleColor && pushStyleColor && popStyleColor;
+            if (dim) {
+                const auto rgba = styleColor(1, 1.0F); // TextDisabled from the host theme.
+                const auto channel = [rgba](int shift) {
+                    return static_cast<float>((rgba >> shift) & 0xFFU) / 255.0F;
+                };
+                pushStyleColor(0, {channel(0), channel(8), channel(16), channel(24)});
+            }
+            Paragraph(value);
+            if (dim) popStyleColor(1);
+        }
+
+        class Rows
+        {
+        public:
+            Rows(MenuLanguage language, std::initializer_list<TextKey> labels) : lang_(language)
+            {
+                if (!fontSize || !calcTextSize || !contentAvailable || !pushItemWidth || !popItemWidth) return;
+                float widest = 0.0F;
+                for (const auto key : labels) widest = std::max(widest, TextWidth(lang_(key)));
+                const float available = AvailableWidth();
+                plan_ = MenuLayout::PlanRow(available, fontSize(), widest);
+                if (plan_.labelBeside && !sameLine) plan_ = {false, 0.0F, available};
+            }
+
+            template<class Widget>
+            void Draw(TextKey key, const char* id, Widget&& widget, const char* preservedId = nullptr) const
+            {
+                if (!plan_.controlWidth) {
+                    const auto fallback = preservedId ? std::string(preservedId) : lang_.Widget(key, id);
+                    widget(fallback.c_str());
+                    return;
+                }
+
+                const auto* label = lang_(key);
+                if (!plan_.labelBeside) Paragraph(label);
+                {
+                    pushItemWidth(plan_.controlWidth);
+                    const EndScope width{popItemWidth};
+                    const auto hidden = preservedId ? std::string(preservedId) : std::string("###") + id;
+                    widget(hidden.c_str());
+                }
+                if (plan_.labelBeside) {
+                    sameLine(0.0F, plan_.labelGap);
+                    if (alignTextToFrame) alignTextToFrame();
+                    Paragraph(label);
+                }
+            }
+
+            void DrawCheck(TextKey key, const char* id, bool& value) const;
+            void Check(TextKey key, const char* id, bool Settings::* member) const;
+
+        private:
+            MenuLanguage lang_;
+            MenuLayout::Row plan_;
+        };
+
         void Help(MenuLanguage lang, const char* description)
         {
             if (!sameLine) return;
@@ -149,10 +382,10 @@ namespace ScalerPhone
             return cursorPosition && windowDrawList && drawLine && styleColor && frameHeight && lineHeight && itemVisible;
         }
 
-        std::string KeyName(unsigned key, MenuLanguage lang)
+        std::string KeyName(unsigned key, MenuLanguage lang, bool closedReset = false)
         {
+            if (UseResetSlashCaption(key, closedReset)) return lang(TextKey::menu_hotkey_quote);
             switch (key) {
-            case 40: return lang(TextKey::menu_hotkey_quote);
             case 57: return lang(TextKey::menu_hotkey_space);
             case 199: return lang(TextKey::menu_hotkey_home);
             case 200: return lang(TextKey::menu_hotkey_up);
@@ -177,6 +410,7 @@ namespace ScalerPhone
             const int length = GetKeyNameTextW(scan, name, static_cast<int>(std::size(name)));
             char utf8[192]{};
             const int bytes = length > 0 ? WideCharToMultiByte(CP_UTF8, 0, name, length, utf8, sizeof(utf8), nullptr, nullptr) : 0;
+            if (!bytes && key == 40) return "'"; // Keep this physical option available on older key-name providers.
             return std::string(utf8, static_cast<std::size_t>(bytes));
         }
 
@@ -189,7 +423,8 @@ namespace ScalerPhone
             float height{};
             float fontHeight{};
 
-            KeyLabel(unsigned key, MenuLanguage lang, bool frame = false) : name(KeyName(key, lang)), arrow(ShortcutArrow(key))
+            KeyLabel(unsigned key, MenuLanguage lang, bool frame = false, bool closedReset = false)
+                : name(KeyName(key, lang, closedReset)), arrow(ShortcutArrow(key))
             {
                 if (!(arrow.x || arrow.y) || !DrawArrows()) return;
                 cursorPosition(&position);
@@ -219,17 +454,28 @@ namespace ScalerPhone
             }
         };
 
-        void KeyPicker(const char* label, int& key, MenuLanguage lang, const char* disabled, const char* inherited = nullptr)
+        bool DrawComboOption(const char* label, bool current)
         {
-            const KeyLabel preview(key, lang, true);
+            const bool chosen = selectable(label, current, 0, {});
+            // The current row might initially be clipped; focus/scroll must still see it.
+            comboFocus.OnOption(current);
+            return chosen;
+        }
+
+        void KeyPicker(const char* label, int& key, MenuLanguage lang, const char* disabled,
+                       const char* inherited, bool resetField)
+        {
+            const int currentKey = key;
+            const KeyLabel preview(currentKey, lang, true, resetField);
             const auto* off = inherited ? inherited : disabled;
             if (beginCombo(label, preview.name.empty() ? off : preview.name.c_str(), 0)) {
-                if (selectable(std::format("{}###key0", off).c_str(), key == 0, 0, {})) key = 0;
-                for (unsigned candidate = 2; candidate <= 211; ++candidate) {
-                    if (!ShortcutKeyChoice(candidate) || !MapVirtualKeyW(WindowsScanCode(candidate), MAPVK_VSC_TO_VK_EX)) continue;
+                if (DrawComboOption(std::format("{}###key0", off).c_str(), currentKey == 0)) key = 0;
+                for (const auto candidate : shortcutPickerOrder) {
+                    if (!MapVirtualKeyW(WindowsScanCode(candidate), MAPVK_VSC_TO_VK_EX)) continue;
                     const KeyLabel option(candidate, lang);
                     if (option.name.empty()) continue;
-                    if (selectable(std::format("{}###key{}", option.name, candidate).c_str(), key == static_cast<int>(candidate), 0, {})) {
+                    if (DrawComboOption(std::format("{}###key{}", option.name, candidate).c_str(),
+                            currentKey == static_cast<int>(candidate))) {
                         key = static_cast<int>(candidate);
                     }
                     if (option.list && itemVisible()) option.Draw();
@@ -311,15 +557,46 @@ namespace ScalerPhone
             }
         }
 
-        void CheckSetting(const char* label, bool Settings::* member)
+        void Rows::DrawCheck(TextKey key, const char* id, bool& value) const
         {
-            EditSetting(member, [&](bool& value) { check(label, &value); });
+            using MenuLayout::CheckboxLabel;
+            const auto* label = lang_(key);
+            const auto form = fontSize && frameHeight && calcTextSize && contentAvailable
+                ? MenuLayout::PlanCheckboxLabel(AvailableWidth(), fontSize(), frameHeight(), TextWidth(label),
+                    itemClicked && textWrapped && sameLine)
+                : CheckboxLabel::native;
+            if (form == CheckboxLabel::native) {
+                SquareCheckbox(lang_.Widget(key, id).c_str(), &value);
+                return;
+            }
+
+            bool labelClicked = false;
+            if (form == CheckboxLabel::stacked) {
+                Paragraph(label);
+                labelClicked = itemClicked(0);
+            }
+            const auto hidden = std::string("###") + id;
+            const bool boxChanged = SquareCheckbox(hidden.c_str(), &value);
+            if (form == CheckboxLabel::wrapped) {
+                sameLine(0.0F, fontSize() * 0.45F);
+                if (alignTextToFrame) alignTextToFrame();
+                Paragraph(label);
+                labelClicked = itemClicked(0);
+            }
+            if (!boxChanged && labelClicked) value = !value;
+        }
+
+        void Rows::Check(TextKey key, const char* id, bool Settings::* member) const
+        {
+            EditSetting(member, [&](bool& value) { DrawCheck(key, id, value); });
         }
 
         void KeySetting(const char* label, int Settings::* member, MenuLanguage lang, const char* disabled,
                         const char* inherited = nullptr)
         {
-            EditSetting(member, [&](int& value) { KeyPicker(label, value, lang, disabled, inherited); });
+            EditSetting(member, [&](int& value) {
+                KeyPicker(label, value, lang, disabled, inherited, member == &Settings::reset);
+            });
         }
 
         template<class T, std::size_t N>
@@ -328,11 +605,13 @@ namespace ScalerPhone
         {
             EditSetting(member, [&](T& value) {
                 const auto selected = std::find(choices.begin(), choices.end(), value);
-                const auto selectedIndex = selected == choices.end() ? 0 : selected - choices.begin();
+                const auto selectedIndex = selected == choices.end()
+                    ? 0U : static_cast<std::size_t>(selected - choices.begin());
                 if (!beginCombo(label, names[selectedIndex], 0)) return;
                 const EndScope combo{endCombo};
                 for (std::size_t index = 0; index < N; ++index) {
-                    if (selectable(std::format("{}###option{}", names[index], index).c_str(), choices[index] == value, 0, {})) {
+                    if (DrawComboOption(std::format("{}###option{}", names[index], index).c_str(),
+                            selected != choices.end() && index == selectedIndex)) {
                         value = choices[index];
                     }
                 }
@@ -371,49 +650,59 @@ namespace ScalerPhone
                     outcome = resultEpoch == view.selection.epoch ? actionResult : TargetActionResult::ready;
                 }
                 const MenuLanguage lang{catalog->Find(view.language)};
-                const auto line = [](const std::string& value) { text(value.c_str(), nullptr); };
+                const ScopedMenuStyle style;
+                const auto line = [](const std::string& value) { Paragraph(value.c_str()); };
                 const auto scale = [&lang](std::optional<double> value) {
                     return value ? std::format("{:.2f}×", *value) : std::string(lang(TextKey::common_unknown));
                 };
 
-                Heading(lang(TextKey::menu_targets_live));
+                AccentHeading(lang(TextKey::menu_targets_live), true);
                 Paragraph(BackendDescription(view.backend, lang));
-                line(lang.language.Format(TextKey::menu_diag_value, {view.gtsReference ? lang(TextKey::menu_targets_native_scale)
-                                                            : lang(TextKey::menu_targets_current_scale), scale(view.actual)}));
+                const auto current = lang.language.Format(TextKey::menu_diag_value, {
+                    view.gtsReference ? lang(TextKey::menu_targets_native_scale) : lang(TextKey::menu_targets_current_scale),
+                    scale(view.actual)});
                 if (view.personalMaximum) {
-                    line(lang.language.Format(TextKey::menu_diag_value, {view.gtsReference ? lang(TextKey::menu_targets_gts_reference_limit)
-                                                                : lang(TextKey::menu_targets_gts_personal_limit), scale(view.personalMaximum)}));
+                    ReadoutPair(current, lang.language.Format(TextKey::menu_diag_value, {
+                        view.gtsReference ? lang(TextKey::menu_targets_gts_reference_limit) : lang(TextKey::menu_targets_gts_personal_limit),
+                        scale(view.personalMaximum)}));
+                } else {
+                    line(current);
                 }
                 line(lang.language.Format(TextKey::menu_diag_range, {scale(view.minimum), scale(view.effectiveMaximum)}));
                 if (view.readbackBlocked) {
-                    text(lang(TextKey::menu_targets_gts_readback), nullptr);
+                    StatusLine(lang(TextKey::menu_targets_gts_readback), statusWarning);
                 }
                 if (view.nativeBlocked) {
-                    text(lang(TextKey::menu_targets_native_readback), nullptr);
+                    StatusLine(lang(TextKey::menu_targets_native_readback), statusWarning);
                 } else if (view.needsModel) {
-                    text(lang(TextKey::menu_targets_waiting_model), nullptr);
+                    Paragraph(lang(TextKey::menu_targets_waiting_model));
                 }
 
-                Heading(lang(TextKey::menu_targets_bound_actor));
+                AccentHeading(lang(TextKey::menu_targets_bound_actor), true);
                 const auto& selected = view.selection;
                 if (selected.bound) {
-                    line(lang.language.Format(TextKey::menu_diag_actor,
-                        {view.targetName.empty() ? lang(TextKey::menu_targets_identity_unavailable) : view.targetName.c_str(), std::format("{:08X}", selected.bound)}));
+                    const auto identity = lang.language.Format(TextKey::menu_diag_actor, {
+                        view.targetName.empty() ? lang(TextKey::menu_targets_identity_unavailable) : view.targetName.c_str(),
+                        std::format("{:08X}", selected.bound)});
                     const char* sex = view.sex == Sex::female ? lang(TextKey::menu_targets_female)
                         : view.sex == Sex::male ? lang(TextKey::menu_targets_male) : lang(TextKey::menu_targets_sex_unknown);
-                    line(lang.language.Format(TextKey::menu_diag_actor_state, {sex, view.loaded ? lang(TextKey::menu_targets_loaded) : lang(TextKey::menu_targets_unloaded),
-                                     view.targetScene ? (view.sameScene ? lang(TextKey::menu_targets_same_scene) : lang(TextKey::menu_targets_other_scene))
-                                                      : lang(TextKey::menu_targets_scene_unknown)}));
-                    text(view.humanoidSkeleton == true ? lang(TextKey::menu_targets_humanoid)
-                         : view.humanoidSkeleton == false ? lang(TextKey::menu_targets_non_humanoid)
-                         : lang(TextKey::menu_targets_skeleton_unknown), nullptr);
+                    ReadoutPair(identity, lang.language.Format(TextKey::menu_diag_actor_state, {
+                        sex, view.loaded ? lang(TextKey::menu_targets_loaded) : lang(TextKey::menu_targets_unloaded),
+                        view.targetScene ? (view.sameScene ? lang(TextKey::menu_targets_same_scene) : lang(TextKey::menu_targets_other_scene))
+                                         : lang(TextKey::menu_targets_scene_unknown)}));
+                    const auto* skeleton = view.humanoidSkeleton == true ? lang(TextKey::menu_targets_humanoid)
+                        : view.humanoidSkeleton == false ? lang(TextKey::menu_targets_non_humanoid)
+                        : lang(TextKey::menu_targets_skeleton_unknown);
                     if (view.targetScene) {
-                        line(lang.language.Format(TextKey::menu_diag_value, {lang(TextKey::menu_targets_scene), std::format("{:08X}", view.targetScene)}));
+                        ReadoutPair(skeleton, lang.language.Format(TextKey::menu_diag_value, {
+                            lang(TextKey::menu_targets_scene), std::format("{:08X}", view.targetScene)}));
+                    } else {
+                        Paragraph(skeleton);
                     }
                     if (view.staged) {
-                        text(lang(TextKey::menu_targets_restore_wait), nullptr);
+                        Paragraph(lang(TextKey::menu_targets_restore_wait));
                     } else if (view.loaded && !view.alive) {
-                        text(lang(TextKey::menu_targets_ineligible), nullptr);
+                        StatusLine(lang(TextKey::menu_targets_ineligible), statusWarning);
                     }
                     const char* source = lang(TextKey::common_unknown);
                     switch (view.naturalSource) {
@@ -425,35 +714,40 @@ namespace ScalerPhone
                     }
                     line(lang.language.Format(TextKey::menu_diag_natural, {scale(view.natural), source}));
                 } else {
-                    text(lang(TextKey::menu_targets_unbound), nullptr);
+                    Paragraph(lang(TextKey::menu_targets_unbound));
                 }
 
-                Heading(lang(TextKey::menu_targets_bind_release));
+                AccentHeading(lang(TextKey::menu_targets_bind_release), true);
                 if (confirmation && CheckTargetRequest(*confirmation, selected) != TargetActionResult::ready) {
                     confirmation.reset();
                     outcome = TargetActionResult::changed;
                 }
                 if (!selected.available) {
-                    text(lang(TextKey::menu_targets_open_hud), nullptr);
+                    Paragraph(lang(TextKey::menu_targets_open_hud));
                     return;
                 }
                 if (outcome == TargetActionResult::waiting) {
-                    text(lang(TextKey::menu_targets_waiting), nullptr);
+                    Paragraph(lang(TextKey::menu_targets_waiting));
                     return;
                 }
                 if (!confirmation) {
-                    if (outcome == TargetActionResult::applied) text(lang(TextKey::menu_targets_applied), nullptr);
-                    if (outcome == TargetActionResult::unavailable) text(lang(TextKey::menu_targets_unavailable), nullptr);
-                    if (outcome == TargetActionResult::changed) text(lang(TextKey::menu_targets_changed), nullptr);
-                    if (outcome == TargetActionResult::failed) text(lang(TextKey::menu_targets_failed), nullptr);
+                    if (outcome == TargetActionResult::applied) StatusLine(lang(TextKey::menu_targets_applied), statusSuccess);
+                    if (outcome == TargetActionResult::unavailable) StatusLine(lang(TextKey::menu_targets_unavailable), statusWarning);
+                    if (outcome == TargetActionResult::changed) StatusLine(lang(TextKey::menu_targets_changed), statusWarning);
+                    if (outcome == TargetActionResult::failed) StatusLine(lang(TextKey::menu_targets_failed), statusFailure);
 
                     const auto choose = [&](TargetAction action, const char* label, const char* help) {
                         const auto target = TargetFor(action, selected);
                         if (!target || confirmation) return;
-                        if (button(label)) {
+                        const auto helpRow = PagePair(label, lang(TextKey::common_help), 1.25F);
+                        if (PageAction(label)) {
                             confirmation = TargetRequest{action, selected.epoch, selected.bound, target};
                         }
-                        Help(lang, help);
+                        if (helpRow.beside && isItemHovered && endTooltip && (beginTooltip || beginItemTooltip)) {
+                            Help(lang, help);
+                        } else {
+                            Note(help);
+                        }
                     };
                     choose(TargetAction::bindPlayer, lang.Widget(TextKey::menu_bind_player, "bindPlayer").c_str(),
                            lang(TextKey::menu_targets_bind_player_help));
@@ -462,7 +756,7 @@ namespace ScalerPhone
                         choose(TargetAction::bindConsole, lang.Widget(TextKey::menu_bind_console, "bindConsole").c_str(),
                                lang(TextKey::menu_targets_bind_console_help));
                     } else {
-                        text(lang(TextKey::menu_targets_console_unavailable), nullptr);
+                        Paragraph(lang(TextKey::menu_targets_console_unavailable));
                     }
                     choose(TargetAction::unbind, lang.Widget(TextKey::menu_unbind, "unbind").c_str(),
                            lang(TextKey::menu_targets_unbind_help));
@@ -473,15 +767,18 @@ namespace ScalerPhone
                     : request.action == TargetAction::bindConsole ? lang(TextKey::menu_targets_confirm_console)
                     : lang(TextKey::menu_targets_confirm_unbind);
                 line(lang.language.Format(TextKey::menu_diag_actor, {label, std::format("{:08X}", request.expectedTarget)}));
-                if (button(lang.Widget(TextKey::menu_target_confirm, "targetConfirm").c_str())) {
+                const auto confirm = lang.Widget(TextKey::menu_target_confirm, "targetConfirm");
+                const auto cancel = lang.Widget(TextKey::menu_target_cancel, "targetCancel");
+                const auto actions = PagePair(confirm.c_str(), cancel.c_str(), 2.0F);
+                if (PageAction(confirm.c_str())) {
                     confirmation.reset();
                     SetTargetMenuResult(request.epoch, TargetActionResult::waiting);
                     if (!submitTargetRequest(request)) {
                         SetTargetMenuResult(request.epoch, TargetActionResult::failed);
                     }
                 } else {
-                    if (sameLine) sameLine(0.0F, -1.0F);
-                    if (button(lang.Widget(TextKey::menu_target_cancel, "targetCancel").c_str())) {
+                    if (actions.beside) sameLine(0.0F, actions.gap);
+                    if (PageAction(cancel.c_str())) {
                         confirmation.reset();
                         SetTargetMenuResult(request.epoch, TargetActionResult::ready);
                     }
@@ -493,165 +790,186 @@ namespace ScalerPhone
 
         void DrawGeneral(MenuLanguage lang, GtsRuntimeStatus)
         {
-            EditSetting(&Settings::language, [&](std::string& id) {
-                const auto& current = catalog->Find(id);
-                if (!beginCombo(lang.Widget(TextKey::menu_language, "language").c_str(), current.Name().c_str(), 0)) return;
-                const EndScope combo{endCombo};
-                std::size_t row = 0;
-                for (const auto& option : catalog->Choices()) {
-                    const auto label = std::format("{}###languageOption{}", option.Name(), row++);
-                    if (selectable(label.c_str(), &option == &current, 0, {})) id = option.Id();
-                }
+            const Rows rows(lang, {TextKey::menu_language, TextKey::menu_length_unit, TextKey::menu_time_format,
+                TextKey::menu_hud_scale, TextKey::menu_hud_corner, TextKey::menu_margin_x, TextKey::menu_margin_y,
+                TextKey::menu_comparison_mode, TextKey::menu_max_hz});
+            AccentHeading(lang(TextKey::menu_format_heading));
+            rows.Draw(TextKey::menu_language, "language", [&](const char* label) {
+                EditSetting(&Settings::language, [&](std::string& id) {
+                    const auto& current = catalog->Find(id);
+                    if (!beginCombo(label, current.Name().c_str(), 0)) return;
+                    const EndScope combo{endCombo};
+                    std::size_t row = 0;
+                    for (const auto& option : catalog->Choices()) {
+                        const auto optionLabel = std::format("{}###languageOption{}", option.Name(), row++);
+                        if (DrawComboOption(optionLabel.c_str(), &option == &current)) id = option.Id();
+                    }
+                });
             });
-            MutedText(lang(TextKey::menu_sidebar_restart));
-            Help(lang, lang(TextKey::menu_language_help));
-            ChooseSetting(lang.Widget(TextKey::menu_length_unit, "lengthUnit").c_str(), &Settings::lengthUnit,
-                std::array{LengthUnit::metric, LengthUnit::imperial}, std::array{lang(TextKey::menu_unit_metric), lang(TextKey::menu_unit_imperial)});
-            Help(lang, lang(TextKey::menu_length_unit_help));
+            rows.Draw(TextKey::menu_length_unit, "lengthUnit", [&](const char* label) {
+                ChooseSetting(label, &Settings::lengthUnit, std::array{LengthUnit::metric, LengthUnit::imperial},
+                    std::array{lang(TextKey::menu_unit_metric), lang(TextKey::menu_unit_imperial)});
+            });
+            rows.Draw(TextKey::menu_time_format, "timeFormat", [&](const char* label) {
+                ChooseSetting(label, &Settings::timeFormat, std::array{TimeFormat::twelveHour, TimeFormat::twentyFourHour},
+                    std::array{lang(TextKey::menu_time_12hour), lang(TextKey::menu_time_24hour)});
+            });
 
-            Heading(lang(TextKey::menu_hud_heading));
-            const auto hudSize = lang.Widget(TextKey::menu_hud_scale, "hudScale");
-            SliderSetting<&Settings::hudScale>(hudSize.c_str(), 50, 200, "%d%%", 10);
-            Help(lang, lang(TextKey::menu_hud_scale_help));
-            ChooseSetting(lang.Widget(TextKey::menu_hud_corner, "hudCorner").c_str(), &Settings::hudCorner, std::array{0, 1, 2, 3},
-                std::array{lang(TextKey::menu_corner_bottom_right), lang(TextKey::menu_corner_bottom_left),
-                           lang(TextKey::menu_corner_top_right), lang(TextKey::menu_corner_top_left)});
-            Help(lang, lang(TextKey::menu_hud_corner_help));
-            IntegerSetting<&Settings::marginX>(lang.Widget(TextKey::menu_margin_x, "marginX").c_str(), 1, 5);
-            Help(lang, lang(TextKey::menu_margin_x_help));
-            IntegerSetting<&Settings::marginY>(lang.Widget(TextKey::menu_margin_y, "marginY").c_str(), 1, 5);
-            Help(lang, lang(TextKey::menu_margin_y_help));
-
-            Heading(lang(TextKey::menu_comparison_heading));
-            ChooseSetting("##playerComparison", &Settings::playerComparison, std::array{false, true},
-                std::array{lang(TextKey::menu_comparison_default),
-                           lang(TextKey::menu_comparison_player)});
-            Help(lang, lang(TextKey::menu_comparison_help));
-
-            Heading(lang(TextKey::menu_dynamic_screen_heading));
-            CheckSetting(lang.Widget(TextKey::menu_dynamic_screen, "dynamicScreen").c_str(), &Settings::dynamicScreen);
-            Help(lang, lang(TextKey::menu_dynamic_screen_help));
-            if (Draft().dynamicScreen) {
-                const auto maxHz = lang.Widget(TextKey::menu_max_hz, "maxHz");
-                SliderSetting<&Settings::dynamicScreenMaxHz>(maxHz.c_str(), 1, 60, "%d Hz", 5);
-                Help(lang, lang(TextKey::menu_refresh_rate_help));
+            if (Section(lang, TextKey::menu_hud_heading, "v2Hud")) {
+                rows.Draw(TextKey::menu_hud_scale, "hudScale", [](const char* label) {
+                    SliderSetting<&Settings::hudScale>(label, 50, 200, "%d%%", 10);
+                });
+                rows.Draw(TextKey::menu_hud_corner, "hudCorner", [&](const char* label) {
+                    ChooseSetting(label, &Settings::hudCorner, std::array{0, 1, 2, 3},
+                        std::array{lang(TextKey::menu_corner_bottom_right), lang(TextKey::menu_corner_bottom_left),
+                            lang(TextKey::menu_corner_top_right), lang(TextKey::menu_corner_top_left)});
+                });
+                rows.Draw(TextKey::menu_margin_x, "marginX", [](const char* label) {
+                    IntegerSetting<&Settings::marginX>(label, 1, 5);
+                });
+                rows.Draw(TextKey::menu_margin_y, "marginY", [](const char* label) {
+                    IntegerSetting<&Settings::marginY>(label, 1, 5);
+                });
             }
 
-            Heading(lang(TextKey::menu_handset_heading));
-            CheckSetting(lang.Widget(TextKey::menu_unequipped_hud, "unequippedHUD").c_str(), &Settings::allowUnequippedHUD);
-            Help(lang, lang(TextKey::menu_unequipped_hud_help));
+            AccentHeading(lang(TextKey::menu_comparison_heading));
+            rows.Draw(TextKey::menu_comparison_mode, "playerComparison", [&](const char* label) {
+                ChooseSetting(label, &Settings::playerComparison, std::array{false, true},
+                    std::array{lang(TextKey::menu_comparison_default), lang(TextKey::menu_comparison_player)});
+            }, "##playerComparison");
+
+            if (Section(lang, TextKey::menu_handset_heading, "v2Handset")) {
+                rows.Check(TextKey::menu_dynamic_screen, "dynamicScreen", &Settings::dynamicScreen);
+                if (Draft().dynamicScreen) {
+                    rows.Draw(TextKey::menu_max_hz, "maxHz", [](const char* label) {
+                        SliderSetting<&Settings::dynamicScreenMaxHz>(label, 1, 60, "%d Hz", 5);
+                    });
+                }
+                rows.Check(TextKey::menu_unequipped_hud, "unequippedHUD", &Settings::allowUnequippedHUD);
+            }
         }
 
         void DrawControls(MenuLanguage lang, GtsRuntimeStatus)
         {
+            const Rows rows(lang, {TextKey::menu_toggle_hud, TextKey::menu_bind_target, TextKey::menu_reset_size,
+                TextKey::menu_grow, TextKey::menu_shrink, TextKey::menu_release_target, TextKey::menu_cycle_step,
+                TextKey::menu_hold_delay, TextKey::menu_repeat_interval});
             const auto* disabled = lang(TextKey::menu_shortcut_disabled);
-            Heading(lang(TextKey::menu_shortcut_heading));
-            KeySetting(lang.Widget(TextKey::menu_toggle_hud, "toggleHUD").c_str(), &Settings::toggle, lang, lang(TextKey::menu_shortcut_power_only),
-                      Draft().allowUnequippedHUD ? lang(TextKey::menu_shortcut_default_f6) : nullptr);
-            Help(lang, lang(TextKey::menu_toggle_help));
-            KeySetting(lang.Widget(TextKey::menu_bind_target, "bindTarget").c_str(), &Settings::bind, lang, disabled);
-            Help(lang, lang(TextKey::menu_bind_help));
-            KeySetting(lang.Widget(TextKey::menu_reset_size, "resetSize").c_str(), &Settings::reset, lang, disabled);
-            Help(lang, lang(TextKey::menu_reset_help));
-            Heading(lang(TextKey::menu_scaling_shortcut_heading));
-            KeySetting(lang.Widget(TextKey::menu_grow, "grow").c_str(), &Settings::grow, lang, disabled);
-            Help(lang, lang(TextKey::menu_grow_help));
-            KeySetting(lang.Widget(TextKey::menu_shrink, "shrink").c_str(), &Settings::shrink, lang, disabled);
-            Help(lang, lang(TextKey::menu_shrink_help));
-            KeySetting(lang.Widget(TextKey::menu_release_target, "releaseTarget").c_str(), &Settings::stepDown, lang, disabled);
-            Help(lang, lang(TextKey::menu_release_help));
-            KeySetting(lang.Widget(TextKey::menu_cycle_step, "cycleStep").c_str(), &Settings::stepUp, lang, disabled);
-            Help(lang, lang(TextKey::menu_cycle_step_help));
+            const auto keyRow = [&](TextKey key, const char* id, int Settings::* member) {
+                rows.Draw(key, id, [&](const char* label) { KeySetting(label, member, lang, disabled); });
+            };
+            AccentHeading(lang(TextKey::menu_shortcut_heading));
+            rows.Draw(TextKey::menu_toggle_hud, "toggleHUD", [&](const char* label) {
+                KeySetting(label, &Settings::toggle, lang, lang(TextKey::menu_shortcut_power_only),
+                    Draft().allowUnequippedHUD ? lang(TextKey::menu_shortcut_default_f6) : nullptr);
+            });
+            keyRow(TextKey::menu_bind_target, "bindTarget", &Settings::bind);
+            keyRow(TextKey::menu_reset_size, "resetSize", &Settings::reset);
 
-            Heading(lang(TextKey::menu_input_heading));
-            CheckSetting(lang.Widget(TextKey::menu_wheel, "wheel").c_str(), &Settings::wheel);
-            Help(lang, lang(TextKey::menu_wheel_help));
-            CheckSetting(lang.Widget(TextKey::menu_arrows, "arrows").c_str(), &Settings::arrows);
-            Help(lang, lang(TextKey::menu_arrows_help));
-            NumberSetting<&Settings::delay>(lang.Widget(TextKey::menu_hold_delay, "holdDelay").c_str(), .05, .1, "%.3f");
-            Help(lang, lang(TextKey::menu_hold_delay_help));
-            NumberSetting<&Settings::interval>(lang.Widget(TextKey::menu_repeat_interval, "repeatInterval").c_str(), .01, .1, "%.3f");
-            Help(lang, lang(TextKey::menu_repeat_interval_help));
+            if (Section(lang, TextKey::menu_scaling_shortcut_heading, "v2ScalingKeys")) {
+                keyRow(TextKey::menu_grow, "grow", &Settings::grow);
+                keyRow(TextKey::menu_shrink, "shrink", &Settings::shrink);
+                keyRow(TextKey::menu_release_target, "releaseTarget", &Settings::stepDown);
+                keyRow(TextKey::menu_cycle_step, "cycleStep", &Settings::stepUp);
+            }
+
+            if (Section(lang, TextKey::menu_input_heading, "v2Input")) {
+                rows.Check(TextKey::menu_wheel, "wheel", &Settings::wheel);
+                rows.Check(TextKey::menu_arrows, "arrows", &Settings::arrows);
+                rows.Draw(TextKey::menu_hold_delay, "holdDelay", [](const char* label) {
+                    NumberSetting<&Settings::delay>(label, .05, .1, "%.3f");
+                });
+                rows.Draw(TextKey::menu_repeat_interval, "repeatInterval", [](const char* label) {
+                    NumberSetting<&Settings::interval>(label, .01, .1, "%.3f");
+                });
+            }
         }
 
         void DrawScaling(MenuLanguage lang, GtsRuntimeStatus)
         {
-            Heading(lang(TextKey::menu_scale_heading));
-            ChooseSetting(lang.Widget(TextKey::menu_default_step, "defaultStep").c_str(), &Settings::defaultStep,
-                std::array{0.01, 0.10, 1.00}, std::array{lang(TextKey::menu_step_small), lang(TextKey::menu_step_medium), lang(TextKey::menu_step_large)});
-            Help(lang, lang(TextKey::menu_default_step_help));
-            ChooseSetting(lang.Widget(TextKey::menu_scale_mode, "scaleMode").c_str(), &Settings::mode,
-                std::array{ScaleMode::smooth, ScaleMode::delayed, ScaleMode::immediate},
-                std::array{lang(TextKey::menu_scale_smooth), lang(TextKey::menu_scale_delayed), lang(TextKey::menu_scale_instant)});
-            Help(lang, lang(TextKey::menu_scale_mode_help));
+            const Rows rows(lang, {TextKey::menu_scale_mode, TextKey::menu_scale_rate, TextKey::menu_default_step,
+                TextKey::menu_reset_mode, TextKey::menu_maximum_scale, TextKey::menu_minimum_scale});
+            AccentHeading(lang(TextKey::menu_scale_heading));
+            rows.Draw(TextKey::menu_scale_mode, "scaleMode", [&](const char* label) {
+                ChooseSetting(label, &Settings::mode,
+                    std::array{ScaleMode::smooth, ScaleMode::delayed, ScaleMode::immediate},
+                    std::array{lang(TextKey::menu_scale_smooth), lang(TextKey::menu_scale_delayed), lang(TextKey::menu_scale_instant)});
+            });
             if (Draft().mode != ScaleMode::immediate) {
-                ScaleNumber<&Settings::rate>(lang.Widget(TextKey::menu_scale_rate, "scaleRate").c_str());
-                Help(lang, lang(TextKey::menu_scale_rate_help));
+                rows.Draw(TextKey::menu_scale_rate, "scaleRate", [](const char* label) {
+                    ScaleNumber<&Settings::rate>(label);
+                });
+            }
+            rows.Draw(TextKey::menu_default_step, "defaultStep", [&](const char* label) {
+                ChooseSetting(label, &Settings::defaultStep, std::array{0.01, 0.10, 1.00},
+                    std::array{lang(TextKey::menu_step_small), lang(TextKey::menu_step_medium), lang(TextKey::menu_step_large)});
+            });
+            rows.Draw(TextKey::menu_reset_mode, "resetMode", [&](const char* label) {
+                ChooseSetting(label, &Settings::overallOneReset, std::array{false, true},
+                    std::array{lang(TextKey::menu_reset_natural), lang(TextKey::menu_reset_one)});
+            });
+
+            if (Section(lang, TextKey::menu_safety_heading, "v2Bounds")) {
+                rows.Draw(TextKey::menu_maximum_scale, "maximumScale", [](const char* label) {
+                    ScaleNumber<&Settings::maximum>(label);
+                });
+                rows.Draw(TextKey::menu_minimum_scale, "minimumScale", [](const char* label) {
+                    ScaleNumber<&Settings::minimum>(label);
+                });
             }
 
-            ChooseSetting(lang.Widget(TextKey::menu_reset_mode, "resetMode").c_str(), &Settings::overallOneReset,
-                std::array{false, true}, std::array{lang(TextKey::menu_reset_natural), lang(TextKey::menu_reset_one)});
-            Help(lang, lang(TextKey::menu_reset_mode_help));
-
-            Heading(lang(TextKey::menu_safety_heading));
-            ScaleNumber<&Settings::maximum>(lang.Widget(TextKey::menu_maximum_scale, "maximumScale").c_str());
-            Help(lang, lang(TextKey::menu_maximum_scale_help));
-            ScaleNumber<&Settings::minimum>(lang.Widget(TextKey::menu_minimum_scale, "minimumScale").c_str());
-            Help(lang, lang(TextKey::menu_minimum_scale_help));
-
-            Heading(lang(TextKey::menu_backend_override_heading));
-            const auto nativeLabel = lang.Widget(TextKey::menu_force_vanilla, "forceVanilla");
-            if (nativeLocked) {
-                if (beginDisabled && endDisabled) {
-                    beginDisabled(true);
-                    const EndScope disabled{endDisabled};
-                    bool forcedChecked = true;
-                    check(nativeLabel.c_str(), &forcedChecked);
+            if (Section(lang, TextKey::menu_backend_override_heading, "v2Backend")) {
+                if (nativeLocked) {
+                    if (beginDisabled && endDisabled) {
+                        beginDisabled(true);
+                        const EndScope disabled{endDisabled};
+                        bool forcedChecked = true;
+                        rows.DrawCheck(TextKey::menu_force_vanilla, "forceVanilla", forcedChecked);
+                    } else {
+                        Paragraph(lang(TextKey::menu_force_vanilla_checked));
+                    }
                 } else {
-                    MutedText(lang(TextKey::menu_force_vanilla_checked));
+                    rows.Check(TextKey::menu_force_vanilla, "forceVanilla", &Settings::forceNative);
                 }
-                Help(lang, lang(TextKey::menu_force_vanilla_locked_help));
-            } else {
-                CheckSetting(nativeLabel.c_str(), &Settings::forceNative);
-                Help(lang, lang(TextKey::menu_force_vanilla_help));
+                rows.Check(TextKey::menu_only_female_growth, "onlyFemaleGrowth", &Settings::onlyFemaleGrowth);
             }
-            CheckSetting(lang.Widget(TextKey::menu_only_female_growth, "onlyFemaleGrowth").c_str(), &Settings::onlyFemaleGrowth);
-            Help(lang, lang(TextKey::menu_only_female_growth_help));
         }
 
         void DrawAdvanced(MenuLanguage lang, GtsRuntimeStatus gtsStatus)
         {
+            const Rows rows(lang, {});
+            AccentHeading(lang(TextKey::menu_diagnostics), true);
             switch (gtsStatus.availability) {
             case GtsAvailability::compatible:
-                ColoredText({0.35F, 0.88F, 0.47F, 1.0F},
-                    lang(TextKey::menu_gts_connected));
+                StatusLine(lang(TextKey::menu_gts_connected), statusSuccess);
                 break;
             case GtsAvailability::incompatible:
-                ColoredText({1.0F, 0.75F, 0.32F, 1.0F},
-                    lang(TextKey::menu_gts_incompatible));
+                StatusLine(lang(TextKey::menu_gts_incompatible), statusWarning);
                 break;
             case GtsAvailability::absent:
-                MutedText(lang(TextKey::menu_gts_absent));
+                Paragraph(lang(TextKey::menu_gts_absent));
                 break;
             }
             if (gtsStatus.dllLoaded || gtsStatus.espLoaded) {
                 const auto* loaded = lang(TextKey::menu_gts_loaded);
                 const auto* missing = lang(TextKey::menu_gts_not_loaded);
-                MutedText(lang.language.Format(TextKey::menu_gts_load_state,
+                Note(lang.language.Format(TextKey::menu_gts_load_state,
                     {gtsStatus.dllLoaded ? loaded : missing, gtsStatus.espLoaded ? loaded : missing}).c_str());
             }
 
-            Heading(lang(TextKey::menu_logging_heading));
-            CheckSetting(lang.Widget(TextKey::menu_verbose, "verbose").c_str(), &Settings::verbose);
-            Help(lang, lang(TextKey::menu_verbose_help));
-
-            Heading(lang(TextKey::menu_configuration_heading));
-            CheckSetting(lang.Widget(TextKey::menu_auto_save, "autoSave").c_str(), &Settings::autoSave);
-            Help(lang, lang(TextKey::menu_auto_save_help));
-            if (button(lang.Widget(TextKey::menu_reset_defaults, "resetDefaults").c_str())) {
-                draftStore.RequestDefaults();
+            if (Section(lang, TextKey::menu_logging_heading, "v4Logging")) {
+                rows.Check(TextKey::menu_verbose, "verbose", &Settings::verbose);
+                Note(lang(TextKey::menu_verbose_help));
             }
-            Help(lang, lang(TextKey::menu_reset_defaults_help));
+
+            if (Section(lang, TextKey::menu_configuration_heading, "v4Configuration")) {
+                rows.Check(TextKey::menu_auto_save, "autoSave", &Settings::autoSave);
+                Note(lang(TextKey::menu_auto_save_help));
+                if (PageAction(lang.Widget(TextKey::menu_reset_defaults, "resetDefaults").c_str())) {
+                    draftStore.RequestDefaults();
+                }
+                Note(lang(TextKey::menu_reset_defaults_help));
+            }
         }
 
         const char* HotkeyActionName(HotkeyAction action, MenuLanguage lang)
@@ -706,18 +1024,24 @@ namespace ScalerPhone
         void DrawSettingsPage()
         {
             ++settingsFrame;
+            const ScopedMenuStyle style;
             const MenuLanguage lang{catalog->Find(Draft().language)};
-            if (!draftStore.Dirty() && SaveClock::now() < savedUntil) {
-                ColoredText({0.35F, 0.88F, 0.47F, 1.0F}, lang(TextKey::menu_settings_saved));
+            const auto save = lang.Widget(TextKey::menu_save_settings, "saveSettings");
+            const auto* saved = lang(TextKey::menu_settings_saved);
+            const bool showSaved = !draftStore.Dirty() && SaveClock::now() < savedUntil;
+            const bool shareStatusLine = showSaved && FitsOnOneLine(save.c_str(), saved);
+            const bool manualSave = button(save.c_str());
+            if (showSaved) {
+                if (shareStatusLine) sameLine(0.0F, -1.0F);
+                ColoredText({0.35F, 0.88F, 0.47F, 1.0F}, saved);
             }
             if (editIssue.error != SettingsError::none) {
-                ColoredText({1.0F, 0.48F, 0.37F, 1.0F}, ValidationMessage(editIssue, lang));
+                Paragraph(ValidationMessage(editIssue, lang));
             }
             if (saveFailed) {
                 Paragraph(lang(TextKey::menu_settings_write_failed));
             }
-            const bool manualSave = button(lang.Widget(TextKey::menu_save_settings, "saveSettings").c_str());
-            Help(lang, lang(TextKey::menu_save_settings_help));
+            if (separator) separator();
 
             GtsRuntimeStatus gtsStatus;
             {
@@ -862,6 +1186,19 @@ namespace ScalerPhone
         textWrapped = Export<decltype(textWrapped)>(module, "igTextWrapped");
         textDisabled = Export<decltype(textDisabled)>(module, "igTextDisabled");
         textColored = Export<decltype(textColored)>(module, "igTextColored");
+        contentAvailable = Export<decltype(contentAvailable)>(module, "igGetContentRegionAvail");
+        calcTextSize = Export<decltype(calcTextSize)>(module, "igCalcTextSize");
+        alignTextToFrame = Export<decltype(alignTextToFrame)>(module, "igAlignTextToFramePadding");
+        itemClicked = Export<decltype(itemClicked)>(module, "igIsItemClicked");
+        pushItemWidth = Export<decltype(pushItemWidth)>(module, "igPushItemWidth");
+        popItemWidth = Export<decltype(popItemWidth)>(module, "igPopItemWidth");
+        pushStyleColor = Export<decltype(pushStyleColor)>(module, "igPushStyleColor_Vec4");
+        popStyleColor = Export<decltype(popStyleColor)>(module, "igPopStyleColor");
+        styleColorName = Export<decltype(styleColorName)>(module, "igGetStyleColorName");
+        pushStyleVarFloat = Export<decltype(pushStyleVarFloat)>(module, "igPushStyleVar_Float");
+        pushStyleVarVec2 = Export<decltype(pushStyleVarVec2)>(module, "igPushStyleVar_Vec2");
+        popStyleVar = Export<decltype(popStyleVar)>(module, "igPopStyleVar");
+        dummy = Export<decltype(dummy)>(module, "igDummy");
         isItemHovered = Export<decltype(isItemHovered)>(module, "igIsItemHovered");
         beginTooltip = Export<decltype(beginTooltip)>(module, "igBeginTooltip");
         beginItemTooltip = Export<decltype(beginItemTooltip)>(module, "igBeginItemTooltip");
@@ -881,9 +1218,13 @@ namespace ScalerPhone
         integer = Export<decltype(integer)>(module, "igInputInt");
         sliderInt = Export<decltype(sliderInt)>(module, "igSliderInt");
         button = Export<decltype(button)>(module, "igSmallButton");
+        pageButton = Export<decltype(pageButton)>(module, "igButton");
         beginCombo = Export<decltype(beginCombo)>(module, "igBeginCombo");
         endCombo = Export<decltype(endCombo)>(module, "igEndCombo");
         selectable = Export<decltype(selectable)>(module, "igSelectable_Bool");
+        comboFocus = {Export<decltype(comboFocus.setDefaultFocus)>(module, "igSetItemDefaultFocus"),
+            Export<decltype(comboFocus.isAppearing)>(module, "igIsWindowAppearing"),
+            Export<decltype(comboFocus.scrollHereY)>(module, "igSetScrollHereY")};
         cursorPosition = Export<decltype(cursorPosition)>(module, "igGetCursorScreenPos");
         windowDrawList = Export<decltype(windowDrawList)>(module, "igGetWindowDrawList");
         drawLine = Export<decltype(drawLine)>(module, "ImDrawList_AddLine");
@@ -912,7 +1253,7 @@ namespace ScalerPhone
         submitTargetRequest = submitTarget;
         diagnostics.language = initial.language;
         const MenuLanguage lang{languages.Find(initial.language)};
-        const auto section = std::format("Size Scaler – {}/", lang(TextKey::menu_sidebar_smartphone));
+        const std::string section{"Scaler Phone/"};
         sidebarLabels = {section + lang(TextKey::menu_sidebar_settings), section + lang(TextKey::menu_sidebar_targets)};
         add(sidebarLabels[0].c_str(), DrawSettings);
         add(sidebarLabels[1].c_str(), DrawTargets);

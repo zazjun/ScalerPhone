@@ -37,69 +37,66 @@ namespace
 
     void VerifyScreenSessions()
     {
-        using Phase = ScreenSession::Phase;
+        using C = Content;
         ScreenSession session;
-        Verify(!session.Invalidate() && !session.RestorePending(0, false), "inactive screen has no restore");
+        Verify(!session.Invalidate() && !session.Present(C::hold), "inactive screen cannot hold stale content");
+        Verify(session.Present(C::preview), "equipped screen did not start the preview");
+        const auto generation = session.Generation();
+        Verify(session.Present(C::live) && !session.Present(C::live), "live intent did not change exactly once");
+        Verify(!session.AcceptsFrame(generation, C::preview) && !session.RestorePending(generation, true),
+            "preview to live must reject stale pixels while retaining the original backup");
+        Verify(session.Present(C::paused) && session.AcceptsFrame(generation, C::paused) &&
+            !session.RestorePending(generation, true), "pause must work even before first live upload");
+        const auto pauseRevision = session.Revision();
+        Verify(session.Present(C::live) && session.Revision() != pauseRevision, "resume must fence prior work");
+        Verify(session.Present(C::hold) && !session.AcceptsFrame(generation, C::hold) &&
+            !session.RestorePending(generation, true), "sheathing holds the last upload without accepting new frames");
+        Verify(session.Present(C::live) && !session.RestorePending(generation, true),
+            "rapid redraw must keep the capture and get fresh live pixels");
+        Verify(session.Present(C::hold) && session.Present(C::preview) && !session.RestorePending(generation, true),
+            "only after sheathing finishes can the localized preview replace the held frame");
+        Verify(session.Invalidate() && session.RestorePending(generation, true), "equipment loss must restore original mips");
+        Verify(session.Present(C::live) && !session.AcceptsFrame(generation, C::live) &&
+            !session.Degrade(generation), "work from an old equipment generation affected the new phone");
+        const auto current = session.Generation();
+        Verify(session.Degrade(current) && session.RestorePending(current, true) && !session.Present(C::live),
+            "failed session must retire without an implicit draw retry");
+        Verify(session.Present(C::live, true), "explicit reopen could not recover from a degraded session");
 
-        Verify(session.Begin(), "first screen session did not begin");
-        const auto unopened = session.Generation();
-        Verify(!session.Begin() && session.Generation() == unopened, "duplicate begin advanced generation");
-        Verify(session.Pause(unopened) && session.Current() == Phase::inactive, "close before upload did not retire");
-        Verify(!session.RestorePending(unopened, false), "close before install queued a GPU restore");
-        Verify(!session.Pause(unopened) && !session.Invalidate(), "duplicate close changed the retired session");
-        Verify(!session.Uploaded(unopened, Phase::awaitingSource), "in-flight first frame revived a closed session");
-
-        Verify(session.Begin(), "screen did not begin after an unopened session closed");
-        const auto first = session.Generation();
-        Verify(first > unopened && !session.Pause(unopened), "stale pause affected a new session");
-        Verify(session.Uploaded(first, Phase::awaitingSource), "first upload was rejected");
-        Verify(session.Pause(first) && session.Current() == Phase::pausePending, "active screen did not queue pause");
-        Verify(!session.Pause(first), "repeat pause replaced the pending intent");
-        Verify(!session.AcceptsFrame(first, Phase::active), "pending pause accepted an old live frame");
-        Verify(!session.RestorePending(first, true), "pause prematurely retired the capture");
-        Verify(session.Uploaded(first, Phase::pausePending) && session.Current() == Phase::paused,
-            "paused frame was not held");
-        Verify(!session.Uploaded(first, Phase::pausePending) && !session.Pause(first), "pause was applied twice");
-        Verify(session.RefreshPause(first) && session.Uploaded(first, Phase::pausePending),
-            "language refresh could not replace the held pause");
-
-        Verify(session.Begin(), "reopen did not create a fresh generation");
-        const auto second = session.Generation();
-        Verify(second > first && session.RestorePending(first, true), "reopen did not retire the old capture");
-        Verify(!session.RefreshPause(first) && !session.Uploaded(first, Phase::pausePending),
-            "old pause work affected the reopened session");
-        Verify(!session.RestorePending(first, false), "drained old capture requested a second restore");
-        Verify(session.Uploaded(second, Phase::awaitingSource) && !session.RestorePending(second, true),
-            "old retirement invalidated the new capture");
-
-        Verify(session.Degrade(second) && session.Current() == Phase::degraded, "device failure did not degrade");
-        Verify(session.RestorePending(second, true), "device failure did not retire the active capture");
-        Verify(!session.Degrade(second) && !session.Begin() && !session.Uploaded(second, Phase::active),
-            "failed session retried before a new session");
-        Verify(session.Invalidate() && !session.Invalidate(), "invalidate was not idempotent");
-        Verify(session.Begin(), "clean retirement did not permit re-initialization");
-        const auto third = session.Generation();
-        Verify(!session.Degrade(second) && session.Degrade(third) && !session.RestorePending(third, false),
-            "missing renderer without an install attempted restore or accepted a stale failure");
-        Verify(session.Invalidate() && session.Begin() && session.Uploaded(session.Generation(), Phase::awaitingSource),
-            "a fresh session could not recover after missing renderer");
-        Verify(session.Invalidate() && session.RestorePending(session.Generation() - 1, true) &&
-            !session.RestorePending(session.Generation() - 1, false), "disable did not retire the capture exactly once");
-
-        Verify(session.Begin(true), "new handset session did not start");
-        const auto pausing = session.Generation();
-        Verify(session.Uploaded(pausing, Phase::awaitingSource) && session.Pause(pausing), "could not stage paused frame");
-        Verify(session.Degrade(pausing) && !session.Begin(), "paused frame failure retried from a routine update");
-        Verify(session.Begin(true) && session.Generation() > pausing && !session.Begin(true),
-            "opening the HUD again did not recover from a paused frame failure");
-        Verify(!session.Uploaded(pausing, Phase::pausePending), "failed pause revived after reopening the HUD");
-        std::cout << "PASS dynamic screen generation, pause, retirement and degradation\n";
+        Verify(HandsetContent(true, false, false, false, true) == C::preview, "sheathed phone should use preview");
+        Verify(HandsetContent(true, true, false, true, true) == C::live, "drawn and armed phone should be live");
+        Verify(HandsetContent(true, true, false, true, false) == C::paused, "menu/focus loss should pause the phone");
+        Verify(HandsetContent(true, false, true, false, true) == C::hold, "logical close must preserve sheathing pixels");
+        Verify(HandsetContent(false, false, true, false, false) == C::inactive, "unload must win over hold");
+        std::cout << "PASS preview, live, pause, sheathing, rapid redraw and equipment generations\n";
     }
 
     const Language& OfficialLanguage(bool english)
     {
         static const LanguageCatalog catalog(SCALER_TEST_LANGUAGES);
         return catalog.Find(english ? "en" : "zh-CN");
+    }
+
+    void VerifyPreview(const std::filesystem::path& output)
+    {
+        ScreenRenderer renderer(SCALER_TEST_PREVIEW_ART);
+        HudSnapshot snapshot{};
+        snapshot.screenPreview = true;
+        snapshot.english = OfficialLanguage(true);
+        const auto english = renderer.Draw(snapshot, redesignSize);
+        snapshot.english = OfficialLanguage(false);
+        const auto chinese = renderer.Draw(snapshot, redesignSize);
+        Verify(english != chinese, "localized preview did not change pixels");
+        Verify(english[650 * 512 + 156] == chinese[650 * 512 + 156] &&
+            english[660 * 512 + 155] == chinese[660 * 512 + 155], "language replaced silhouette artwork");
+        snapshot.english = OfficialLanguage(true);
+        Verify(renderer.Draw(snapshot, redesignSize) == english, "preview did not switch back to English");
+        snapshot.timeFormat = TimeFormat::twentyFourHour;
+        Verify(renderer.Draw(snapshot, redesignSize) == english, "preview clock must be fixed");
+        Verify(BuildMipChain(english, redesignSize).size() == 11, "localized preview lacks full mip chain");
+        SaveBitmap(output / "ScreenPreviewEnglish.bmp", english, redesignSize);
+        SaveBitmap(output / "ScreenPreviewChinese.bmp", chinese, redesignSize);
+        std::cout << "PASS localized preview, shared artwork and full mip chain\n";
     }
 
     HudSnapshot Pink()
@@ -235,8 +232,22 @@ namespace
         Verify(FormatLength(0.005, LengthUnit::metric) == L"5.0 mm" && FormatLength(0.01, LengthUnit::metric) == L"0.01 m" && FormatLength(10, LengthUnit::metric) == L"10.0 m"
             && FormatLength(100.5, LengthUnit::metric) == L"101 m" && FormatLength(1000, LengthUnit::metric) == L"1.00 km" && FormatLength(10000, LengthUnit::metric) == L"10.0 km"
             && FormatLength(1e6, LengthUnit::metric) == L"1.00e+3 km", "height units differ from JS");
-        Verify(GameClock(0) == L"00:00" && GameClock(1439) == L"23:59" && GameClock(1440) == L"--:--"
-            && GameClock({}) == L"--:--", "game clock bounds");
+        using T = TimeFormat;
+        Verify(FormatGameClock(0, T::twelveHour) == "12:00 AM" &&
+            FormatGameClock(540, T::twelveHour) == "9:00 AM" &&
+            FormatGameClock(720, T::twelveHour) == "12:00 PM" &&
+            FormatGameClock(925, T::twelveHour) == "3:25 PM" &&
+            FormatGameClock(1439, T::twelveHour) == "11:59 PM" &&
+            FormatGameClock(0, T::twentyFourHour) == "00:00" &&
+            FormatGameClock(540, T::twentyFourHour) == "09:00" &&
+            FormatGameClock(925, T::twentyFourHour) == "15:25" &&
+            FormatGameClock(1439, T::twentyFourHour) == "23:59" &&
+            FormatGameClock(1440, T::twelveHour) == "--:--" &&
+            FormatGameClock({}, T::twelveHour) == "--:--", "shared game clock formats and bounds");
+        HudSnapshot clock;
+        clock.gameMinutes = 925;
+        clock.timeFormat = T::twentyFourHour;
+        Verify(PresentScreen(clock).clock == L"15:25", "physical clock did not follow 24-hour setting");
         Pixels colors{0xFF123456u, 0x7F9ABCDEu};
         SwapBgraToRgba(colors);
         Verify(colors == Pixels{0xFF563412u, 0x7FDEBC9Au}, "BGRA channel swap");
@@ -245,7 +256,7 @@ namespace
         auto view = PresentScreen(sample);
         Verify(view.readout == L"2.00×" && view.height == L"约 3.64 m" && view.sexBadge == L"♀ 女性"
             && view.targetCaption == L"当前" && view.comparisonCaption == L"1.00×" && view.growActive
-            && view.clock == L"11:15" && view.version == L"v1.0.0", "active pink presentation");
+            && view.clock == L"11:15 AM" && view.version == L"v1.0.0", "active pink presentation");
         sample.gts = sample.awaitingSettle = true;
         sample.english = OfficialLanguage(true);
         sample.actual = 10.0;
@@ -548,17 +559,23 @@ namespace
             && imperial->mips.front() != translated->mips.front() && imperial->mips.front() == DrawScreen(sample, baselineSize)
             && !worker.Failed(), "combined language and unit change was not drawn within the existing session");
 
-        HudLanguage::SetPauseLanguage(japanese);
         HudSnapshot paused;
         paused.paused = true;
-        paused.english = true; // Same adapter as the protected paused-screen entry point.
-        HudLanguage::SetPauseLanguage(languages.Find("en"));
+        paused.english = japanese;
         HudSnapshot refreshed = paused;
-        refreshed.english = true;
+        refreshed.english = languages.Find("en");
         Verify(PresentScreen(paused).emptyHint.starts_with(L"拡大") &&
             PresentScreen(refreshed).emptyHint == L"Resume gameplay to control", "paused snapshots lost the captured catalog");
         Verify(DrawScreen(paused, redesignSize) != DrawScreen(refreshed, redesignSize), "paused Unicode and ellipsis did not draw");
-        HudLanguage::SetPauseLanguage(Language::BuiltInEnglish());
+        ScreenRenderer preview(SCALER_TEST_PREVIEW_ART);
+        paused.screenPreview = refreshed.screenPreview = true;
+        Verify(japanese.Text(TextKey::preview_title) == languages.Find("en").Text(TextKey::preview_title),
+            "missing third-party preview translation did not fall back to English");
+        Verify(preview.Draw(paused, redesignSize) != preview.Draw(refreshed, redesignSize),
+            "third-party action labels did not reach the preview");
+        paused.english = languages.Find("missing-language");
+        Verify(preview.Draw(paused, redesignSize) == preview.Draw(refreshed, redesignSize),
+            "unknown preview language did not fall back to English");
         std::cout << "PASS third-party Unicode/ellipsis, live language and unit changes, and paused frame rendering\n";
     }
 
@@ -757,6 +774,7 @@ int wmain(int argc, wchar_t** argv)
     }
     try {
         VerifyScreenSessions();
+        VerifyPreview(argv[1]);
         VerifyPresentation();
         VerifyLengthPresentation();
         VerifyImperialGlyphs();

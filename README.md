@@ -16,7 +16,7 @@ Designed as a standalone mod with optional Giantess Mod (GTS / SizeMatter NG) in
 - **Persistent target binding** — Retain target information and scaling state across save reloads.
 - **Standalone scaling** — Works without GTS through Skyrim's native `SetScale` functionality.
 - **Optional GTS integration** — Supports compatible SizeMatter NG builds and their personal scaling limits.
-- **Customisable controls** — Configurable hotkeys, scaling parameters and size limits.
+- **Customisable controls** — The **Scaler Phone** menu groups hotkeys, display, scaling and target settings. The HUD and live handset screen share a 12/24-hour clock setting.
 - **Multilingual support** — English and Simplified Chinese, with support for additional language files.
 
 The smartphone uses a non-combat targeting mechanism designed to select characters without dealing damage, casting spells or consuming combat resources.
@@ -40,7 +40,7 @@ These are the currently targeted game runtimes. The complete compatibility test 
 
 ### Optional
 
-- [SKSE Menu Framework](https://github.com/QTR-Modding/SKSE-Menu-Framework-3) — In-game configuration menus.
+- [SKSE Menu Framework](https://github.com/QTR-Modding/SKSE-Menu-Framework-3) — In-game settings (3.14 or later in the 3.x series).
 - [Open Animation Replacer](https://github.com/ersh1/OpenAnimationReplacer) — Custom first-person smartphone grips.
 - [Giantess Mod / SizeMatter NG](https://github.com/Sermitse/GTS_Plugin) — GTS-aware scaling.
 
@@ -64,17 +64,17 @@ The phone follows Skyrim's configured control mappings.
 | Grow / shrink | Mouse wheel or `↑` / `↓` |
 | Change scaling increment | `→` |
 | Unbind target | `←` |
-| Restore size | `'` / `"` |
+| Restore size | Physical apostrophe key on common layouts (shown as `/` in settings) |
 
 See the [User Guide](docs/User_Guide.md) for installation, detailed controls and configuration.
 
 ## Release Status
 
-**Version 1.0.0 — Release Candidate 3**
+**Version 1.0.0 — Release Candidate 5**
 
-The project is currently preparing for its first public release.
+RC5 is the current playtested candidate. The first public release is still in preparation.
 
-This repository contains the corresponding source snapshot, technical documentation and distributable project assets. Compiled installation packages will be made available upon formal release.
+This repository contains the corresponding source snapshot, technical documentation and distributable project assets. No installer is attached to this candidate source snapshot.
 
 Custom first-person animations are currently excluded from this repository pending redistribution clarification.
 

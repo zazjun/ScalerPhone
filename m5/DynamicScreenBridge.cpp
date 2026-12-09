@@ -143,8 +143,17 @@ namespace ScalerPhone::Screen
         if (device != device_.Get() || context != context_.Get() || device_->GetDeviceRemovedReason() != S_OK) {
             return Fail("D3D11 device or context changed or was removed");
         }
-        if (current != renderer_ || ReadSlots(current) != Slots{targetTexture_.Get(), targetView_.Get()}) {
-            return Fail("engine renderer, texture or SRV changed");
+        const auto slots = ReadSlots(current);
+        if (!slots || slots->texture != targetTexture_.Get() || !slots->view) {
+            return Fail("engine texture changed");
+        }
+        // A fresh renderer or SRV around the same resource does not own new
+        // pixels. Preserve the one original backup, even across model rebuilds.
+        if (renderer_ != current || slots->view != targetView_.Get()) {
+            const auto inspected = Diagnostics::InspectD3D11Surface(current);
+            if (!inspected.Verified()) return Fail("replacement texture view failed verification");
+            renderer_ = current;
+            targetView_ = slots->view;
         }
         return true;
     }
@@ -228,18 +237,19 @@ namespace ScalerPhone::Screen
     namespace
     {
         using Sources = std::array<RE::NiPointer<RE::NiSourceTexture>, 2>;
-        using Phase = ScreenSession::Phase;
         using Clock = PhoneHud::Clock;
 
-        std::shared_ptr<const Sources> FindScreenSources(RE::PlayerCharacter& player)
+        Sources FindScreenSources(RE::PlayerCharacter& player)
         {
-            auto sources = std::make_shared<Sources>();
-            for (std::size_t i = 0; i < sources->size(); ++i) {
-                auto* root = player.Get3D(i == 0);
+            Sources sources;
+            const auto* camera = RE::PlayerCamera::GetSingleton();
+            const bool firstPerson = camera && camera->IsInFirstPerson();
+            for (std::size_t i = 0; i < sources.size(); ++i) {
+                auto* root = player.Get3D(i == 0 ? firstPerson : !firstPerson);
                 auto* screen = root ? root->GetObjectByName("ScalerPhoneScreen") : nullptr;
                 auto* lighting = FindScreenLighting(screen ? screen->AsGeometry() : nullptr);
                 if (auto* source = lighting ? lighting->GetBaseTexture() : nullptr) {
-                    (*sources)[i].reset(source);
+                    sources[i].reset(source);
                 }
             }
             return sources;
@@ -290,82 +300,35 @@ namespace ScalerPhone::Screen
                 if (invalidated) Trace("disabled; retire binding on draw", *invalidated);
             }
 
-            void Begin(bool openingPhone) noexcept
+            void Submit(RE::PlayerCharacter& player, Content content, const HudSnapshot& snapshot,
+                Clock::time_point now, std::uint32_t targetId, Clock::time_point feedbackAt, bool retry) noexcept
             {
-                Mailbox retired;
                 std::uint64_t generation;
                 {
                     const std::lock_guard lock(mutex_);
-                    if (!enabled_ || !session_.Begin(openingPhone)) return;
-                    std::swap(mailbox_, retired);
+                    if (!enabled_) return;
                     generation = session_.Generation();
+                    if (session_.Current() == Content::degraded && !retry) return;
                 }
-                Trace("begin; retire any previous binding", generation);
-            }
-
-            void Submit(RE::PlayerCharacter& player, const HudSnapshot& snapshot, Clock::time_point now,
-                std::uint32_t targetId, Clock::time_point feedbackAt) noexcept
-            {
-                const auto generation = GenerationIf(&ScreenSession::WantsLive);
-                if (!generation) return;
                 try {
-                    auto sources = FindScreenSources(player);
-                    auto request = std::make_shared<const Request>(Request{snapshot, now, feedbackAt, targetId});
+                    auto sources = std::make_shared<const Sources>(FindScreenSources(player));
+                    auto request = content == Content::hold ? nullptr :
+                        std::make_shared<const Request>(Request{snapshot, now, feedbackAt, targetId});
                     {
                         const std::lock_guard lock(mutex_);
-                        if (Matches(*generation, &ScreenSession::WantsLive)) {
-                            mailbox_.sources.swap(sources);
+                        if (!enabled_ || session_.Generation() != generation) return;
+                        session_.Present(content, retry);
+                        if (session_.Current() != content) return;
+                        mailbox_.sources.swap(sources);
+                        // Keep a stable request for stationary preview and pause. Source
+                        // refreshes alone must not cancel a worker frame in flight.
+                        if (!request || !mailbox_.request || mailbox_.request->snapshot != snapshot ||
+                            mailbox_.request->targetId != targetId || mailbox_.request->feedbackAt != feedbackAt) {
                             mailbox_.request.swap(request);
-                            return;
                         }
                     }
-                    Trace("ignored stale live submission", *generation);
                 } catch (...) {
-                    Degrade(*generation, "could not stage live screen content", "update");
-                }
-            }
-
-            void Pause(HudSnapshot snapshot, Clock::time_point now, bool refresh) noexcept
-            {
-                std::shared_ptr<const Request> request;
-                Mailbox retired;
-                const auto generation = GenerationIf(refresh ? &ScreenSession::IsPaused : &ScreenSession::WantsLive);
-                if (!generation) return;
-                try {
-                    request = std::make_shared<const Request>(Request{std::move(snapshot), now, {}, 0});
-                } catch (...) {
-                    Degrade(*generation, "could not stage paused screen content", "update");
-                    return;
-                }
-                std::string_view result = "ignored stale or duplicate pause";
-                {
-                    const std::lock_guard lock(mutex_);
-                    if (refresh ? session_.RefreshPause(*generation) : session_.Pause(*generation)) {
-                        if (session_.Current() == Phase::inactive) {
-                            std::swap(mailbox_, retired);
-                            result = "closed before first upload";
-                        } else {
-                            mailbox_.request.swap(request);
-                            result = "pause pending";
-                        }
-                    }
-                }
-                Trace(result, *generation);
-            }
-
-            bool CanPause() noexcept { return GenerationIf(&ScreenSession::WantsLive).has_value(); }
-            bool IsPaused() noexcept { return GenerationIf(&ScreenSession::IsPaused).has_value(); }
-
-            void CheckPaused(RE::PlayerCharacter& player) noexcept
-            {
-                const auto generation = GenerationIf(&ScreenSession::IsPaused);
-                if (!generation) return;
-                try {
-                    auto sources = FindScreenSources(player);
-                    const std::lock_guard lock(mutex_);
-                    if (Matches(*generation, &ScreenSession::IsPaused)) mailbox_.sources.swap(sources);
-                } catch (...) {
-                    Degrade(*generation, "could not check the paused handset binding", "update");
+                    Degrade(generation, "could not stage screen content", "update");
                 }
             }
 
@@ -392,7 +355,7 @@ namespace ScalerPhone::Screen
                     maxHz = maxHz_;
                 }
                 const auto pending = swap_.PendingGeneration();
-                if (!pending && !renderGeneration_ && (!session.WantsBinding() || !work.request || !work.sources)) return;
+                if (!pending && !renderGeneration_ && (!session.WantsBinding() || !work.sources)) return;
 
                 const auto env = CurrentRenderer();
                 if (pending) {
@@ -408,6 +371,7 @@ namespace ScalerPhone::Screen
                     const auto result = swap_.RetryRestore(texture, env.device, env.context);
                     if (result == DynamicTextureSwap::RestoreResult::pending) return;
                     source_.reset();
+                    swap_.ResetSession();
                     Trace(result == DynamicTextureSwap::RestoreResult::restored ? "restored pending original mips" :
                         "discarded pending capture; device or texture changed or was removed", *pending, "draw");
                 }
@@ -416,9 +380,10 @@ namespace ScalerPhone::Screen
                     Retire(env, session.RestorePending(*renderGeneration_, swap_.Active()));
                     if (swap_.PendingGeneration()) return;
                 }
-                if (!session.WantsBinding() || !work.request || !work.sources) return;
+                if (!session.WantsBinding() || !work.sources) return;
                 if (!env.device || !env.context) {
-                    Fail(generation, "render manager, device or context unavailable", env);
+                    // Pause/focus changes can temporarily leave the renderer unavailable.
+                    // Keep the live capture until a valid draw or actual session retirement.
                     return;
                 }
                 const auto phase = session.Current();
@@ -427,52 +392,59 @@ namespace ScalerPhone::Screen
                         renderGeneration_ = generation;
                         Trace("bound to draw phase", generation, "draw");
                     }
-                    if (!CheckBinding(*work.sources, env, work.request->now, generation)) return;
-                    if (phase == Phase::paused) return;
+                    // A same-thread draw can see a newly built model before the
+                    // main-loop mailbox refresh. Other draw threads use pinned sources.
+                    std::optional<Sources> currentSources;
+                    const auto* main = RE::Main::GetSingleton();
+                    if (main && main->threadID == GetCurrentThreadId()) {
+                        if (auto* player = RE::PlayerCharacter::GetSingleton()) {
+                            currentSources = FindScreenSources(*player);
+                        }
+                    }
+                    const auto& sources = currentSources ? *currentSources : *work.sources;
+                    if (!CheckBinding(sources, env, generation)) return;
 
-                    const bool pause = phase == Phase::pausePending;
-                    const bool grid = gridMode_ && !pause;
-                    std::shared_ptr<const ReadyFrame> frame;
+                    if (renderRevision_ != session.Revision() ||
+                        (submitted_ && work.request && submitted_->snapshot.english != work.request->snapshot.english)) {
+                        if (worker_) worker_->InvalidateSession();
+                        submitted_.reset();
+                        renderRevision_ = session.Revision();
+                    }
+                    const bool grid = gridMode_ && phase == Content::live;
+                    std::shared_ptr<const ReadyFrame> fresh;
                     std::vector<Pixels> gridMips;
                     if (grid) {
                         if (swap_.Active()) return;
                         gridMips = BuildMipChain(DrawGrid(size_), size_);
-                    } else {
+                    } else if (phase != Content::hold && work.request) {
                         if (!worker_) worker_.emplace(maxHz);
                         if (maxHz != workerHz_) {
                             worker_->SetMaxHz(maxHz);
                             workerHz_ = maxHz;
                         }
-                        if (submitted_ != work.request) {
-                            if (pause) worker_->InvalidateSession();
+                        if (submitted_ != work.request || submittedSize_ != size_) {
                             worker_->Start();
                             const auto& request = *work.request;
                             worker_->Submit(request.snapshot, size_, request.now, request.targetId, request.feedbackAt);
                             submitted_ = work.request;
+                            submittedSize_ = size_;
                         }
                         if (worker_->Failed()) {
                             Fail(generation, "ScreenWorker failed", env);
                             return;
                         }
-                        frame = worker_->AcquireLatest(lastSequence_);
-                        if (!frame) return;
-                        if (frame->size != size_) {
-                            Fail(generation, "screen frame size disagrees with the target", env);
-                            return;
-                        }
+                        fresh = worker_->AcquireLatest(lastSequence_);
+                        if (fresh && fresh->size != size_) fresh.reset();
                     }
 
-                    // The only draw consumer retires this binding before installing a
-                    // newer generation. A concurrent close may retire an upload already
-                    // in flight, but cannot let that upload use the next binding.
-                    bool accepted;
+                    // During a renderer handoff, replay the current generation's
+                    // last pixels in this draw, even before a fresh job is ready.
+                    const auto frame = fresh ? fresh : !swap_.Active() ? lastFrame_ : nullptr;
+                    if (!grid && (!frame || frame->size != size_)) return;
                     {
                         const std::lock_guard lock(mutex_);
-                        accepted = session_.AcceptsFrame(generation, phase) && (!pause || mailbox_.request == work.request);
-                    }
-                    if (!accepted) {
-                        Trace("discarded superseded frame", generation, "draw");
-                        return;
+                        if (session_.Generation() != generation || session_.Revision() != session.Revision() ||
+                            (fresh && !session_.AcceptsFrame(generation, phase))) return;
                     }
                     const std::span<const Pixels> mips = frame ? frame->mips : gridMips;
                     const bool installed = swap_.Active();
@@ -482,21 +454,14 @@ namespace ScalerPhone::Screen
                         return;
                     }
 
-                    bool current;
+                    if (fresh) lastFrame_ = std::move(fresh);
                     bool retired;
                     {
                         const std::lock_guard lock(mutex_);
-                        current = (!pause || mailbox_.request == work.request) && session_.Uploaded(generation, phase);
                         retired = session_.RestorePending(generation, swap_.Active());
                     }
-                    if (retired) {
-                        Retire(env, true);
-                    } else if (current && pause) {
-                        worker_->InvalidateSession();
-                        Trace("paused frame uploaded; holding", generation, "draw");
-                    } else if (current && !installed) {
-                        Trace("active; installed dynamic screen", generation, "draw");
-                    }
+                    if (retired) Retire(env, true);
+                    else if (!installed) Trace("installed screen binding", generation, "draw");
                 } catch (...) {
                     Fail(generation, "could not prepare screen content", env);
                 }
@@ -509,23 +474,10 @@ namespace ScalerPhone::Screen
                 std::shared_ptr<const Request> request;
             };
 
-            using Predicate = bool (ScreenSession::*)() const noexcept;
-
             static void Trace(std::string_view event, std::uint64_t generation, std::string_view phase = "request") noexcept
             {
                 spdlog::debug("ScalerPhone dynamic screen {}: generation={} phase={} thread={}",
                     event, generation, phase, GetCurrentThreadId());
-            }
-
-            std::optional<std::uint64_t> GenerationIf(Predicate predicate) noexcept
-            {
-                const std::lock_guard lock(mutex_);
-                return (session_.*predicate)() ? std::optional{session_.Generation()} : std::nullopt;
-            }
-
-            bool Matches(std::uint64_t generation, Predicate predicate) const noexcept
-            {
-                return session_.Generation() == generation && (session_.*predicate)();
             }
 
             std::optional<std::uint64_t> InvalidateLocked(Mailbox& retired) noexcept
@@ -536,34 +488,34 @@ namespace ScalerPhone::Screen
                 return generation;
             }
 
-            bool CheckBinding(const Sources& sources, RenderEnvironment env, Clock::time_point requested,
-                std::uint64_t generation)
+            bool CheckBinding(const Sources& sources, RenderEnvironment env, std::uint64_t generation)
             {
-                if (source_) {
-                    const bool stillBound = std::find(sources.begin(), sources.end(), source_) != sources.end();
-                    if (!stillBound || source_->rendererTexture != renderer_) {
-                        Fail(generation, "handset source or renderer changed", env);
-                        return false;
-                    }
-                    if (swap_.Active()) {
-                        if (swap_.Check(renderer_, env.device, env.context)) return true;
-                        Fail(generation, swap_.FailureReason(), env);
-                        return false;
-                    }
-                    if (verifiedDevice_.Get() == env.device && verifiedContext_.Get() == env.context &&
-                        verifiedDevice_->GetDeviceRemovedReason() == S_OK) return true;
-                    Fail(generation, "D3D11 device or context changed or was removed", env);
-                    return false;
+                const auto candidate = std::find_if(sources.begin(), sources.end(), [](const auto& source) {
+                    return source && BoundTexture(source.get());
+                });
+                // Missing nodes are common during graph/3D swaps. Keep the old
+                // capture and pixels until the next source or a real invalidation.
+                if (candidate == sources.end()) return false;
+
+                auto* renderer = (*candidate)->rendererTexture;
+                auto* texture = BoundTexture(candidate->get());
+                if (source_ && source_.get() == candidate->get() && renderer_ == renderer &&
+                    verifiedDevice_.Get() == env.device && verifiedContext_.Get() == env.context &&
+                    boundTexture_ == texture && (!swap_.Active() || swap_.Check(renderer, env.device, env.context))) {
+                    return true;
                 }
 
-                if (!sourceDeadline_) sourceDeadline_ = requested + std::chrono::seconds(1);
-                const auto candidate = std::find_if(sources.begin(), sources.end(), [](const auto& source) {
-                    return source && source->rendererTexture;
-                });
-                if (candidate == sources.end()) {
-                    if (Clock::now() >= *sourceDeadline_) Fail(generation, "handset screen renderer unavailable", env);
-                    return false;
+                if (swap_.Active()) {
+                    if (boundTexture_ == texture && swap_.Check(renderer, env.device, env.context)) {
+                        renderer_ = renderer;
+                        source_ = *candidate;
+                        return true;
+                    }
+                    const auto result = swap_.Retire(generation, env.device, env.context);
+                    if (result == DynamicTextureSwap::RestoreResult::pending) return false;
+                    swap_.ResetSession();
                 }
+
                 if (FAILED(Diagnostics::QueryD3D11Interface(env.device, verifiedDevice_)) ||
                     FAILED(Diagnostics::QueryD3D11Interface(env.context, verifiedContext_)) ||
                     verifiedDevice_.Get() != env.device || verifiedContext_.Get() != env.context ||
@@ -573,7 +525,8 @@ namespace ScalerPhone::Screen
                     return false;
                 }
                 source_ = *candidate;
-                renderer_ = source_->rendererTexture;
+                renderer_ = renderer;
+                boundTexture_ = texture;
                 inspected_ = Diagnostics::InspectD3D11Surface(renderer_);
                 if (!inspected_.Verified()) {
                     Fail(generation, Diagnostics::DescribeSurfaceFailure(inspected_.failure), env);
@@ -605,7 +558,9 @@ namespace ScalerPhone::Screen
                 verifiedDevice_.Reset();
                 renderer_ = nullptr;
                 inspected_ = {};
-                sourceDeadline_.reset();
+                boundTexture_ = nullptr;
+                lastFrame_.reset();
+                renderRevision_ = 0;
                 renderGeneration_.reset();
             }
 
@@ -637,11 +592,11 @@ namespace ScalerPhone::Screen
 
             const bool gridMode_;
             std::optional<std::uint64_t> renderGeneration_;
-            std::optional<Clock::time_point> sourceDeadline_;
             RE::NiPointer<RE::NiSourceTexture> source_;
             ComPtr<ID3D11Device> verifiedDevice_;
             ComPtr<ID3D11DeviceContext> verifiedContext_;
             void* renderer_{};
+            ID3D11Texture2D* boundTexture_{};
             SurfaceInspection inspected_;
             SurfaceSize size_{};
             DynamicTextureSwap swap_;
@@ -649,6 +604,9 @@ namespace ScalerPhone::Screen
             unsigned workerHz_{};
             std::shared_ptr<const Request> submitted_;
             std::uint64_t lastSequence_{};
+            SurfaceSize submittedSize_{};
+            std::uint64_t renderRevision_{};
+            std::shared_ptr<const ReadyFrame> lastFrame_;
         };
 
         // The patched DLL and its single draw owner live until process exit. If drawing
@@ -677,45 +635,11 @@ namespace ScalerPhone::Screen
         if (auto* state = bridge.load()) state->Configure(enabled, maxHz);
     }
 
-    void BeginDynamicSession(bool openingPhone) noexcept
+    void PresentDynamicScreen(RE::PlayerCharacter& player, Content content, const HudSnapshot& snapshot,
+        PhoneHud::Clock::time_point now, std::uint32_t targetFormId, PhoneHud::Clock::time_point feedbackAt,
+        bool retry) noexcept
     {
-        if (auto* state = bridge.load()) state->Begin(openingPhone);
-    }
-
-    void UpdateDynamicScreen(RE::PlayerCharacter* player, const HudSnapshot& snapshot,
-        PhoneHud::Clock::time_point now, std::uint32_t targetFormId, PhoneHud::Clock::time_point feedbackAt) noexcept
-    {
-        if (auto* state = bridge.load(); state && player) state->Submit(*player, snapshot, now, targetFormId, feedbackAt);
-    }
-
-    bool CanPauseDynamicScreen() noexcept
-    {
-        auto* state = bridge.load();
-        return state && state->CanPause();
-    }
-
-    void PauseDynamicScreen(bool english, PhoneHud::Clock::time_point now, bool refresh) noexcept
-    {
-        if (auto* state = bridge.load()) {
-            HudSnapshot paused{};
-            paused.paused = true;
-            paused.english = english;
-            if (const auto* calendar = RE::Calendar::GetSingleton(); calendar && calendar->gameHour) {
-                paused.gameMinutes = GameClockMinutes(calendar->GetHour());
-            }
-            state->Pause(std::move(paused), now, refresh);
-        }
-    }
-
-    bool IsPauseHeld() noexcept
-    {
-        auto* state = bridge.load();
-        return state && state->IsPaused();
-    }
-
-    void CheckPausedScreen(RE::PlayerCharacter& player) noexcept
-    {
-        if (auto* state = bridge.load()) state->CheckPaused(player);
+        if (auto* state = bridge.load()) state->Submit(player, content, snapshot, now, targetFormId, feedbackAt, retry);
     }
 
     void OnRenderFrame() noexcept

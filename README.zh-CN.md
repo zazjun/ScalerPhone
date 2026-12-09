@@ -18,7 +18,7 @@ Size Scaler – Smartphone 把一部现代手持设备带进天际：远程锁�
 - **绑定持久化** —— 目标信息与缩放状态随存档保留，读档后恢复。
 - **独立缩放** —— 不装 GTS 也能用，走天际原生 `SetScale`。
 - **可选 GTS 集成** —— 支持兼容的 SizeMatter NG 版本及其个人缩放上限。
-- **可定制操作** —— 快捷键、缩放参数与体型上下限均可配置。
+- **可定制操作** —— **Scaler Phone** 菜单集中管理快捷键、显示、缩放和目标设置。HUD 与实体动态屏可同步切换 12／24 小时制。
 - **多语言支持** —— 简体中文与英文，并支持额外语言文件。
 
 手机的锁定机制不参与战斗：选中角色时不造成伤害、不施法、不消耗任何战斗资源。
@@ -42,7 +42,7 @@ Size Scaler – Smartphone 把一部现代手持设备带进天际：远程锁�
 
 ### 可选
 
-- [SKSE Menu Framework](https://github.com/QTR-Modding/SKSE-Menu-Framework-3) —— 游戏内配置菜单。
+- [SKSE Menu Framework](https://github.com/QTR-Modding/SKSE-Menu-Framework-3) —— 游戏内设置（3.14 或更高的 3.x 版本）。
 - [Open Animation Replacer](https://github.com/ersh1/OpenAnimationReplacer) —— 自定义第一人称持机握姿。
 - [Giantess Mod / SizeMatter NG](https://github.com/Sermitse/GTS_Plugin) —— GTS 缩放支持。
 
@@ -66,19 +66,19 @@ Size Scaler – Smartphone 把一部现代手持设备带进天际：远程锁�
 | 增大 / 缩小 | 鼠标滚轮或 `↑` / `↓` |
 | 切换缩放档位 | `→` |
 | 解除绑定 | `←` |
-| 还原体型 | `'` / `"` |
+| 还原体型 | 常见布局的物理撇号键（菜单显示 `/`） |
 
 安装步骤、完整按键说明与配置方法见[使用指南](docs/User_Guide.md)。
 
 ## 发布状态
 
-**版本 1.0.0 —— Release Candidate 3**
+**版本 1.0.0 —— Release Candidate 5**
 
-项目正在准备首次公开发布。
+RC5 是目前已实机验收的候选版本，首次公开发布仍在准备中。
 
-本仓库包含对应的源码快照、技术文档与可分发的项目资产。正式发布时将提供编译好的安装包。
+本仓库包含对应的源码快照、技术文档与可分发的项目资产。本次候选源码快照不附带安装包。
 
-六条第一人称自定义动画暂未纳入本仓库，分发状态待确认。
+第一人称自定义动画文件暂未纳入本仓库，待确认分发许可。
 
 ## 开发
 
@@ -115,11 +115,11 @@ ScalerPhone 由原生 SKSE 插件与 Prisma UI 前端构成。
 
 完整的署名与第三方授权信息见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-## AI 使用披露
+## AI 辅助开发
 
-本项目由作者主导，并大量使用 AI 编码工具开发。产品设计、功能决策与实机测试由作者负责；实现部分的绝大部分——插件代码、HUD、工具链与文档——由 AI 智能体在这些指令下完成。
+本项目由作者主导，大量使用 AI 编码工具。产品设计、功能决策与实机测试由作者负责，AI 参与了大量实现与文档工作。
 
-按 Nexus Mods 的分类标注为 **AI-Generated Content**。完整声明见 [AI_DISCLOSURE.md](AI_DISCLOSURE.md)。
+完整声明见 [AI_DISCLOSURE.md](AI_DISCLOSURE.md)。
 
 ## 许可
 

@@ -19,6 +19,8 @@ namespace ScalerPhone
 
     enum class LengthUnit { metric = 0, imperial = 1 };
 
+    enum class TimeFormat { twelveHour = 0, twentyFourHour = 1 };
+
     struct Settings
     {
         int toggle = 0, bind = 39, reset = 40;
@@ -27,6 +29,7 @@ namespace ScalerPhone
         double delay = 0.35, interval = 0.10;
         std::string language = "en";
         LengthUnit lengthUnit = LengthUnit::metric;
+        TimeFormat timeFormat = TimeFormat::twelveHour;
         ScaleMode mode = ScaleMode::delayed;
         bool overallOneReset = false, onlyFemaleGrowth = true;
         // False lets the backend policy choose automatically, including native fallback if GTS is unavailable.
