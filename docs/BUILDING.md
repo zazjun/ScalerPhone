@@ -54,3 +54,13 @@ For an out-of-tree native build, set `SCALERPHONE_HUD_TEST_PACKET` to its `HudTe
 - Source installation archives are assembled separately. The [packager](../tools/packaging/build_release.py) requires matching production DLL/PDB, compiled PEX, the record helper and the private animation inputs. Use a fresh explicit `--out-dir`; set `SCALER_WORKSPACE` for external workspace paths when building outside its normal layout. `--candidate RC5 --dry-check` verifies the input set without writing archives. The public checkout cannot recreate the complete RC5 installer by itself.
 
 The accepted RC5 archive and its DLL remain frozen. A diagnostic or post-migration DLL is a separate build, not a substitute for the accepted binary or evidence of identical compilation. Historical plans and test reports retain the directory names in use when written.
+
+## File names for the future public release
+
+Use the following names for newly generated **ScalerPhone - Character Size Control** release artifacts:
+
+- `ScalerPhone_v1.0.0_SE1597_AE161170_Full.zip`
+- `ScalerPhone_v1.0.0_Chinese.zip`
+- `ScalerPhone_v1.0.0_DebugSymbols.zip`
+
+This is a naming convention, not a release or a packager change. Frozen RC and private-test packages keep their original names, hashes and overlay pairings. Use descriptive names for other optional packs.

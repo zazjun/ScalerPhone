@@ -1,10 +1,10 @@
-# Size Scaler – Smartphone
+# ScalerPhone - Character Size Control
 
 [简体中文](README.zh-CN.md)
 
 **A smartphone for Skyrim. Character size, at your fingertips.**
 
-Size Scaler – Smartphone brings an interactive, equippable smartphone into Skyrim, combining remote character targeting, precise size control, a dedicated phone HUD, and a live physical screen.
+ScalerPhone brings an interactive, equippable smartphone into Skyrim, combining remote character targeting, precise size control, a dedicated phone HUD, and a live physical screen.
 
 Originally created to complement [Giantess Mod / SizeMatter NG (GTS)](https://github.com/Sermitse/GTS_Plugin), ScalerPhone offers a dedicated way to interact with character size, turning scaling into a more intuitive and immersive part of gameplay.
 

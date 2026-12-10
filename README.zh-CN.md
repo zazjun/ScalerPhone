@@ -1,12 +1,12 @@
-# Size Scaler – Smartphone
+# ScalerPhone - Character Size Control
 
 [English](README.md)
 
-**体型调节器 – 智能手机**
+**ScalerPhone - 人物体型控制**
 
 **一部属于 Skyrim 的智能手机，让体型大小尽在掌控。**
 
-Size Scaler – Smartphone 为 Skyrim 引入了一部可实际装备和使用的智能手机，将远程目标选取、精细体型控制、专属手机 HUD 与动态实体屏幕融为一体。
+ScalerPhone 为 Skyrim 引入了一部可实际装备和使用的智能手机，将远程目标选取、精细体型控制、专属手机 HUD 与动态实体屏幕融为一体。
 
 ScalerPhone 最初是为了丰富 [Giantess Mod / SizeMatter NG（GTS）](https://github.com/Sermitse/GTS_Plugin) 的玩法体验而开发的。通过一个专门的游戏内交互设备，让体型调整成为更加直观、更具沉浸感的玩法。
 

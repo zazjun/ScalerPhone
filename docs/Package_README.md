@@ -1,4 +1,4 @@
-# Size Scaler – Smartphone 1.0.0 RC5
+# ScalerPhone - Character Size Control 1.0.0 RC5
 
 A physical smartphone for Skyrim. Equip it in either hand, aim at a character, press the attack key of the hand holding the phone, and that character is bound to the phone. Resize them, restore them, keep the binding across saves.
 

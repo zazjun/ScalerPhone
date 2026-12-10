@@ -1,4 +1,4 @@
-# Size Scaler – Smartphone v1.0.0 RC5 使用指南
+# ScalerPhone - Character Size Control v1.0.0 RC5 使用指南
 
 ## 支持的版本与前置
 

@@ -1,6 +1,6 @@
 # AI Use Disclosure
 
-How generative AI was used to build Size Scaler – Smartphone. Written to match the Nexus Mods disclosure categories and to be checkable against this repository.
+How generative AI was used to build ScalerPhone - Character Size Control. Written to match the Nexus Mods disclosure categories and to be checkable against this repository.
 
 ## Classification
 

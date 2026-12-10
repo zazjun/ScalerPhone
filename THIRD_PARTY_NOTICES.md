@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This file covers everything Size Scaler – Smartphone (internal name `ScalerPhone`) uses, links against, ships, or was built with. It is split by **how** the third party is involved, because the obligations differ.
+This file covers everything ScalerPhone - Character Size Control (internal name `ScalerPhone`) uses, links against, ships, or was built with. It is split by **how** the third party is involved, because the obligations differ.
 
 License texts ship with the mod archive under `Notices/`. Where a component is not redistributed, only attribution is owed.
 
