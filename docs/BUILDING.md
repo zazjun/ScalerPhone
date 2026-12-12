@@ -55,7 +55,7 @@ For an out-of-tree native build, set `SCALERPHONE_HUD_TEST_PACKET` to its `HudTe
 
 ## v1.0.0-RC6 · one installer for both [target runtimes](Compatibility.md)
 
-The [candidate packager](../tools/packaging/dagger_candidate.py) checks the pinned build inputs, assembles a new data root and binds the Chinese overlay to the **complete Full ZIP SHA-256**. Use `--help` to inspect paths and `--verify-pair FULL CHINESE` to recheck. Inputs are owner-held; the packaging recipe does not provide licenses or an automatic release path.
+The [RC6 candidate packager](../tools/packaging/dagger_candidate.py) checks the pinned build inputs. The Full ZIP contains 57 runtime files plus `LICENSE` and `NOTICE.txt`; the Chinese ZIP contains only the translated ESP and static screen. The packager writes the full and pair manifests and `SHA256SUMS.txt` beside, not inside, the installers. Use `--verify-pair FULL CHINESE` with the pair JSON beside the Full ZIP, or specify it with `--pair-manifest PATH`. Historical RC6 packages with embedded manifests are still verifiable. Inputs are owner-held; the recipe does not authorize distribution or publish anything.
 
 - `ScalerPhone-v1.0.0-RC6.zip`
 - `ScalerPhone-v1.0.0-RC6-Chinese.zip`

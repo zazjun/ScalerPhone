@@ -40,6 +40,8 @@ CHINESE = 'ScalerPhone-v1.0.0-RC6-Chinese.zip'
 ROOT = 'assets/animations/1p_dagger'
 ID = 'ScalerPhone_Package.json'
 PAIR = 'ScalerPhone_Chinese_Pair.json'
+LICENSE_SHA = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
+NOTICE_SHA = '1407bdd5baa84194c1ce11afd0a3c3bba8cc3632f4c8549f7533a2b82e0f940b'
 SCREEN = 'textures/ScalerPhone/Screen.dds'
 OAR = 'meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/'
 def require(ok, message):
@@ -59,7 +61,7 @@ def verified(data, pin):
     raise ValueError('source fingerprint mismatch: '+pin)
 def save(file, sources):
     with zipfile.ZipFile(file, 'x') as z:
-        for k, data in sorted(sources.items()):
+        for k, data in sorted(sources.items(), key=lambda item: (item[0] == 'NOTICE.txt', item[0])):
             info = zipfile.ZipInfo(k, (2026,12,12,0,0,0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
@@ -76,7 +78,7 @@ def docs():
             body = body.split('## v1.0.0 RC5')[0].rstrip()+'\n'
         result[k] = body.encode('utf8')
     return result
-def signatures():
+def runtime_signatures():
     table = verified((REPO/ROOT/'derived.json').read_bytes(), '74b0bdca8a86c132864f7b081a4b3a7498af06e44ac1560170c6ecd0458598ff')
     leaves = json.loads(table)
     require(len(leaves)==37, 'wrong animation count')
@@ -86,7 +88,25 @@ def signatures():
         require(row['result']!=row['stock'] and len(row['indices'])==(1 if stem=='dw_shieldadjustment' else 21),label)
         name = {'L':'Left','R':'Right'}[side]
         hashes[OAR+'1P_'+name+'_Dagger/'+stem+'.hkx'] = row['result']
-    return {**BASE, **CONFIG, **hashes, 'ScalerPhone.esp':EN, **{k:sha(d) for k,d in docs().items()}}
+    return {**{k:v for k,v in BASE.items() if not k.startswith('Notices/')},
+            **CONFIG, **hashes, 'ScalerPhone.esp':EN}
+
+def signatures():
+    # Historical RC6 installer verification retains the original file set and pins.
+    return {**BASE, **runtime_signatures(), **{k:sha(d) for k,d in docs().items()}}
+
+def release_docs():
+    # If an upstream notice changes, review the merged text before allowing assembly.
+    for name, pin in BASE.items():
+        if name.startswith('Notices/'):
+            verified((REPO/'distribution/notices'/Path(name).name).read_bytes(), pin)
+    return {
+        'LICENSE': verified((REPO/'LICENSE').read_bytes(), LICENSE_SHA),
+        'NOTICE.txt': verified((REPO/'distribution/RC6-NOTICE.txt').read_bytes(), NOTICE_SHA),
+    }
+
+def release_signatures():
+    return {**runtime_signatures(), 'LICENSE':LICENSE_SHA, 'NOTICE.txt':NOTICE_SHA}
 def check_links(files):
     count = 0
     for k, data in files.items():
@@ -114,8 +134,7 @@ def contents(path):
         require(len(names)==len(set(n.casefold() for n in names)) and len(names)<=100,'entry count/duplicate')
         require(sum(v.file_size for v in z.infolist())<160*1024**2 and z.testzip() is None,'CRC/size')
         return {k:z.read(k) for k in names}
-def verify(full, chinese):
-    files = contents(full)
+def verify_legacy(full, chinese, files):
     require(files.pop(ID,None)==full_meta(),'wrong Full manifest')
     require({k:sha(v) for k,v in files.items()}==signatures(),'unexpected Full contents')
     z = contents(chinese)
@@ -125,9 +144,29 @@ def verify(full, chinese):
     require(sha(z['ScalerPhone.esp'])==ZH and sha(z[SCREEN])==ZSCREEN,'overlay resource mismatch')
     return {'full':len(files)+1, 'chinese':len(z), 'links':check_links(files)+check_links(z),
             'full_sha256':sha(full.read_bytes()),'chinese_sha256':sha(chinese.read_bytes())}
+def pair_manifest(full, chinese):
+    return dict(product='ScalerPhone', version='1.0.0-RC6', locale='zh-CN',
+                full_sha256=sha(full.read_bytes()), chinese_sha256=sha(chinese.read_bytes()),
+                files={'ScalerPhone.esp':ZH, SCREEN:ZSCREEN})
+
+def verify(full, chinese, pair_path=None):
+    files = contents(full)
+    if ID in files:
+        require(pair_path is None, 'historical ZIP uses its embedded pair manifest')
+        return verify_legacy(full, chinese, files)
+    require({k:sha(v) for k,v in files.items()}==release_signatures(), 'unexpected Full contents')
+    zh = contents(chinese)
+    require({k:sha(v) for k,v in zh.items()}=={'ScalerPhone.esp':ZH, SCREEN:ZSCREEN},
+            'wrong Chinese overlay contents')
+    expected = pair_manifest(full, chinese)
+    pair_path = pair_path if pair_path is not None else full.parent/PAIR
+    require(json.loads(pair_path.read_text(encoding='utf-8'))==expected, 'Full/overlay mismatch')
+    return {'full':len(files), 'chinese':len(zh), 'full_sha256':expected['full_sha256'],
+            'chinese_sha256':expected['chinese_sha256']}
+
 def assemble(runtime, animations, dest):
-    table = signatures()
-    assembled = docs()
+    table = release_signatures()
+    assembled = release_docs()
     for path, pin in table.items():
         if path in assembled:
             continue
@@ -153,21 +192,33 @@ def assemble(runtime, animations, dest):
     zh = {'ScalerPhone.esp':(REPO/'assets/records/phase-b/ScalerPhone.esp').read_bytes(),
           SCREEN:(REPO/'assets/HandsetRedesign/textures/ScalerPhone/Screen.zh-CN.dds').read_bytes()}
     require(sha(zh['ScalerPhone.esp'])==ZH and sha(zh[SCREEN])==ZSCREEN,'bad Chinese inputs')
-    check_links(assembled)
     dest.mkdir()
-    save(dest/FULL,{**assembled,ID:full_meta()})
-    save(dest/CHINESE,{**zh,**overlay(sha((dest/FULL).read_bytes()))})
-    return verify(dest/FULL,dest/CHINESE)
+    full, chinese = dest/FULL, dest/CHINESE
+    save(full, assembled)
+    save(chinese, zh)
+    pair = pair_manifest(full, chinese)
+    (dest/PAIR).write_bytes(manifest(pair))
+    (dest/ID).write_bytes(manifest(dict(product='ScalerPhone', version=pair['version'],
+        runtimes=['SE 1.5.97', 'AE 1.6.1170'], form='ScalerPhone.esp:800',
+        locale='en', full_sha256=pair['full_sha256'], files=table)))
+    (dest/'SHA256SUMS.txt').write_text(
+        f"{pair['full_sha256']}  {FULL}\n{pair['chinese_sha256']}  {CHINESE}\n",
+        encoding='utf-8', newline='\n')
+    return verify(full, chinese)
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runtime',type=Path,help='pinned Data tree with SKSE/Plugins/ScalerPhone.dll and Scripts/*.pex')
     parser.add_argument('--animations',type=Path,help='fresh dagger_grip.py output')
     parser.add_argument('--out',type=Path,help='new output directory')
     parser.add_argument('--verify-pair',nargs=2,type=Path,metavar=('FULL','CHINESE'))
+    parser.add_argument('--pair-manifest',type=Path,
+                        help='external pair JSON (default: beside the Full ZIP)')
     args=parser.parse_args()
     if args.verify_pair:
-        result=verify(*args.verify_pair)
+        result=verify(*args.verify_pair, pair_path=args.pair_manifest)
     else:
+        if args.pair_manifest is not None:
+            parser.error('--pair-manifest requires --verify-pair')
         if not all((args.runtime,args.animations,args.out)):
             parser.error('provide runtime, animations and out; or verify a pair')
         result=assemble(args.runtime,args.animations,args.out)
