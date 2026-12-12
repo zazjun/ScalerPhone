@@ -250,7 +250,10 @@ def emit(f,data):
     with f.open('x',encoding='utf8')as stream:json.dump(data,stream,indent=2);stream.write('\n')
 def build_all(bsa,masters,output,skeleton):
     assert __debug__ and bl_info['version']==(30,4,0)
-    assert digest(bsa.read_bytes())=='d91c3e6c2adf8ec96886bc9b2ba1a1a5044465735b8d7401b22c4e10542ceddd'
+    assert digest(bsa.read_bytes()) in {
+        'd91c3e6c2adf8ec96886bc9b2ba1a1a5044465735b8d7401b22c4e10542ceddd',  # SE 1.5.97
+        'f2e1bf18f6498d637998808a06ecf17220d17d123eceddbb796eced8b68dc68a',  # AE 1.6.1170
+    }
     bank=Bsa(bsa);inputs={}
     assert digest(skeleton.read_bytes())=='c4e728057b9dfd83232c8d04b3fe0b021afeb013e169985b28f094f627de0770'
     rig=hk.load_skyrim_skeleton(str(skeleton))
@@ -262,7 +265,7 @@ def build_all(bsa,masters,output,skeleton):
     results={}
     top=output/OAR;top.mkdir(parents=True)
     emit(top/'config.json',dict(name='ScalerPhone',author='ScalerPhone project',description='Handset-specific first-person grips.'))
-    for side,cfg in zip('LR',[{"name":"1P_Left_Staff","priority":101,"replaceOnLoop":True,"interruptible":True,"conditions":[{"condition":"IsForm","requiredVersion":"1.0.0.0","Form":{"pluginName":"Skyrim.esm","formID":"14"}},{"condition":"IsEquipped","requiredVersion":"1.0.0.0","Form":{"pluginName":"ScalerPhone.esp","formID":"800"},"Left hand":True}]},{"name":"1P_Right_Staff","priority":100,"replaceOnLoop":True,"interruptible":True,"conditions":[{"condition":"IsForm","requiredVersion":"1.0.0.0","Form":{"pluginName":"Skyrim.esm","formID":"14"}},{"condition":"IsEquipped","requiredVersion":"1.0.0.0","Form":{"pluginName":"ScalerPhone.esp","formID":"800"},"Left hand":False}]}]):
+    for side,cfg in zip('LR',[{"name":"1P_Left_Staff","priority":101,"replaceOnLoop":True,"interruptible":True,"conditions":[{"condition":"IsForm","requiredVersion":"1.0.0.0","Form":{"pluginName":"Skyrim.esm","formID":"14"}},{"condition":"IsEquipped","requiredVersion":"1.0.0.0","Form":{"pluginName":"ScalerPhone.esp","formID":"800"},"Left hand":True}]},{"name":"1P_Right_Staff","priority":240000006,"replaceOnLoop":True,"interruptible":True,"conditions":[{"condition":"IsForm","requiredVersion":"1.0.0.0","Form":{"pluginName":"Skyrim.esm","formID":"14"}},{"condition":"IsEquipped","requiredVersion":"1.0.0.0","Form":{"pluginName":"ScalerPhone.esp","formID":"800"},"Left hand":False}]}]):
         cfg['name']=cfg['name'].replace('Staff','Dagger')
         cfg['conditions'].append({**cfg['conditions'][-1],'Left hand':side!='L','negated':True})
         dst=top/cfg['name'];dst.mkdir()

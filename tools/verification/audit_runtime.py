@@ -224,8 +224,7 @@ def main():
         print("SteamStub .bind detected. Auditing .rdata and .pdata only.")
         audit_packed_image(image, version, candidates)
         if version == AE_1170:
-            print("AE 1.6.1170 offline .rdata/.pdata checks passed. The .text call-site signatures were "
-                  "verified in memory via SCALERPHONE_AE_PROBE and locked in src/core/RuntimeProfile.h.")
+            print("AE 1.6.1170 offline .rdata/.pdata checks passed. Runtime .text signatures not checked here.")
         return
     if version != SE:
         for name, rva in candidates.items():

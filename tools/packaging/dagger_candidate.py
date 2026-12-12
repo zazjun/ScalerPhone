@@ -1,4 +1,4 @@
-"""Pinned local assembly of the SE 1.5.97 candidate, never a public-release action."""
+"""Pinned local assembly of v1.0.0-RC6 for SE 1.5.97 and AE 1.6.1170, never a public-release action."""
 import argparse, hashlib, json, posixpath, re, zipfile
 from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
@@ -11,9 +11,9 @@ BASE = {
     "Notices/xbyak.txt": "7e411d5c5d38501a504843f58afb6824439c828872b35d2ff1e892e73fd1a30d",
     "Notices/zlib.txt": "439c75ab12b340c5362b9d4b08ff05ec3a4d0eb7667a6fff49a9b16d8795c78e",
     "PrismaUI/views/ScalerPhone/PhonePresentation.js": "c6f3a20e936a38a49276c9ebc1e20982b9534638ceedc374734f9ce582ca5853",
-    "PrismaUI/views/ScalerPhone/PhoneView.js": "4db7c9fdbce4f0c5c5ff2c0c560fa3c4997de2c7919f06f19415d2b6e412d029",
+    "PrismaUI/views/ScalerPhone/PhoneView.js": "03ae410eae696a4f4c94631145487059527faa43dd3d610f931eddd0ee36c929",
     "PrismaUI/views/ScalerPhone/SizeScaler.html": "e9dea398126681afaa3879dc0591b6eca226651579ab0c8322c7281a0354755a",
-    "SKSE/Plugins/ScalerPhone.dll": "95f5f8e43e41c94eb732890fecf6e730f8e53c20175974425ae1f3975894f973",
+    "SKSE/Plugins/ScalerPhone.dll": "45214dfcfd4752181df32dd602809c7c9ee9f12ab606146c3c742638366161a4",
     "ScalerPhone.defaults.ini": "192d7c67ebaa706000b54d01b01ae0c6cba668818320c3c56f69f24c1f285e44",
     "ScalerPhone/Languages/en.ini": "8cb9a44ef5ee7d99c93ac18533fbef64b698b61b77a5e5bf56c3bae65061ec70",
     "ScalerPhone/Languages/zh-CN.ini": "e63cd70ac840c4c111c6bef2bc4ef425e8b9d886239a3e1c5cbb30ffcd86dc4f",
@@ -30,13 +30,13 @@ BASE = {
 CONFIG = {
     "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/config.json": "cf6779272f78d38420e3555538186db4b40e8d28e20d47b6fdd43870775a6a24",
     "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/config.json": "e944b721284b47d76493e581cecea118e228dac75e37303b3cf81700ab97c25a",
-    "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/config.json": "905f0ed23df5a3370427cb916172b3fba6d313cd751a46a2a47987d1da94ce84"
+    "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/config.json": "f81df59e59f2b588fc84a30696b3160cb97e01368a1702711504429341d53ee2"
 }
 EN = 'a27498fcf75fe6053a7691a8740160f9b259aa99babd2aa1eb04acd996e6abaf'
 ZH = 'e20c152c96cabe39ad1e29ddb3086da32ea42d4ac15d5ed506a87de590130c7b'
 ZSCREEN = 'a56bee88489ea496d81c7d9bfdbfbe71daefebfe58791396266cc7dcfb2a24bf'
-FULL = 'ScalerPhone_v1.0.0_SE1597_Full.zip'
-CHINESE = 'ScalerPhone_v1.0.0_Chinese.zip'
+FULL = 'ScalerPhone-v1.0.0-RC6.zip'
+CHINESE = 'ScalerPhone-v1.0.0-RC6-Chinese.zip'
 ROOT = 'assets/animations/1p_dagger'
 ID = 'ScalerPhone_Package.json'
 PAIR = 'ScalerPhone_Chinese_Pair.json'
@@ -99,12 +99,12 @@ def check_links(files):
                 count += 1
     return count
 def full_meta():
-    return manifest(dict(product='ScalerPhone', version='1.0.0', runtime='SE 1.5.97', equipment='Dagger',
+    return manifest(dict(product='ScalerPhone', version='1.0.0-RC6', runtimes=['SE 1.5.97', 'AE 1.6.1170'],
                          form='ScalerPhone.esp:800', locale='en', files=signatures()))
 def overlay(fullsha):
-    meta = manifest(dict(product='ScalerPhone', version='1.0.0', locale='zh-CN', full_sha256=fullsha,
+    meta = manifest(dict(product='ScalerPhone', version='1.0.0-RC6', locale='zh-CN', full_sha256=fullsha,
                          files={'ScalerPhone.esp':ZH, SCREEN:ZSCREEN}))
-    zh = ('# ScalerPhone 1.0.0 · 中文覆盖包\n\n仅搭配 '+FULL+'。核对 SHA-256 后，作为独立模组安装在主包下方，让同名 ESP 与 Screen.dds 同时获胜。'
+    zh = ('# ScalerPhone v1.0.0-RC6 · 中文覆盖包\n\n仅搭配 '+FULL+'。核对 SHA-256 后，作为独立模组安装在主包下方，让同名 ESP 与 Screen.dds 同时获胜。'
           '停用旧中文层。手机名称与描述保持英文；切换 HUD、设置及动态屏语言请到 Scaler Phone → Settings 选择简体中文。\n\n'
           'Full SHA-256: '+fullsha+'\n').encode()
     return {PAIR:meta, 'Chinese_ESP_README.md':zh}

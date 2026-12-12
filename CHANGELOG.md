@@ -1,8 +1,14 @@
 # ScalerPhone 变更记录
 
-## 1.0.0 · SE 1.5.97 · Dagger candidate (unreleased)
+## v1.0.0-RC6 · Unreleased
 
-- 手机按匕首而非法杖装备。保留左右手握姿，适配第一人称拔收、移动、转身和冲刺，并单独处理双持左手挂点。
+- Right-hand phone grips take priority over the generic dagger replacer identified during testing. Left-hand and sprint clips are unchanged. The rule applies only to the player holding the handset on the right and no handset on the left.
+- One installer targets SE 1.5.97 and AE 1.6.1170. Use matching SKSE, Address Library and UI dependencies. The phone screen, HUD and plugin file properties identify RC6.
+- 右手仅在玩家单侧装备手机时提升握姿优先级。左手、冲刺及全部动作曲线不变。新版仍待实机确认。
+
+### Changes since RC5
+
+- 手机采用匕首装备类型。保留左右手握姿，适配第一人称拔收、移动、转身和冲刺，并单独处理双持左手挂点。
 - 物品统一为 ScalerPhone；中英文覆盖层与完整主包校验值配对。
 - 重置键按当前键盘布局显示，保留已有绑定；原生缩放发生外部冲突时不再提示必须重启。
 - 强化 Address Library 关键记录检查，缩减 DLL 内的构建路径信息。没有新增游戏运行依赖。

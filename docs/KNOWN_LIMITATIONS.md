@@ -4,7 +4,7 @@ Current limits, stated plainly. Everything here is either a deliberate design de
 
 ## Third-person custom animations are paused
 
-The 1.0.0 candidate includes first-person dagger grips for Open Animation Replacer. Third person uses the vanilla dagger animation. This is a deliberate hold, not a defect.
+The v1.0.0-RC6 candidate includes first-person dagger grips for Open Animation Replacer. Third person uses the vanilla dagger animation. This is a deliberate hold, not a defect.
 
 Without OAR, first person falls back to the vanilla dagger animation as well.
 
@@ -35,7 +35,7 @@ The current Havok ray plus visual-bounding-sphere fallback is unchanged and is n
 
 ## Runtime verification boundary
 
-The candidate targets SE 1.5.97 with SKSE 2.0.20 only. The previous grip master was reviewed in game; that does not validate dagger equipment, handoffs, sheathing, camera or other animation replacers in this candidate.
+RC6 targets Steam SE 1.5.97 / SKSE 2.0.20 and Steam AE 1.6.1170 / SKSE 2.2.6. [Offline evidence](Compatibility.md) does not validate live equipment, handoffs, sheathing, camera, other animation packs or the optional GTS backend. A higher-priority replacement or an OAR user override can still change the pose.
 
 ## Uninstall and save compatibility
 

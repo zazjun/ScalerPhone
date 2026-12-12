@@ -85,7 +85,7 @@ The RC5 settings menu took visual inspiration from [Face Lighting SKSE](https://
 
 ### 5.1 First-person HKX
 
-Bethesda Game Studios created the underlying Skyrim motion and skeleton. ScalerPhone supplies the handset grip and a per-side retargeting process. The player archive contains edited motion only, for Skyrim SE. No vanilla archive, unmodified clip, third-party replacement, tool binary, development rig or reference hand mesh is included.
+Bethesda Game Studios created the underlying Skyrim motion and skeleton. ScalerPhone supplies the handset grip and a per-side retargeting process. The player archive contains edited motion only, for the same game (SE 1.5.97 and AE 1.6.1170). RC6 changes only our OAR priority, not any animation data. Neither competing clips nor third-party configuration files are included. No vanilla archive, unmodified clip, third-party replacement, tool binary, development rig or reference hand mesh is included.
 
 Nexus Mods Support indicated that edited original assets for the same game are generally acceptable, unlike untouched files or ports. That guidance is **not** a review of this package, a transfer of rights, or permission to reuse another mod. See the [file submission guidelines](https://help.nexusmods.com/article/28-file-submission-guidelines). Bethesda retains its rights. No separate grant to extract, port or relicense these files is made.
 

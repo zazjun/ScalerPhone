@@ -1,4 +1,4 @@
-"""Exercise the 1.0.0 Dagger contract on a local, owner-supplied pair."""
+"""Exercise the v1.0.0-RC6 contract on a local, owner-supplied pair."""
 from pathlib import Path
 import argparse, hashlib, io, sys, zipfile
 sys.dont_write_bytecode=True

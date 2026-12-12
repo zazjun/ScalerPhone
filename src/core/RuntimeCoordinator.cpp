@@ -1347,7 +1347,12 @@ namespace ScalerPhone
         spdlog::info("ScalerPhone read-only screen probe enabled");
 #endif
         const auto* edition = profile.game[1] >= 6 ? "AE" : "SE";
-        spdlog::info("ScalerPhone {}, {} {}.{}.{}, SKSE {}.{}.{}", version.string("."), edition,
+#if defined(SCALERPHONE_RELEASE_LABEL)
+        constexpr auto releaseLabel = SCALERPHONE_RELEASE_LABEL;
+#else
+        const auto releaseLabel = version.string(".");
+#endif
+        spdlog::info("ScalerPhone {}, {} {}.{}.{}, SKSE {}.{}.{}", releaseLabel, edition,
                      profile.game[0], profile.game[1], profile.game[2],
                      profile.skse[0], profile.skse[1], profile.skse[2]);
         ReadSettings();

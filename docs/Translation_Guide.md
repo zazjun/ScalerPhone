@@ -1,4 +1,4 @@
-# ScalerPhone v1.0.0 translation guide
+# ScalerPhone v1.0.0-RC6 translation guide
 
 ## Files and selection
 

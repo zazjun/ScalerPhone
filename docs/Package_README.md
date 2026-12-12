@@ -1,4 +1,4 @@
-# ScalerPhone - Character Size Control 1.0.0 · SE candidate
+# ScalerPhone - Character Size Control v1.0.0-RC6
 
 A physical smartphone for Skyrim. Equip it in either hand, aim at a character, press the attack key of the hand holding the phone, and that character is bound to the phone. Resize them, restore them, keep the binding across saves.
 
@@ -6,7 +6,7 @@ The phone uses the dagger slot, but targeting is non-combat: no damage, no casti
 
 ## Requirements
 
-- Skyrim SE **1.5.97** (SKSE 2.0.20) only.
+- Steam Skyrim SE **1.5.97** (SKSE 2.0.20) or AE **1.6.1170** (SKSE 2.2.6). Both use this same archive. RC6 is awaiting in-game confirmation on both versions.
 - Address Library for SKSE Plugins, matching your runtime.
 - **Prisma UI** — required, the phone HUD is a Prisma view.
 - Optional: SKSE Menu Framework 3.14 or later in the 3.x series (in-game settings), Open Animation Replacer (custom first-person grips), Giantess Mod / SizeMatter NG (GTS backend).
@@ -15,7 +15,7 @@ The phone uses the dagger slot, but targeting is non-combat: no damage, no casti
 
 On upgrade, unequip the handset, exit Skyrim and back up both save files and the user INI. Disable older builds, overlays, animation experiments and diagnostics. Do not merge folders. No behavior generator is required. Install this archive as a normal MO2 mod, enable `ScalerPhone.esp`, and make sure it wins the conflicts against any older ScalerPhone install.
 
-This archive ships the **English** plugin as `ScalerPhone.esp`. Chinese is a separate optional overlay — install `ScalerPhone_v1.0.0_Chinese.zip` **below** this mod in priority (so it wins both the `ScalerPhone.esp` and `textures/ScalerPhone/Screen.dds` conflicts) and you are done. No renaming, and disabling the overlay returns you to English.
+This archive ships the **English** plugin as `ScalerPhone.esp`. Chinese is a separate optional overlay — install `ScalerPhone-v1.0.0-RC6-Chinese.zip` **below** this mod in priority (so it wins both the `ScalerPhone.esp` and `textures/ScalerPhone/Screen.dds` conflicts) and you are done. No renaming, and disabling the overlay returns you to English.
 
 The Full archive does not include a PDB. Crash analysis requires debug symbols matching its DLL.
 
@@ -53,7 +53,7 @@ Remote binding fires one read-only raycast per press (8192 units). It produces n
 - No automatic handset grant in this release.
 - Equipping two phones at once is blocked.
 - Removing the mod from an in-progress save is untested — try it on a save copy.
-- SE 1.5.97 only. The handset uses the dagger equipment type. Test the stowed model and both hands on a separate save before upgrading.
+- The handset uses the dagger equipment type. Test the stowed model and both hands on a separate save before upgrading.
 
 ## Files of interest
 

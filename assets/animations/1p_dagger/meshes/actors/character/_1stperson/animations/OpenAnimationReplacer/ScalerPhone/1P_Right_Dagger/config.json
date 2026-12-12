@@ -1,6 +1,6 @@
 {
   "name": "1P_Right_Dagger",
-  "priority": 100,
+  "priority": 240000006,
   "replaceOnLoop": true,
   "interruptible": true,
   "conditions": [

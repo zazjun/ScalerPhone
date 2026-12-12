@@ -41,8 +41,9 @@ Although its origins are rooted in GTS, ScalerPhone is an independently develope
 | Game runtime | SKSE |
 | --- | --- |
 | Skyrim SE 1.5.97 | SKSE 2.0.20 |
+| Skyrim AE 1.6.1170 | SKSE 2.2.6 |
 
-This candidate targets Skyrim SE 1.5.97 only. Detailed compatibility and verification information is available in the [Known Limitations](docs/KNOWN_LIMITATIONS.md).
+One package targets these two Windows Steam builds. Match SKSE and Address Library to the game executable. Detailed compatibility and verification information is available in the [Known Limitations](docs/KNOWN_LIMITATIONS.md).
 
 ## Requirements
 
@@ -102,9 +103,9 @@ See the [User Guide](docs/User_Guide.md) for installation, detailed controls, an
 
 ## Release Status
 
-**1.0.0 · Dagger candidate · not yet released**
+**v1.0.0-RC6 · not yet released**
 
-The phone now uses Skyrim’s dagger slot rather than a back-mounted staff. The first-person grips use edited Skyrim animation with an original handset pose. Final in-game confirmation is pending.
+RC6 gives the phone’s right-hand grip priority over generic dagger animations when you equip it. The left-hand grip and sprint motion are unchanged. In-game checks on both target builds are pending.
 
 This repository contains the corresponding source code, technical documentation, development tools, and distributable project assets.
 

@@ -3,6 +3,10 @@
 
 #include <format>
 
+#ifndef SCALERPHONE_CANDIDATE
+#define SCALERPHONE_CANDIDATE ""
+#endif
+
 namespace ScalerPhone
 {
     namespace
@@ -22,7 +26,7 @@ namespace ScalerPhone
     {
         const auto& language = sample.english.Get();
         return std::format(
-            R"({{"seq":{},"name":{},"actual":{},"estimatedHeightMeters":{},"lengthUnit":{},"requested":{},"backendTarget":{},"personalLimit":{},"effectiveLimit":{},"step":{},"gts":{},"gtsReference":{},"backendFallback":{},"writesBlocked":{},"canGrow":{},"canShrink":{},"sex":"{}","immediate":{},"deferredScale":{},"awaitingSettle":{},"gameMinutes":{},"gameClock":{},"appVersion":"{}.{}.{}","appBuild":{},"language":{},"strings":{},"paused":{},"hudScale":{},"hudCorner":{},"marginX":{},"marginY":{},"feedback":{},"feedbackAgeMs":{},"playerComparison":{},"playerComparisonScale":{},"targetIsPlayer":{},"playerSex":"{}"}})",
+            R"({{"seq":{},"name":{},"actual":{},"estimatedHeightMeters":{},"lengthUnit":{},"requested":{},"backendTarget":{},"personalLimit":{},"effectiveLimit":{},"step":{},"gts":{},"gtsReference":{},"backendFallback":{},"writesBlocked":{},"canGrow":{},"canShrink":{},"sex":"{}","immediate":{},"deferredScale":{},"awaitingSettle":{},"gameMinutes":{},"gameClock":{},"appVersion":"{}.{}.{}","appBuild":{},"appCandidate":"{}","language":{},"strings":{},"paused":{},"hudScale":{},"hudCorner":{},"marginX":{},"marginY":{},"feedback":{},"feedbackAgeMs":{},"playerComparison":{},"playerComparisonScale":{},"targetIsPlayer":{},"playerSex":"{}"}})",
             sequence, JsonString(sample.name), Number(sample.actual), Number(sample.estimatedHeightMeters.meters),
             static_cast<int>(sample.estimatedHeightMeters.unit), Number(sample.requested),
             Number(sample.backendTarget), Number(sample.personalLimit), Number(sample.effectiveLimit), Number(sample.step),
@@ -30,7 +34,7 @@ namespace ScalerPhone
             sample.canGrow.grow, sample.canGrow.shrink, SexName(sample.sex),
             sample.immediate, sample.deferredScale, sample.awaitingSettle, sample.gameMinutes.value_or(-1),
             JsonString(FormatGameClock(sample.gameMinutes, sample.timeFormat, language)),
-            version[0], version[1], version[2], version[3], JsonString(language.Id()), language.HudStringsJson(), sample.paused,
+            version[0], version[1], version[2], version[3], SCALERPHONE_CANDIDATE, JsonString(language.Id()), language.HudStringsJson(), sample.paused,
             sample.hudScale, sample.hudCorner, sample.marginX, sample.marginY,
             sample.feedback, sample.feedbackAgeMs, sample.playerComparison, Number(sample.playerComparisonScale),
             sample.targetIsPlayer, SexName(sample.playerSex));

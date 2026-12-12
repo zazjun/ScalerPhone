@@ -50,7 +50,9 @@
         const version = typeof sample.appVersion === "string" && /^\d+\.\d+\.\d+$/.test(sample.appVersion)
             ? "v" + sample.appVersion : "";
         const build = Number.isSafeInteger(sample.appBuild) && sample.appBuild > 0 ? "." + sample.appBuild : "";
-        setLabel("appVersion", version ? version + build : "");
+        const candidate = typeof sample.appCandidate === "string" && /^RC[1-9][0-9]{0,2}$/.test(sample.appCandidate)
+            ? "-" + sample.appCandidate : "";
+        setLabel("appVersion", version ? version + build + candidate : "");
 
         const readoutText = active ? ratio(sample.actual) : text("hud_unavailable_value");
         element("readout").textContent = readoutText;

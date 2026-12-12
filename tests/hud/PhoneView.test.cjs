@@ -278,7 +278,7 @@ if (fs.existsSync(nativeFixture)) {
     assert.equal(node("targetName").textContent, injection);
     assert.equal(node("emptyHint").textContent, "再開してください");
     assert.equal(node("growLabel").textContent, "拡大");
-    assert.equal(node("appVersion").textContent, "v1.0.0", "the native packet supplies the version badge");
+    assert.equal(node("appVersion").textContent, "v1.0.0-RC6", "the native packet supplies the release candidate badge");
     assert.equal(node("targetName").innerHTML, undefined);
     assert.equal(packet.lengthUnit, 1);
     assert.equal(node("gameClock").textContent, "15:25", "saved C++ clock format reaches the HUD");
