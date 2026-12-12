@@ -1,4 +1,3 @@
-
 # Building ScalerPhone
 
 The repository root builds the **ScalerPhone 1.0.0 SKSE plugin** by default. The CMake entry point is [CMakeLists.txt](../CMakeLists.txt); the target definitions are in [cmake/ScalerPhoneTargets.cmake](../cmake/ScalerPhoneTargets.cmake). Repository paths changed after RC5, but the installer paths and game identifiers did not.
@@ -50,17 +49,16 @@ For an out-of-tree native build, set `SCALERPHONE_HUD_TEST_PACKET` to its `HudTe
 
 - Papyrus sources are in `src/integration/papyrus/`. Separately compiling PEX needs Caprica, the Skyrim import set and the workspace's PEX verification helper.
 - The generators in `tools/asset_pipeline/mesh/` require a compatible nifly checkout. The optional texture tool requires texconv. They are not part of the default SKSE build.
-- RC5 uses the first-person dagger setup. Its seven game-derived HKX files are not in the publication tree. The earlier staff-generation workflow does not generate these RC5 clips.
-- Source installation archives are assembled separately. The [packager](../tools/packaging/build_release.py) requires matching production DLL/PDB, compiled PEX, the record helper and the private animation inputs. Use a fresh explicit `--out-dir`; set `SCALER_WORKSPACE` for external workspace paths when building outside its normal layout. `--candidate RC5 --dry-check` verifies the input set without writing archives. The public checkout cannot recreate the complete RC5 installer by itself.
+- The [Dagger recipe](First_Person.md) needs the owner's frozen hand poses and licensed SE animation inputs. The original master files, grip archive, compiled plugin, PEX and game-derived HKX are not supplied here. A fresh checkout alone is **not** a complete installer build.
+- For a matching local record pair use `build_records.py --dual --grip dagger --handset-model --power-script --third-person-fit` with Skyrim.esm and a fresh output directory. The external development helper is described above. Do not use the legacy light fixture.
+- Set `SCALERPHONE_TRIM_ROOT` for source-path trimming and `SCALER_COMMONLIBSSE_DIR` if the pinned static dependency was rebuilt elsewhere. Do not set the historical receipt flag. The older `build_release.py` workflow is historical, not a command for this candidate.
 
-The accepted RC5 archive and its DLL remain frozen. A diagnostic or post-migration DLL is a separate build, not a substitute for the accepted binary or evidence of identical compilation. Historical plans and test reports retain the directory names in use when written.
+## 1.0.0 candidate (SE 1.5.97 only)
 
-## File names for the future public release
+The [candidate packager](../tools/packaging/dagger_candidate.py) checks the pinned build inputs, assembles a new data root and binds the Chinese overlay to the **complete Full ZIP SHA-256**. Use `--help` to inspect paths and `--verify-pair FULL CHINESE` to recheck. Inputs are owner-held; the packaging recipe does not provide licenses or an automatic release path.
 
-Use the following names for newly generated **ScalerPhone - Character Size Control** release artifacts:
-
-- `ScalerPhone_v1.0.0_SE1597_AE161170_Full.zip`
+- `ScalerPhone_v1.0.0_SE1597_Full.zip`
 - `ScalerPhone_v1.0.0_Chinese.zip`
-- `ScalerPhone_v1.0.0_DebugSymbols.zip`
+- `ScalerPhone_v1.0.0_DebugSymbols.zip` (developer only)
 
-This is a naming convention, not a release or a packager change. Frozen RC and private-test packages keep their original names, hashes and overlay pairings. Use descriptive names for other optional packs.
+Runtime receipt: source SHA-256 `79b09e554a3a28449927c2e69a6cbdda44deb4a155d39c76d5602442fccf7de0` (production build.cmd, CMakeLists.txt, cmake and src files before Git EOL normalization); DLL SHA-256 `95f5f8e43e41c94eb732890fecf6e730f8e53c20175974425ae1f3975894f973`. Reused binary; not a claim that a new build is bit-identical.

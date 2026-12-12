@@ -6,4 +6,4 @@ Both NIFs carry a `BSInvMarker` (`INV`) on the root node. `WEAP.WNAM` loads `Han
 
 `textures/ScalerPhone/Case.dds` and `Case_n.dds` are 4096×4096 BC7 with a full mip chain, generated procedurally. `Screen.dds` is 512×1024 with 11 mips. `Flat_n.dds` is an 8×8 neutral normal map.
 
-Asset provenance, licensing and the open questions about it are documented in `THIRD_PARTY_NOTICES.md` at the archive root. The 4K TruePBR case overlay is a separate download and is not part of this archive.
+Asset provenance, licensing and exclusions are documented in `THIRD_PARTY_NOTICES.md` at the archive root. This archive does not require a separate material pack.

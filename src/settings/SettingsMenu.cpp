@@ -383,9 +383,8 @@ namespace ScalerPhone
             return cursorPosition && windowDrawList && drawLine && styleColor && frameHeight && lineHeight && itemVisible;
         }
 
-        std::string KeyName(unsigned key, MenuLanguage lang, bool closedReset = false)
+        std::string KeyName(unsigned key, MenuLanguage lang)
         {
-            if (UseResetSlashCaption(key, closedReset)) return lang(TextKey::menu_hotkey_quote);
             switch (key) {
             case 57: return lang(TextKey::menu_hotkey_space);
             case 199: return lang(TextKey::menu_hotkey_home);
@@ -405,14 +404,13 @@ namespace ScalerPhone
             }
             const unsigned function = key >= 59 && key <= 68 ? key - 58 : key == 87 ? 11 : key == 88 ? 12 : 0;
             if (function) return lang.language.Format(TextKey::menu_hotkey_function, {std::to_string(function)});
-            if (!key || key >= 255) return {};
-            wchar_t name[64]{};
-            const LONG scan = static_cast<LONG>(((key & 0x7F) << 16) | ((key & 0x80) << 17));
-            const int length = GetKeyNameTextW(scan, name, static_cast<int>(std::size(name)));
-            char utf8[192]{};
-            const int bytes = length > 0 ? WideCharToMultiByte(CP_UTF8, 0, name, length, utf8, sizeof(utf8), nullptr, nullptr) : 0;
-            if (!bytes && key == 40) return "'"; // Keep this physical option available on older key-name providers.
-            return std::string(utf8, static_cast<std::size_t>(bytes));
+            return ResolveShortcutName(key, [](unsigned scan) {
+                wchar_t name[64]{};
+                const int length = GetKeyNameTextW(static_cast<LONG>(scan), name, static_cast<int>(std::size(name)));
+                char utf8[192]{};
+                const int bytes = length > 0 ? WideCharToMultiByte(CP_UTF8, 0, name, length, utf8, sizeof(utf8), nullptr, nullptr) : 0;
+                return std::string(utf8, static_cast<std::size_t>(bytes));
+            });
         }
 
         struct KeyLabel
@@ -424,8 +422,8 @@ namespace ScalerPhone
             float height{};
             float fontHeight{};
 
-            KeyLabel(unsigned key, MenuLanguage lang, bool frame = false, bool closedReset = false)
-                : name(KeyName(key, lang, closedReset)), arrow(ShortcutArrow(key))
+            KeyLabel(unsigned key, MenuLanguage lang, bool frame = false)
+                : name(KeyName(key, lang)), arrow(ShortcutArrow(key))
             {
                 if (!(arrow.x || arrow.y) || !DrawArrows()) return;
                 cursorPosition(&position);
@@ -464,10 +462,10 @@ namespace ScalerPhone
         }
 
         void KeyPicker(const char* label, int& key, MenuLanguage lang, const char* disabled,
-                       const char* inherited, bool resetField)
+                       const char* inherited)
         {
             const int currentKey = key;
-            const KeyLabel preview(currentKey, lang, true, resetField);
+            const KeyLabel preview(currentKey, lang, true);
             const auto* off = inherited ? inherited : disabled;
             if (beginCombo(label, preview.name.empty() ? off : preview.name.c_str(), 0)) {
                 if (DrawComboOption(std::format("{}###key0", off).c_str(), currentKey == 0)) key = 0;
@@ -596,7 +594,7 @@ namespace ScalerPhone
                         const char* inherited = nullptr)
         {
             EditSetting(member, [&](int& value) {
-                KeyPicker(label, value, lang, disabled, inherited, member == &Settings::reset);
+                KeyPicker(label, value, lang, disabled, inherited);
             });
         }
 

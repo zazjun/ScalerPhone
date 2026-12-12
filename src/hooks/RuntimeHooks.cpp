@@ -6,6 +6,7 @@
 
 #include "RuntimeHooks.h"
 #include "RuntimeProfile.h"
+#include "RuntimeAddressGuard.h"
 
 
 #include <algorithm>
@@ -28,16 +29,11 @@ namespace ScalerPhone
         HudObserver hudObserver{};
         thread_local std::int32_t rawWheel{};
 
-        template <std::size_t N>
-        bool Matches(std::uintptr_t address, const std::array<std::uint8_t, N>& bytes)
-        {
-            return std::memcmp(reinterpret_cast<const void*>(address), bytes.data(), N) == 0;
-        }
-
         std::uintptr_t ExistingDispatcher(std::uintptr_t call, std::uintptr_t vanilla, const RuntimeAddresses& layout)
         {
-            if (Matches(call, layout.dispatchBytes)) {
-                return vanilla;
+            if (!MappedGameRange(call, layout.dispatchBytes.size(), true)) return 0;
+            if (MatchGameCode(call, layout.dispatchBytes)) {
+                return MappedGameRange(vanilla, 1, true, false) ? vanilla : 0;
             }
             if (*reinterpret_cast<const std::uint8_t*>(call) != 0xE8) {
                 return 0;
@@ -45,14 +41,7 @@ namespace ScalerPhone
             std::int32_t relative{};
             std::memcpy(&relative, reinterpret_cast<const void*>(call + 1), sizeof(relative));
             const auto target = static_cast<std::uintptr_t>(static_cast<std::intptr_t>(call + 5) + relative);
-            MEMORY_BASIC_INFORMATION info{};
-            if (!VirtualQuery(reinterpret_cast<const void*>(target), &info, sizeof(info))
-                || info.State != MEM_COMMIT || (info.Protect & PAGE_GUARD)) {
-                return 0;
-            }
-            const auto access = info.Protect & 0xFF;
-            return access == PAGE_EXECUTE || access == PAGE_EXECUTE_READ || access == PAGE_EXECUTE_READWRITE
-                || access == PAGE_EXECUTE_WRITECOPY ? target : 0;
+            return target != call && MappedGameRange(target, 1, true, false) ? target : 0;
         }
 
         std::uintptr_t ReadMouse(void* context, void* device, std::uint32_t size, DIMOUSESTATE2* state)
@@ -79,27 +68,15 @@ namespace ScalerPhone
         DrawCall previousDraw{};
         RenderFrameObserver renderFrameObserver{};
 
-        bool ExecutableAddress(std::uintptr_t address, std::size_t size, bool readable = false)
-        {
-            MEMORY_BASIC_INFORMATION page{};
-            if (!VirtualQuery(reinterpret_cast<const void*>(address), &page, sizeof(page)) ||
-                page.State != MEM_COMMIT || (page.Protect & PAGE_GUARD) != 0) return false;
-            const auto offset = address - reinterpret_cast<std::uintptr_t>(page.BaseAddress);
-            if (page.RegionSize - offset < size) return false;
-            const auto access = page.Protect & 0xFF;
-            return (!readable && access == PAGE_EXECUTE) || access == PAGE_EXECUTE_READ ||
-                access == PAGE_EXECUTE_READWRITE || access == PAGE_EXECUTE_WRITECOPY;
-        }
-
         std::uintptr_t ExistingDraw(std::uintptr_t call, std::uintptr_t vanilla, const RuntimeAddresses& layout)
         {
-            if (!ExecutableAddress(call, layout.drawBytes.size(), true)) return 0;
-            if (Matches(call, layout.drawBytes)) return ExecutableAddress(vanilla, 1) ? vanilla : 0;
+            if (!MappedGameRange(call, layout.drawBytes.size(), true)) return 0;
+            if (MatchGameCode(call, layout.drawBytes)) return MappedGameRange(vanilla, 1, true, false) ? vanilla : 0;
             if (*reinterpret_cast<const std::uint8_t*>(call) != 0xE8) return 0;
             std::int32_t relative{};
             std::memcpy(&relative, reinterpret_cast<const void*>(call + 1), sizeof(relative));
             const auto target = static_cast<std::uintptr_t>(static_cast<std::intptr_t>(call + 5) + relative);
-            return target != call && ExecutableAddress(target, 1) ? target : 0;
+            return target != call && MappedGameRange(target, 1, true, false) ? target : 0;
         }
 
         void Draw(void* a1, std::uint64_t a2, std::uint64_t a3, std::uint64_t a4)
@@ -117,14 +94,19 @@ namespace ScalerPhone
         if (!profile || !profile->addresses) return false;
         const auto& layout = *profile->addresses;
         const auto base = REL::Module::get().base();
-        const auto dispatcher = REL::ID(layout.pollID).address();
-        const auto mouse = REL::ID(layout.mouseID).address();
-        const auto readState = REL::ID(layout.readID).address();
-        if (dispatcher != base + layout.pollRva || mouse != base + layout.mouseRva || readState != base + layout.readRva) {
-            spdlog::error("Input relocation mismatch: poll={:X}, mouse={:X}, device={:X}", dispatcher - base, mouse - base, readState - base);
+        const auto dispatcher = VerifiedRelocation(layout.pollID, layout.pollRva,
+            layout.dispatchOffset + layout.dispatchBytes.size());
+        const auto mouse = VerifiedRelocation(layout.mouseID, layout.mouseRva,
+            layout.mouseOffset + layout.mouseBytes.size());
+        const auto readState = VerifiedRelocation(layout.readID, layout.readRva,
+            layout.readOffset + layout.readBytes.size());
+        if (!dispatcher || !mouse || !readState) {
+            spdlog::error("Input relocation missing, ambiguous, or inconsistent with the supported runtime");
             return false;
         }
-        if (!Matches(mouse + layout.mouseOffset, layout.mouseBytes) || !Matches(readState + layout.readOffset, layout.readBytes)) {
+        if (!MappedGameRange(readState, 1, true, false) ||
+            !MatchGameCode(mouse + layout.mouseOffset, layout.mouseBytes) ||
+            !MatchGameCode(readState + layout.readOffset, layout.readBytes)) {
             spdlog::error("The Skyrim mouse-read call or DirectInput device signature changed");
             return false;
         }
@@ -148,13 +130,16 @@ namespace ScalerPhone
         if (!profile || !profile->addresses) return false;
         const auto& layout = *profile->addresses;
         const auto base = REL::Module::get().base();
-        REL::Relocation<std::uintptr_t> table{ RE::VTABLE_HUDMenu[0] };
+        const auto tableAddress = VerifiedRelocation(layout.hudTableID, layout.hudTableRva,
+            (layout.hudSlot + 1) * sizeof(std::uintptr_t));
         const auto method = base + layout.hudMessageRva;
-        if (table.address() != base + layout.hudTableRva
-            || reinterpret_cast<const std::uintptr_t*>(table.address())[layout.hudSlot] != method
-            || !Matches(method, layout.hudBytes)) {
+        const auto slot = tableAddress + layout.hudSlot * sizeof(std::uintptr_t);
+        if (!tableAddress || !MappedGameRange(slot, sizeof(std::uintptr_t), false)
+            || *reinterpret_cast<const std::uintptr_t*>(slot) != method
+            || !MatchGameCode(method, layout.hudBytes)) {
             return false;
         }
+        REL::Relocation<std::uintptr_t> table{tableAddress};
         hudProcess = reinterpret_cast<HudProcess>(method);
         hudObserver = observer;
         table.write_vfunc(layout.hudSlot, ProcessHud);
@@ -170,22 +155,18 @@ namespace ScalerPhone
         if (renderFrameObserver) return renderFrameObserver == observer;
         const auto& layout = *profile->addresses;
         const auto base = REL::Module::get().base();
-        // CommonLib treats a missing relocation as fatal. Verify the entry before using REL::ID.
-        const REL::IDDatabase::Offset2ID entries;
-        const auto matchesRelocation = [&](std::uintptr_t id, std::uintptr_t rva) {
-            return std::any_of(entries.begin(), entries.end(), [=](const auto& entry) {
-                return entry.id == id && entry.offset == rva;
-            }) && REL::ID(id).address() == base + rva;
-        };
-        if (!matchesRelocation(layout.drawCallerID, layout.drawCallerRva)) {
+        const auto caller = VerifiedRelocation(layout.drawCallerID, layout.drawCallerRva,
+            layout.drawOffset + layout.drawBytes.size());
+        if (!caller) {
             spdlog::warn("ScalerPhone render hook caller relocation mismatch; using static screen");
             return false;
         }
-        if (!matchesRelocation(layout.renderManagerID, layout.renderManagerRva)) {
+        const auto manager = VerifiedRelocation(layout.renderManagerID, layout.renderManagerRva, sizeof(void*));
+        if (!MappedGameRange(manager, sizeof(void*), false)) {
             spdlog::warn("ScalerPhone render singleton relocation mismatch; using static screen");
             return false;
         }
-        const auto call = base + layout.drawCallerRva + layout.drawOffset;
+        const auto call = caller + layout.drawOffset;
         const auto vanilla = base + layout.drawTargetRva;
         const auto previous = ExistingDraw(call, vanilla, layout);
         if (!previous) {

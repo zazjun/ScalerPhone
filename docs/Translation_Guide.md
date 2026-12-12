@@ -1,4 +1,4 @@
-# ScalerPhone v1.0.0 RC5 translation guide
+# ScalerPhone v1.0.0 translation guide
 
 ## Files and selection
 
@@ -27,7 +27,7 @@ A missing key inherits the value from the external English catalog, then from th
 
 ## Inventory and magic-menu language
 
-The main mod ships the English plugin and static screen. Install the optional Chinese archive below it in MO2 so both `ScalerPhone.esp` and `textures/ScalerPhone/Screen.dds` win. The two ESPs differ only in four localized FULL/DESC values. The language selected in settings independently controls the HUD, settings, and dynamic handset screens, including the generated initialization and pause screens. Optional `hud_am` and `hud_pm` keys localize the dynamic 12-hour clock markers. Both shipped static DDS previews use the fixed time `9:00 AM`.
+Use only the matching Chinese overlay for this Full archive. The main mod ships the English plugin and static screen. Install the optional Chinese archive below it in MO2 so both `ScalerPhone.esp` and `textures/ScalerPhone/Screen.dds` win. The two ESPs differ only in two localized FULL/DESC values; the item stays ScalerPhone with the same English tagline in both. The language selected in settings independently controls the HUD, settings, and dynamic handset screens, including the generated initialization and pause screens. Optional `hud_am` and `hud_pm` keys localize the dynamic 12-hour clock markers. Both shipped static DDS previews use the fixed time `9:00 AM`.
 
 ## Placeholders
 

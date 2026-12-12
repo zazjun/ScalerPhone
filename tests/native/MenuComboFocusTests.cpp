@@ -2,6 +2,7 @@
 #include "ShortcutKeys.h"
 
 #include <iostream>
+#include <string>
 
 using ScalerPhone::MenuComboFocus;
 
@@ -56,10 +57,16 @@ int main()
     nativeFocuses = scrolls = 0;
     for (int i = 0; i != 80; ++i) full.OnOption(false);
     require(nativeFocuses == 0 && scrolls == 0, "An unavailable current row leaves native ordering and focus untouched.");
-    using ScalerPhone::UseResetSlashCaption;
-    require(UseResetSlashCaption(40, true), "The physical quote key has the requested slash in the closed Reset field.");
-    require(!UseResetSlashCaption(40, false), "The open key list must keep the physical quote key's distinguishable name.");
-    require(!UseResetSlashCaption(53, true) && !UseResetSlashCaption(0, true),
-        "Choosing real slash or disabling a shortcut preserves the ordinary caption.");
+    const auto layoutA = [](unsigned bits) { return bits == 0x280000u ? "'" : "/"; };
+    const auto layoutB = [](unsigned bits) { return bits == 0x280000u ? "ä" : "-"; };
+    using ScalerPhone::ResolveShortcutName;
+    require(ResolveShortcutName(40, layoutA) == "'" && ResolveShortcutName(53, layoutA) == "/",
+        "Physical scan codes 40 and 53 must remain distinct.");
+    require(ResolveShortcutName(40, layoutB) == "ä" && ResolveShortcutName(53, layoutB) == "-",
+        "Use the keyboard provider's names even on a non-US layout.");
+    require(ResolveShortcutName(40, [](unsigned) { return ""; }) == "#40",
+        "An unavailable name must not guess a US-layout character.");
+    require(ResolveShortcutName(0, layoutA).empty() && ResolveShortcutName(255, layoutA).empty(),
+        "Disabled and invalid shortcut IDs have no physical caption.");
     return errors ? 1 : 0;
 }

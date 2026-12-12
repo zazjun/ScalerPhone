@@ -41,9 +41,8 @@ Although its origins are rooted in GTS, ScalerPhone is an independently develope
 | Game runtime | SKSE |
 | --- | --- |
 | Skyrim SE 1.5.97 | SKSE 2.0.20 |
-| Skyrim AE 1.6.1170 | SKSE 2.2.6 |
 
-These are the currently targeted game runtimes. Detailed compatibility and verification information is available in the [Known Limitations](docs/KNOWN_LIMITATIONS.md).
+This candidate targets Skyrim SE 1.5.97 only. Detailed compatibility and verification information is available in the [Known Limitations](docs/KNOWN_LIMITATIONS.md).
 
 ## Requirements
 
@@ -63,8 +62,8 @@ GTS integration is optional. ScalerPhone works independently without it.
 
 ## How It Works
 
-1. Equip the smartphone in either hand.
-2. Open the phone HUD.
+1. Use `help "ScalerPhone" 4` and `player.additem <WEAP FormID> 1`, then equip the smartphone in either hand.
+2. Use the **Size Scaler** power to open the phone HUD.
 3. Aim at a character and use the attack input of the corresponding hand to bind the target.
 4. Adjust the character's size using the mouse wheel or directional keys.
 5. Restore their size whenever needed.
@@ -81,7 +80,7 @@ The smartphone follows Skyrim's configured control mappings.
 | Grow / shrink | Mouse wheel or `↑` / `↓` |
 | Change scaling increment | `→` |
 | Unbind target | `←` |
-| Restore size | Physical apostrophe key on common keyboard layouts (displayed as `/` in settings) |
+| Restore size | Apostrophe on US keyboards (scan code 40; name follows your layout) |
 
 ### Personalise Your Experience
 
@@ -103,13 +102,13 @@ See the [User Guide](docs/User_Guide.md) for installation, detailed controls, an
 
 ## Release Status
 
-**Version 1.0.0 — Release Candidate 5**
+**1.0.0 · Dagger candidate · not yet released**
 
-RC5 is the current playtested candidate, and the first public release is in preparation.
+The phone now uses Skyrim’s dagger slot rather than a back-mounted staff. The first-person grips use edited Skyrim animation with an original handset pose. Final in-game confirmation is pending.
 
 This repository contains the corresponding source code, technical documentation, development tools, and distributable project assets.
 
-The installer is not currently included in this source snapshot. Custom first-person animations are also excluded pending clarification of their redistribution status.
+This source snapshot includes the [animation recipe](docs/First_Person.md), not the installer or game-derived clips.
 
 ## Development
 
@@ -156,7 +155,7 @@ Detailed credits and third-party licensing information are available in [THIRD_P
 
 ScalerPhone is an author-directed, AI-assisted project.
 
-Its concept, product design, feature decisions, and in-game testing are directed by the author, with substantial assistance from AI coding tools in implementation, testing, and documentation.
+Its concept, product design, feature decisions, and in-game testing are directed by the author, with AI tools generating most of the code and helping prepare the animation, tests and documentation.
 
 See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the full disclosure.
 

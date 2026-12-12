@@ -5,11 +5,11 @@
 
 #include "NativeScale.h"
 #include "RuntimeProfile.h"
+#include "RuntimeAddressGuard.h"
 
 #include <array>
 #include <algorithm>
 #include <cmath>
-#include <cstring>
 #include <fstream>
 #include <thread>
 #include <vector>
@@ -158,13 +158,13 @@ namespace ScalerPhone
         setScale_ = nullptr;
         addresses_ = nullptr;
         const auto* profile = FindRuntimeProfile(REL::Module::get().version());
-        if (!profile || !profile->addresses || !MainThread()) {
+        if (!profile || !profile->addresses) {
             return false;
         }
         const auto& layout = *profile->addresses;
-        const auto address = REL::ID(layout.setScaleID).address();
-        if (address != REL::Module::get().base() + layout.setScaleRva
-            || std::memcmp(reinterpret_cast<const void*>(address), layout.setScaleBytes.data(), layout.setScaleBytes.size()) != 0) {
+        const auto address = VerifiedRelocation(layout.setScaleID, layout.setScaleRva, layout.setScaleBytes.size());
+        if (!MatchGameCode(address, layout.setScaleBytes) || !MainThread()) {
+            spdlog::warn("Native SetScale disabled: relocation, signature, or main-thread check failed");
             return false;
         }
         addresses_ = profile->addresses;
@@ -255,8 +255,7 @@ namespace ScalerPhone
                                                 ReferenceScale command, bool writable)
     {
         if (!addresses_ || !setScale_ || !writable || command < 1 || command > 1000 || control.PendingWrite() != command
-            || std::memcmp(reinterpret_cast<const void*>(setScale_), addresses_->setScaleBytes.data(),
-                           addresses_->setScaleBytes.size()) != 0) {
+            || !MatchGameCode(reinterpret_cast<std::uintptr_t>(setScale_), addresses_->setScaleBytes)) {
             return {};
         }
         auto current = Inspect(target, player);

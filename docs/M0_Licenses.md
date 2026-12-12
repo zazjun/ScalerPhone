@@ -1,3 +1,5 @@
+> Historical dependency worksheet; current terms are in [Third-party notices](../THIRD_PARTY_NOTICES.md).
+
 # M0 依赖和素材许可
 
 核对日期 2026-11-28。此表用于本地 M0 调查与复现。正式分发范围以实际采用的版本、文件及许可复核为准。

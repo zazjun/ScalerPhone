@@ -2,6 +2,7 @@
 #pragma once
 
 #include <array>
+#include <string>
 
 namespace ScalerPhone
 {
@@ -10,10 +11,13 @@ namespace ScalerPhone
         return key & 0x80 ? 0xE000 | (key & 0x7F) : key;
     }
 
-    // Display preference only; the option list and the input binding use physical scan codes.
-    constexpr bool UseResetSlashCaption(unsigned key, bool closedReset)
+    // GetKeyNameText uses a scan code in bits 16–23 and the extended flag in bit 24.
+    template<class KeyNameProvider>
+    std::string ResolveShortcutName(unsigned key, KeyNameProvider&& lookup)
     {
-        return key == 40 && closedReset;
+        if (!key || key >= 255) return {};
+        std::string name(lookup(((key & 0x7F) << 16) | ((key & 0x80) << 17)));
+        return name.empty() ? "#" + std::to_string(key) : name;
     }
 
     struct ArrowDirection { int x{}, y{}; };

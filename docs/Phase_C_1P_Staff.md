@@ -1,3 +1,5 @@
+> Historical design only. See [current first-person coverage](First_Person.md).
+
 # ScalerPhone v1.0 第一人称 Staff 动画
 
 Phase B 的两个语言版本均把 `ScalerPhone.esp` 的 WEAP `0x000800` 定义为 `EitherHand`、`kStaff`（DNAM 类型 8），并保留 `WNAM` 第一人称模型。Phase C 的 Data 根是 `assets/animations/1p_staff`。其中两个 OAR 子模组各按对应手位匹配玩家装备，第三人称沿用原版 Staff 动画。

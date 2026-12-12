@@ -1,5 +1,13 @@
 # ScalerPhone 变更记录
 
+## 1.0.0 · SE 1.5.97 · Dagger candidate (unreleased)
+
+- 手机按匕首而非法杖装备。保留左右手握姿，适配第一人称拔收、移动、转身和冲刺，并单独处理双持左手挂点。
+- 物品统一为 ScalerPhone；中英文覆盖层与完整主包校验值配对。
+- 重置键按当前键盘布局显示，保留已有绑定；原生缩放发生外部冲突时不再提示必须重启。
+- 强化 Address Library 关键记录检查，缩减 DLL 内的构建路径信息。没有新增游戏运行依赖。
+- First-person grips now follow the dagger equipment path. This is a candidate, not an announcement of release.
+
 ## v1.0.0 RC5 · 2026-12-09
 
 **新增（Added）**
