@@ -9,7 +9,7 @@ One x64 production build, two pinned Windows Steam targets. Check SkyrimSE.exe, 
 
 No other versions are advertised. The [production profile](../src/core/RuntimeProfile.h) pairs each executable with its SKSE, address IDs, offsets and byte guards. The CommonLibSSE-NG-GTS build enables both targets. [Loader checks](../tools/verification/verify_loader.py) verified both Query pairs, rejected adjacent SKSE versions, 1.6.640, the editor and missing databases. This is not a successful game load.
 
-[Local image checks](../tools/verification/audit_runtime.py) covered the renderer singleton, HUD and mouse table entries and eight function ranges per executable. The executables were Steam-wrapped; this run could not check the live instruction bytes. Do not relax the mapped-address and signature checks. Render and game structure compatibility still need live confirmation.
+[Local image checks](../tools/verification/audit_runtime.py) covered the renderer singleton, HUD and mouse table entries and seven function ranges on SE and eight on AE (including InputDispatcher). The executables were Steam-wrapped; this run could not check the live instruction bytes. Do not relax the mapped-address and signature checks. Render and game structure compatibility still need live confirmation.
 
 Both animation archives had identical uncompressed first-person trees (771 entries including 17 behavior graphs). The 25 distinct motion sources produced the same 37 edited outputs in the two builds. The normal ESP identity, bilingual record pair, meshes, scripts and display textures are the same on both targets. They have not been visually verified in RC6.
 
