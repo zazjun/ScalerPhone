@@ -1,0 +1,466 @@
+{
+  "chinese": {
+    "entries": {
+      "ScalerPhone.esp": {
+        "path": "assets/records/phase-b/ScalerPhone.esp",
+        "provider": "repo",
+        "sha256": "e20c152c96cabe39ad1e29ddb3086da32ea42d4ac15d5ed506a87de590130c7b"
+      },
+      "textures/ScalerPhone/Screen.dds": {
+        "path": "assets/HandsetRedesign/textures/ScalerPhone/Screen.zh-CN.dds",
+        "provider": "repo",
+        "sha256": "a56bee88489ea496d81c7d9bfdbfbe71daefebfe58791396266cc7dcfb2a24bf"
+      }
+    },
+    "sha256": "ad7e3f8878b75c62460efe290f7e7a8bc0316fc6ab22a3a9c2c850cbd7c588b7",
+    "zip_time": [
+      2026,
+      12,
+      12,
+      0,
+      0,
+      0
+    ]
+  },
+  "frozen_dll_legacy_label": "v1.0.0-RC8",
+  "full": {
+    "entries": {
+      "LICENSE": {
+        "path": "LICENSE",
+        "provider": "repo",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "NOTICE.txt": {
+        "path": "distribution/release/NOTICE.txt",
+        "provider": "repo",
+        "sha256": "14f84e81f601ebe3caa7968ba32091a94b06b4c3ecad5f4e19dd127c894695a7"
+      },
+      "PrismaUI/views/ScalerPhone/PhonePresentation.js": {
+        "path": "src/ui/hud/PhonePresentation.js",
+        "provider": "repo",
+        "sha256": "c6f3a20e936a38a49276c9ebc1e20982b9534638ceedc374734f9ce582ca5853"
+      },
+      "PrismaUI/views/ScalerPhone/PhoneView.js": {
+        "path": "src/ui/hud/PhoneView.js",
+        "provider": "repo",
+        "sha256": "40ed5da779b696d09b83eecd9e639eb0ca724e1879668b09c97acad23d208410"
+      },
+      "PrismaUI/views/ScalerPhone/SizeScaler.html": {
+        "path": "src/ui/hud/SizeScaler.html",
+        "provider": "repo",
+        "sha256": "aad6bf602066160bf45121356926eb457dcf26d0425c4c2db38d3a1d19813640"
+      },
+      "SKSE/Plugins/ScalerPhone.dll": {
+        "path": "SKSE/Plugins/ScalerPhone.dll",
+        "provider": "runtime",
+        "sha256": "c5eba59a54724f985c90c8e8dd2403e924b33cdd5c89b349be2733e396cfe4b0"
+      },
+      "ScalerPhone.defaults.ini": {
+        "path": "distribution/ScalerPhone.defaults.ini",
+        "provider": "repo",
+        "sha256": "192d7c67ebaa706000b54d01b01ae0c6cba668818320c3c56f69f24c1f285e44"
+      },
+      "ScalerPhone.esp": {
+        "path": "assets/records/phase-b/ScalerPhone.espENG",
+        "provider": "repo",
+        "sha256": "a27498fcf75fe6053a7691a8740160f9b259aa99babd2aa1eb04acd996e6abaf"
+      },
+      "ScalerPhone/Languages/en.ini": {
+        "path": "distribution/ScalerPhone/Languages/en.ini",
+        "provider": "repo",
+        "sha256": "8cb9a44ef5ee7d99c93ac18533fbef64b698b61b77a5e5bf56c3bae65061ec70"
+      },
+      "ScalerPhone/Languages/zh-CN.ini": {
+        "path": "distribution/ScalerPhone/Languages/zh-CN.ini",
+        "provider": "repo",
+        "sha256": "e63cd70ac840c4c111c6bef2bc4ef425e8b9d886239a3e1c5cbb30ffcd86dc4f"
+      },
+      "Scripts/ScalerPhoneNative.pex": {
+        "path": "Scripts/ScalerPhoneNative.pex",
+        "provider": "runtime",
+        "sha256": "8f7ad8d8dcc79d7ac06a3ef3ba2ad7db56902a49e09933eeb005808c3664f309"
+      },
+      "Scripts/ScalerPhonePowerEffect.pex": {
+        "path": "Scripts/ScalerPhonePowerEffect.pex",
+        "provider": "runtime",
+        "sha256": "4d67a89c7d424c98e136c945b2827dd556998bfd5cee55b44661bf2ca397f07e"
+      },
+      "meshes/ScalerPhone/Handset.nif": {
+        "path": "assets/HandsetRedesign/meshes/ScalerPhone/Handset.nif",
+        "provider": "repo",
+        "sha256": "1bcfaa8d8d4e393ce561c35425f59806bf6b349ecff73af951c81c54ce6c8dec"
+      },
+      "meshes/ScalerPhone/Handset1stPerson.nif": {
+        "path": "assets/HandsetRedesign/meshes/ScalerPhone/Handset1stPerson.nif",
+        "provider": "repo",
+        "sha256": "61dd6665513a6404d79810b6a1b4d6bec73ec26513fc8e8bb361e694aa85189d"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_run.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_run.hkx",
+        "provider": "repo",
+        "sha256": "7e69e2e96f6da80c86275bb498dff642becea044731899ef1b415d417399af3c"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_turnleft.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_turnleft.hkx",
+        "provider": "repo",
+        "sha256": "dbea2810ca997173e76d942294f02ed4b7ecbeae6629f8d4840816e2300ef600"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_turnright.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_turnright.hkx",
+        "provider": "repo",
+        "sha256": "815251e7680ef27650e6941aaefc8412d4469db41f61e165adf8277587154d5c"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_walk.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_1stp_walk.hkx",
+        "provider": "repo",
+        "sha256": "94d3294f41323ab3c004c0d099f1ff08046f271299c203f6b72947cea522ecea"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_equip.hkx",
+        "provider": "repo",
+        "sha256": "5107fdfe07815c76024b49facef1c7f855cd496679131a6c4281336a2bfcd4ca"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_idle.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_idle.hkx",
+        "provider": "repo",
+        "sha256": "07031ed13f89ad34e2214688531dca3faf662dd167fcbe40ecb89accce718961"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hm_unequip.hkx",
+        "provider": "repo",
+        "sha256": "4740e5a1403a6a8dbfe4a9e55d4d98c2648ac9c4133308519d5f57b89ab04d09"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hmlefthand_1stp_run.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hmlefthand_1stp_run.hkx",
+        "provider": "repo",
+        "sha256": "1d1b6da480729a08cfa24b80dcc04db7b2cef456fcbe8b5e31ec0014589f2a17"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hmlefthand_1stp_walk.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/1hmlefthand_1stp_walk.hkx",
+        "provider": "repo",
+        "sha256": "ad1802584166cf26d6e43054174f2e6624d39039c7e6a895cdafcab7d9ef2e80"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/axe_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/axe_equip.hkx",
+        "provider": "repo",
+        "sha256": "5bfa2ff9efe767ae8f60c38288a4feb027422b2a233bd33a4038c294622ced21"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/axe_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/axe_unequip.hkx",
+        "provider": "repo",
+        "sha256": "09174b78342ffa590b75cbb95357c417d4f9cf5f3821dae0a93501fad47712cb"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/config.json",
+        "provider": "repo",
+        "sha256": "e944b721284b47d76493e581cecea118e228dac75e37303b3cf81700ab97c25a"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dag_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dag_equip.hkx",
+        "provider": "repo",
+        "sha256": "233146c1e0d4050c8a1ef470d9216b27762c2bf173755ad4d9cdee258eadd952"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dag_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dag_unequip.hkx",
+        "provider": "repo",
+        "sha256": "572a9f2205d3d87ddc4b57b56f27bf69925bc48332d282eabb7194cab20392bd"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw1hm1hmidle.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw1hm1hmidle.hkx",
+        "provider": "repo",
+        "sha256": "6643242bf8fc20d5be8620264339d53cfe7a06f2880b7377ce1b49b6eaa10d03"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_1stp_turnleft.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_1stp_turnleft.hkx",
+        "provider": "repo",
+        "sha256": "77435e702e7237b295253b2f9dcfe2688f9107e7ef91c21f085787819a8cab10"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_1stp_turnright.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_1stp_turnright.hkx",
+        "provider": "repo",
+        "sha256": "a259434bace140d82715e7790077bb5085fdbe31f6e547c8c85eecb9792eaa4e"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_shieldadjustment.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_shieldadjustment.hkx",
+        "provider": "repo",
+        "sha256": "4a49380fd40a9ae36837f3b7500dad600e652bed85f9d9166351f58a6d20a753"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_sprintforwardsword.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/dw_sprintforwardsword.hkx",
+        "provider": "repo",
+        "sha256": "db6dab1c7213acf5d4cd5a362d11a98bd589f5c590f35890a75f6959cae5f7ef"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/h2h_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/h2h_equip.hkx",
+        "provider": "repo",
+        "sha256": "5d02f54e546f4213bb8ebdc2be1aa9a2098f15317629534f6f3eb8c19c67044f"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/h2h_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/h2h_unequip.hkx",
+        "provider": "repo",
+        "sha256": "00c09e59d505d8c396818d99ae77dc082315d1a9eb2cd801cb786de03262dd42"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mac_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mac_equip.hkx",
+        "provider": "repo",
+        "sha256": "5db9c8051aa98c60b118d1b06aa43e41368e4d5d9c7939728db42a35e34dd03b"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mac_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mac_unequip.hkx",
+        "provider": "repo",
+        "sha256": "9ecc51344318750eaad836d7c4cc67f3862a199ffd40ca046897214c4ca228ca"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mrh_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mrh_equip.hkx",
+        "provider": "repo",
+        "sha256": "b7a4b8b3ac20da6fa87eac4dfe175534852d145ae13fdd2638c88b1b7cf808c7"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mrh_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mrh_unequip.hkx",
+        "provider": "repo",
+        "sha256": "0e3464c73cf349d7cfc007447905e1f6846aa6ec738e02a2f871fb4642e30dc9"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mt_sprintforwardsword.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/mt_sprintforwardsword.hkx",
+        "provider": "repo",
+        "sha256": "95db6a74abffccb7c84168210016d4d04c3d288cb70d49f141cadf163960fd35"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/staffright_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/staffright_equip.hkx",
+        "provider": "repo",
+        "sha256": "0c3f660b4d0bd9d40be894e3f598cc746c4e5ada98f11351285908671d650c3a"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/stf_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/stf_equip.hkx",
+        "provider": "repo",
+        "sha256": "218fb720285a085452d086b703ad098bebd0d80f2630351ae10cf60ebdf046bf"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/weapsoloequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Dagger/weapsoloequip.hkx",
+        "provider": "repo",
+        "sha256": "630998b2e182d0a67d723d919ea7aaa7a7ddeb0b727520081af6e1299edbf8e2"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/config.json",
+        "provider": "repo",
+        "sha256": "c060beebb0af8857e19d9eacad4e8ae1c3d6189760dafa02806b6fe07218898d"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/dw_1stp_turnleft.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/dw_1stp_turnleft.hkx",
+        "provider": "repo",
+        "sha256": "77435e702e7237b295253b2f9dcfe2688f9107e7ef91c21f085787819a8cab10"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/dw_1stp_turnright.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/dw_1stp_turnright.hkx",
+        "provider": "repo",
+        "sha256": "a259434bace140d82715e7790077bb5085fdbe31f6e547c8c85eecb9792eaa4e"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/dw_sprintforwardsword.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/dw_sprintforwardsword.hkx",
+        "provider": "repo",
+        "sha256": "db6dab1c7213acf5d4cd5a362d11a98bd589f5c590f35890a75f6959cae5f7ef"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/mt_sprintforwardsword.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_AxeMace/mt_sprintforwardsword.hkx",
+        "provider": "repo",
+        "sha256": "95db6a74abffccb7c84168210016d4d04c3d288cb70d49f141cadf163960fd35"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Dagger/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Dagger/config.json",
+        "provider": "repo",
+        "sha256": "fff5844ae194c5bf3f190597dcd98dfe86aebfff4ff7bb3c26071ae0f9619fac"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Dagger/dag_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Dagger/dag_equip.hkx",
+        "provider": "repo",
+        "sha256": "233146c1e0d4050c8a1ef470d9216b27762c2bf173755ad4d9cdee258eadd952"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Dagger/dag_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Dagger/dag_unequip.hkx",
+        "provider": "repo",
+        "sha256": "572a9f2205d3d87ddc4b57b56f27bf69925bc48332d282eabb7194cab20392bd"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/1hmlefthand_1stp_run.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/1hmlefthand_1stp_run.hkx",
+        "provider": "repo",
+        "sha256": "1d1b6da480729a08cfa24b80dcc04db7b2cef456fcbe8b5e31ec0014589f2a17"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/1hmlefthand_1stp_walk.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/1hmlefthand_1stp_walk.hkx",
+        "provider": "repo",
+        "sha256": "ad1802584166cf26d6e43054174f2e6624d39039c7e6a895cdafcab7d9ef2e80"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/config.json",
+        "provider": "repo",
+        "sha256": "4b8e6d7ea5a88f184ed895070de701fed25d23a5557dddf073cff3bf4e9f0e6d"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/dw1hm1hmidle.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_DualMove/dw1hm1hmidle.hkx",
+        "provider": "repo",
+        "sha256": "6643242bf8fc20d5be8620264339d53cfe7a06f2880b7377ce1b49b6eaa10d03"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Mace/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Mace/config.json",
+        "provider": "repo",
+        "sha256": "2e34fbbafd8e0bcb3383abf3735b8e886ceab2d6cebaf5037d4a6f2b28313185"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Mace/mac_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Mace/mac_equip.hkx",
+        "provider": "repo",
+        "sha256": "5db9c8051aa98c60b118d1b06aa43e41368e4d5d9c7939728db42a35e34dd03b"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Mace/mac_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Mace/mac_unequip.hkx",
+        "provider": "repo",
+        "sha256": "9ecc51344318750eaad836d7c4cc67f3862a199ffd40ca046897214c4ca228ca"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Spell/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Spell/config.json",
+        "provider": "repo",
+        "sha256": "f70ef01e91bf7c1c1e4a21ee60ad18df2dd4c758a9f15a213813ca9bcfde728a"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Spell/mrh_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Spell/mrh_equip.hkx",
+        "provider": "repo",
+        "sha256": "b7a4b8b3ac20da6fa87eac4dfe175534852d145ae13fdd2638c88b1b7cf808c7"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Spell/mrh_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Spell/mrh_unequip.hkx",
+        "provider": "repo",
+        "sha256": "0e3464c73cf349d7cfc007447905e1f6846aa6ec738e02a2f871fb4642e30dc9"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Sword/1hm_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Sword/1hm_equip.hkx",
+        "provider": "repo",
+        "sha256": "5107fdfe07815c76024b49facef1c7f855cd496679131a6c4281336a2bfcd4ca"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Sword/1hm_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Sword/1hm_unequip.hkx",
+        "provider": "repo",
+        "sha256": "4740e5a1403a6a8dbfe4a9e55d4d98c2648ac9c4133308519d5f57b89ab04d09"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Sword/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_Sword/config.json",
+        "provider": "repo",
+        "sha256": "5aa35971dd980de02e1a079df9a86d88e370547151ec1488a471dd780c656ae3"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_WarAxe/axe_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_WarAxe/axe_equip.hkx",
+        "provider": "repo",
+        "sha256": "5bfa2ff9efe767ae8f60c38288a4feb027422b2a233bd33a4038c294622ced21"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_WarAxe/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Left_Phone_WarAxe/config.json",
+        "provider": "repo",
+        "sha256": "20742d4051590eb802bb5fb7cd400561315cc0acf4a258d8f54a4d4893d0d226"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_run.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_run.hkx",
+        "provider": "repo",
+        "sha256": "d367ef7fef852a635bbf5b0b4718550324d78965309b1a5457fa3ea1030e4b53"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_turnleft.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_turnleft.hkx",
+        "provider": "repo",
+        "sha256": "6024de549f45d504c0af43fd5c6bc39cebc7b4404c0e66ddd98b9c083cd05108"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_turnright.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_turnright.hkx",
+        "provider": "repo",
+        "sha256": "b25b6bb1912349dbcefaa2f8b9d2c0bbe89d4f52009f2fde6a6e063a021e5727"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_walk.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_1stp_walk.hkx",
+        "provider": "repo",
+        "sha256": "42cb076a4213f1eab3b9918dbb55db21fc57671e6d02de31d6a2ecca2ad543aa"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_idle.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/1hm_idle.hkx",
+        "provider": "repo",
+        "sha256": "dac9a9b303681a4523684f56a46edfdceaf370570b96eaae93fb475e1d7e8323"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/config.json",
+        "provider": "repo",
+        "sha256": "f81df59e59f2b588fc84a30696b3160cb97e01368a1702711504429341d53ee2"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dag_equip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dag_equip.hkx",
+        "provider": "repo",
+        "sha256": "b1c9d56632a38ef0e85f445ac7541bd14b539f78247f181d02e7c2a555561985"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dag_unequip.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dag_unequip.hkx",
+        "provider": "repo",
+        "sha256": "1cccfb66ce2d8927a5c97753fdd4d4555b955b791a18ccd2adc6c28d19521fd0"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw1hm1hmidle.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw1hm1hmidle.hkx",
+        "provider": "repo",
+        "sha256": "dde285f6b4cbc4658e81a24973791e18c5f5d37c92313b8a76c2246a4f82f6fc"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw_1stp_turnleft.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw_1stp_turnleft.hkx",
+        "provider": "repo",
+        "sha256": "c388a9973f5210c16ebd55b7d9bb5f4604c9bba99191578fa041f4653cfad9ad"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw_1stp_turnright.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw_1stp_turnright.hkx",
+        "provider": "repo",
+        "sha256": "585cc37c6c1eac8af0de21833406b9764a78b1b7f0fb57f6f4060c787d708090"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw_sprintforwardsword.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/dw_sprintforwardsword.hkx",
+        "provider": "repo",
+        "sha256": "f71d15d7e67afb8abc28b3c0c15ac9b713f0e1f7f54e7ac94663f6b6c453a798"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/mt_sprintforwardsword.hkx": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/1P_Right_Dagger/mt_sprintforwardsword.hkx",
+        "provider": "repo",
+        "sha256": "213abb33ae1c70a9a06cf23f7a9a35bff6558084128512ea89785d5e67ca8ed5"
+      },
+      "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/config.json": {
+        "path": "assets/animations/1p_dagger/meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/config.json",
+        "provider": "repo",
+        "sha256": "cf6779272f78d38420e3555538186db4b40e8d28e20d47b6fdd43870775a6a24"
+      },
+      "textures/ScalerPhone/Case.dds": {
+        "path": "assets/HandsetRedesign/textures/ScalerPhone/Case.dds",
+        "provider": "repo",
+        "sha256": "9f5330d69806271206f7dbe23492833364eb2657eeda4efd5a37b28e67bb97f8"
+      },
+      "textures/ScalerPhone/Case_n.dds": {
+        "path": "assets/HandsetRedesign/textures/ScalerPhone/Case_n.dds",
+        "provider": "repo",
+        "sha256": "5152edc2279fe20386d87c91b676471dc61dd10fc8983b5988185a6be2d0a35a"
+      },
+      "textures/ScalerPhone/Flat_n.dds": {
+        "path": "assets/HandsetRedesign/textures/ScalerPhone/Flat_n.dds",
+        "provider": "repo",
+        "sha256": "951ddf817c2f9ba11bd4f3af3f4e217e8646b0ba7eb13ca21d9a659872c11a60"
+      },
+      "textures/ScalerPhone/Screen.dds": {
+        "path": "assets/HandsetRedesign/textures/ScalerPhone/Screen.dds",
+        "provider": "repo",
+        "sha256": "812b04a42d47c98fd47da0e6185ff11a9200a897bfd2d67635891230fa4f4f98"
+      },
+      "textures/ScalerPhone/ScreenPreview.png": {
+        "path": "assets/HandsetRedesign/textures/ScalerPhone/ScreenPreview.png",
+        "provider": "repo",
+        "sha256": "db31e739d93b2a3a2db8c84119d87f90ff14056827559efffb9e4b1996bf67b2"
+      }
+    },
+    "sha256": "452a3aaf15fedb0b8eccda6c0c1d7cdf5ca0ab85c0cbde348ff96171af8cf61e",
+    "zip_time": [
+      2026,
+      12,
+      13,
+      0,
+      0,
+      0
+    ]
+  },
+  "game": "Skyrim Special Edition",
+  "version": "1.0.0"
+}

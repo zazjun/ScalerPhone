@@ -1,0 +1,65 @@
+{
+  "name": "1P_Left_Phone_DualMove",
+  "priority": 240000107,
+  "replaceOnLoop": true,
+  "interruptible": true,
+  "conditions": [
+    {
+      "condition": "IsForm",
+      "requiredVersion": "1.0.0.0",
+      "Form": {
+        "pluginName": "Skyrim.esm",
+        "formID": "14"
+      }
+    },
+    {
+      "condition": "IsEquipped",
+      "requiredVersion": "1.0.0.0",
+      "Form": {
+        "pluginName": "ScalerPhone.esp",
+        "formID": "800"
+      },
+      "Left hand": true
+    },
+    {
+      "condition": "IsEquipped",
+      "requiredVersion": "1.0.0.0",
+      "Form": {
+        "pluginName": "ScalerPhone.esp",
+        "formID": "800"
+      },
+      "Left hand": false,
+      "negated": true
+    },
+    {
+      "condition": "OR",
+      "requiredVersion": "1.0.0.0",
+      "Conditions": [
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 2
+          },
+          "Left hand": false
+        },
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 3
+          },
+          "Left hand": false
+        },
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 4
+          },
+          "Left hand": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+ScalerPhone - Character Size Control
+Copyright 2026 zazjun and ScalerPhone contributors
+
+Apache License 2.0 applies to project-authored code, tests, tools,
+documentation, UI and localization, and to the following original files
+under assets/HandsetRedesign/:
+
+  meshes/ScalerPhone/Handset.nif
+  meshes/ScalerPhone/Handset1stPerson.nif
+  textures/ScalerPhone/Case.dds
+  textures/ScalerPhone/Case_n.dds
+  textures/ScalerPhone/Flat_n.dds
+  textures/ScalerPhone/Screen.dds
+  textures/ScalerPhone/Screen.zh-CN.dds
+  textures/ScalerPhone/ScreenPreview.png
+
+This grant does not apply to third-party API declarations or notices, Skyrim
+game data or derivatives (including ESP/ESPENG records and HKX files), or
+other material whose redistribution rights have not been established.
+See THIRD_PARTY_NOTICES.md and distribution/notices/ for applicable notices
+and third-party terms.

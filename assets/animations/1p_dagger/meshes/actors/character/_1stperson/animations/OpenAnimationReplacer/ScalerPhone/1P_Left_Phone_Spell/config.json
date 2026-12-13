@@ -1,0 +1,81 @@
+{
+  "name": "1P_Left_Phone_Spell",
+  "priority": 240000113,
+  "replaceOnLoop": true,
+  "interruptible": true,
+  "conditions": [
+    {
+      "condition": "IsForm",
+      "requiredVersion": "1.0.0.0",
+      "Form": {
+        "pluginName": "Skyrim.esm",
+        "formID": "14"
+      }
+    },
+    {
+      "condition": "IsEquipped",
+      "requiredVersion": "1.0.0.0",
+      "Form": {
+        "pluginName": "ScalerPhone.esp",
+        "formID": "800"
+      },
+      "Left hand": true
+    },
+    {
+      "condition": "IsEquipped",
+      "requiredVersion": "1.0.0.0",
+      "Form": {
+        "pluginName": "ScalerPhone.esp",
+        "formID": "800"
+      },
+      "Left hand": false,
+      "negated": true
+    },
+    {
+      "condition": "OR",
+      "requiredVersion": "1.0.0.0",
+      "Conditions": [
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 12
+          },
+          "Left hand": false
+        },
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 13
+          },
+          "Left hand": false
+        },
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 14
+          },
+          "Left hand": false
+        },
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 15
+          },
+          "Left hand": false
+        },
+        {
+          "condition": "IsEquippedType",
+          "requiredVersion": "1.0.0.0",
+          "Type": {
+            "value": 16
+          },
+          "Left hand": false
+        }
+      ]
+    }
+  ]
+}

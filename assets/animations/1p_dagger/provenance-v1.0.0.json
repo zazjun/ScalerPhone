@@ -1,0 +1,303 @@
+{
+  "ae_1.6.1170_bsa_sha256": "f2e1bf18f6498d637998808a06ecf17220d17d123eceddbb796eced8b68dc68a",
+  "base_install_path": "meshes/actors/character/_1stperson/animations/OpenAnimationReplacer/ScalerPhone/",
+  "clips": {
+    "1P_Left_Dagger/1hm_1stp_run.hkx": {
+      "modified_sha256": "7e69e2e96f6da80c86275bb498dff642becea044731899ef1b415d417399af3c",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_run.hkx",
+      "native_sha256": "838ae0908da5ba8f268b103c2ba652c614494e65c5816ea071268f11f7f9e941"
+    },
+    "1P_Left_Dagger/1hm_1stp_turnleft.hkx": {
+      "modified_sha256": "dbea2810ca997173e76d942294f02ed4b7ecbeae6629f8d4840816e2300ef600",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_turnleft.hkx",
+      "native_sha256": "f43d92997085eb482b7b43c9deaca5a03f09b289b839ff8d81de28590882bd21"
+    },
+    "1P_Left_Dagger/1hm_1stp_turnright.hkx": {
+      "modified_sha256": "815251e7680ef27650e6941aaefc8412d4469db41f61e165adf8277587154d5c",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_turnright.hkx",
+      "native_sha256": "ef99c34b15dd860badc116eb08cf97e08709179e740ab27db2a4b6c102c45290"
+    },
+    "1P_Left_Dagger/1hm_1stp_walk.hkx": {
+      "modified_sha256": "94d3294f41323ab3c004c0d099f1ff08046f271299c203f6b72947cea522ecea",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_walk.hkx",
+      "native_sha256": "0308b7116c6d8b4e5b81cc67528b3afb828bd631d917c785b147834801f5e259"
+    },
+    "1P_Left_Dagger/1hm_equip.hkx": {
+      "modified_sha256": "5107fdfe07815c76024b49facef1c7f855cd496679131a6c4281336a2bfcd4ca",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_equip.hkx",
+      "native_sha256": "3ed721b8f91e3af4fe30063b520404627db802358834f3017d2d13e9ff0750f9"
+    },
+    "1P_Left_Dagger/1hm_idle.hkx": {
+      "modified_sha256": "07031ed13f89ad34e2214688531dca3faf662dd167fcbe40ecb89accce718961",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_idle.hkx",
+      "native_sha256": "90fef4ec0c261709fdf2398f257f0d847f3f1b527d17ab4bb5367edd16d64309"
+    },
+    "1P_Left_Dagger/1hm_unequip.hkx": {
+      "modified_sha256": "4740e5a1403a6a8dbfe4a9e55d4d98c2648ac9c4133308519d5f57b89ab04d09",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_unequip.hkx",
+      "native_sha256": "abf08d6e3e6624b9b39bf7b98f432fb48c651375c80bfef2ef7bcaf7d02bdca8"
+    },
+    "1P_Left_Dagger/1hmlefthand_1stp_run.hkx": {
+      "modified_sha256": "1d1b6da480729a08cfa24b80dcc04db7b2cef456fcbe8b5e31ec0014589f2a17",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hmlefthand_1stp_run.hkx",
+      "native_sha256": "9ff60c2b17f42ff8dafe6c787dd5af2169fd2278ad11fa1684bd3d40e248bef6"
+    },
+    "1P_Left_Dagger/1hmlefthand_1stp_walk.hkx": {
+      "modified_sha256": "ad1802584166cf26d6e43054174f2e6624d39039c7e6a895cdafcab7d9ef2e80",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hmlefthand_1stp_walk.hkx",
+      "native_sha256": "eea5360538fce8e83e5647470c43090cbb7f7597f2b8ece723ad09de5467acd1"
+    },
+    "1P_Left_Dagger/axe_equip.hkx": {
+      "modified_sha256": "5bfa2ff9efe767ae8f60c38288a4feb027422b2a233bd33a4038c294622ced21",
+      "native_asset": "meshes/actors/character/_1stperson/animations/axe_equip.hkx",
+      "native_sha256": "4aba2ba9d76e7bb23f98d7511154cc1b104866c0156d7e792f80ac1731f5ef2c"
+    },
+    "1P_Left_Dagger/axe_unequip.hkx": {
+      "modified_sha256": "09174b78342ffa590b75cbb95357c417d4f9cf5f3821dae0a93501fad47712cb",
+      "native_asset": "meshes/actors/character/_1stperson/animations/axe_unequip.hkx",
+      "native_sha256": "6962b3e269cd392e03ef98d98b84f7e94969cbc657919ca5cad92b26e53a5d4a"
+    },
+    "1P_Left_Dagger/dag_equip.hkx": {
+      "modified_sha256": "233146c1e0d4050c8a1ef470d9216b27762c2bf173755ad4d9cdee258eadd952",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dag_equip.hkx",
+      "native_sha256": "178be99d7dd9723af991d59399f75292ea84b34319b6209379501854025cd005"
+    },
+    "1P_Left_Dagger/dag_unequip.hkx": {
+      "modified_sha256": "572a9f2205d3d87ddc4b57b56f27bf69925bc48332d282eabb7194cab20392bd",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dag_unequip.hkx",
+      "native_sha256": "78b7ab05e4d568af05800f2b61e00fa623bb0b7916a75a54c26d1b9f34cd0841"
+    },
+    "1P_Left_Dagger/dw1hm1hmidle.hkx": {
+      "modified_sha256": "6643242bf8fc20d5be8620264339d53cfe7a06f2880b7377ce1b49b6eaa10d03",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw1hm1hmidle.hkx",
+      "native_sha256": "5548bd8ef2885367d06ba5926bc890f8e17e1435c88ab269576620807e5a1a6f"
+    },
+    "1P_Left_Dagger/dw_1stp_turnleft.hkx": {
+      "modified_sha256": "77435e702e7237b295253b2f9dcfe2688f9107e7ef91c21f085787819a8cab10",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_1stp_turnleft.hkx",
+      "native_sha256": "df405415f99726b5966fca845bcd3ffa0b588d91b46ecc8b53b8e03dbd74cb94"
+    },
+    "1P_Left_Dagger/dw_1stp_turnright.hkx": {
+      "modified_sha256": "a259434bace140d82715e7790077bb5085fdbe31f6e547c8c85eecb9792eaa4e",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_1stp_turnright.hkx",
+      "native_sha256": "6dbffd023aa4ca6dc8d3f6b28d8d89f9bcc6063101e4285ee4110b36bdf5afcb"
+    },
+    "1P_Left_Dagger/dw_shieldadjustment.hkx": {
+      "modified_sha256": "4a49380fd40a9ae36837f3b7500dad600e652bed85f9d9166351f58a6d20a753",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_shieldadjustment.hkx",
+      "native_sha256": "be1fcda00a93f487226e247d8e0bba5405cebf2317317f678331fca7a598f69f"
+    },
+    "1P_Left_Dagger/dw_sprintforwardsword.hkx": {
+      "modified_sha256": "db6dab1c7213acf5d4cd5a362d11a98bd589f5c590f35890a75f6959cae5f7ef",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_sprintforwardsword.hkx",
+      "native_sha256": "e05d600fc669304d7fb35671f04e8994337b95b4166ce74ec361d7d7a8391cb2"
+    },
+    "1P_Left_Dagger/h2h_equip.hkx": {
+      "modified_sha256": "5d02f54e546f4213bb8ebdc2be1aa9a2098f15317629534f6f3eb8c19c67044f",
+      "native_asset": "meshes/actors/character/_1stperson/animations/h2h_equip.hkx",
+      "native_sha256": "848b5339c41f4a82c11eea254e728c02a0c528818226c34c078f14e48e7de886"
+    },
+    "1P_Left_Dagger/h2h_unequip.hkx": {
+      "modified_sha256": "00c09e59d505d8c396818d99ae77dc082315d1a9eb2cd801cb786de03262dd42",
+      "native_asset": "meshes/actors/character/_1stperson/animations/h2h_unequip.hkx",
+      "native_sha256": "6d0284f3c70482424741d5ea6b291a155f50b8c1f055943e44936b2c2b180399"
+    },
+    "1P_Left_Dagger/mac_equip.hkx": {
+      "modified_sha256": "5db9c8051aa98c60b118d1b06aa43e41368e4d5d9c7939728db42a35e34dd03b",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mac_equip.hkx",
+      "native_sha256": "31119813f40893d7383f1940a6e7fd2863fcc017eb7341ecc2bc8faad9269743"
+    },
+    "1P_Left_Dagger/mac_unequip.hkx": {
+      "modified_sha256": "9ecc51344318750eaad836d7c4cc67f3862a199ffd40ca046897214c4ca228ca",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mac_unequip.hkx",
+      "native_sha256": "4d35e8e994401aef3c6f221f3db99576d5a51f55a2c6079176b82fef5007b5ee"
+    },
+    "1P_Left_Dagger/mrh_equip.hkx": {
+      "modified_sha256": "b7a4b8b3ac20da6fa87eac4dfe175534852d145ae13fdd2638c88b1b7cf808c7",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mrh_equip.hkx",
+      "native_sha256": "a114d6cb925c4cb6abf702070c3ec4ddb655710ff17bb12c02a02ef9a2a0cdda"
+    },
+    "1P_Left_Dagger/mrh_unequip.hkx": {
+      "modified_sha256": "0e3464c73cf349d7cfc007447905e1f6846aa6ec738e02a2f871fb4642e30dc9",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mrh_unequip.hkx",
+      "native_sha256": "6130ba59444718f70f75b4680395e1c6f14255e910a588bec30f70f80a610da1"
+    },
+    "1P_Left_Dagger/mt_sprintforwardsword.hkx": {
+      "modified_sha256": "95db6a74abffccb7c84168210016d4d04c3d288cb70d49f141cadf163960fd35",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mt_sprintforwardsword.hkx",
+      "native_sha256": "ad901e500490963e9682a25ee67839f15ca238a18614aed65e2868f69799a0fb"
+    },
+    "1P_Left_Dagger/staffright_equip.hkx": {
+      "modified_sha256": "0c3f660b4d0bd9d40be894e3f598cc746c4e5ada98f11351285908671d650c3a",
+      "native_asset": "meshes/actors/character/_1stperson/animations/staffright_equip.hkx",
+      "native_sha256": "b8ee58e1c6325a4dede5dc97b46979a5014027bab9f057652219b3c0a315780d"
+    },
+    "1P_Left_Dagger/stf_equip.hkx": {
+      "modified_sha256": "218fb720285a085452d086b703ad098bebd0d80f2630351ae10cf60ebdf046bf",
+      "native_asset": "meshes/actors/character/_1stperson/animations/stf_equip.hkx",
+      "native_sha256": "ccd4544154a24e72e043240a10355d9cec5aa47ce2da4eb3820c2c2d352e2905"
+    },
+    "1P_Left_Dagger/weapsoloequip.hkx": {
+      "modified_sha256": "630998b2e182d0a67d723d919ea7aaa7a7ddeb0b727520081af6e1299edbf8e2",
+      "native_asset": "meshes/actors/character/_1stperson/animations/weapsoloequip.hkx",
+      "native_sha256": "c335956844bab9c2d9baa08c0d6bf311e33040526218fac1e2f4016ffe363f27"
+    },
+    "1P_Left_Phone_AxeMace/dw_1stp_turnleft.hkx": {
+      "modified_sha256": "77435e702e7237b295253b2f9dcfe2688f9107e7ef91c21f085787819a8cab10",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_1stp_turnleft.hkx",
+      "native_sha256": "df405415f99726b5966fca845bcd3ffa0b588d91b46ecc8b53b8e03dbd74cb94"
+    },
+    "1P_Left_Phone_AxeMace/dw_1stp_turnright.hkx": {
+      "modified_sha256": "a259434bace140d82715e7790077bb5085fdbe31f6e547c8c85eecb9792eaa4e",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_1stp_turnright.hkx",
+      "native_sha256": "6dbffd023aa4ca6dc8d3f6b28d8d89f9bcc6063101e4285ee4110b36bdf5afcb"
+    },
+    "1P_Left_Phone_AxeMace/dw_sprintforwardsword.hkx": {
+      "modified_sha256": "db6dab1c7213acf5d4cd5a362d11a98bd589f5c590f35890a75f6959cae5f7ef",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_sprintforwardsword.hkx",
+      "native_sha256": "e05d600fc669304d7fb35671f04e8994337b95b4166ce74ec361d7d7a8391cb2"
+    },
+    "1P_Left_Phone_AxeMace/mt_sprintforwardsword.hkx": {
+      "modified_sha256": "95db6a74abffccb7c84168210016d4d04c3d288cb70d49f141cadf163960fd35",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mt_sprintforwardsword.hkx",
+      "native_sha256": "ad901e500490963e9682a25ee67839f15ca238a18614aed65e2868f69799a0fb"
+    },
+    "1P_Left_Phone_Dagger/dag_equip.hkx": {
+      "modified_sha256": "233146c1e0d4050c8a1ef470d9216b27762c2bf173755ad4d9cdee258eadd952",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dag_equip.hkx",
+      "native_sha256": "178be99d7dd9723af991d59399f75292ea84b34319b6209379501854025cd005"
+    },
+    "1P_Left_Phone_Dagger/dag_unequip.hkx": {
+      "modified_sha256": "572a9f2205d3d87ddc4b57b56f27bf69925bc48332d282eabb7194cab20392bd",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dag_unequip.hkx",
+      "native_sha256": "78b7ab05e4d568af05800f2b61e00fa623bb0b7916a75a54c26d1b9f34cd0841"
+    },
+    "1P_Left_Phone_DualMove/1hmlefthand_1stp_run.hkx": {
+      "modified_sha256": "1d1b6da480729a08cfa24b80dcc04db7b2cef456fcbe8b5e31ec0014589f2a17",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hmlefthand_1stp_run.hkx",
+      "native_sha256": "9ff60c2b17f42ff8dafe6c787dd5af2169fd2278ad11fa1684bd3d40e248bef6"
+    },
+    "1P_Left_Phone_DualMove/1hmlefthand_1stp_walk.hkx": {
+      "modified_sha256": "ad1802584166cf26d6e43054174f2e6624d39039c7e6a895cdafcab7d9ef2e80",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hmlefthand_1stp_walk.hkx",
+      "native_sha256": "eea5360538fce8e83e5647470c43090cbb7f7597f2b8ece723ad09de5467acd1"
+    },
+    "1P_Left_Phone_DualMove/dw1hm1hmidle.hkx": {
+      "modified_sha256": "6643242bf8fc20d5be8620264339d53cfe7a06f2880b7377ce1b49b6eaa10d03",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw1hm1hmidle.hkx",
+      "native_sha256": "5548bd8ef2885367d06ba5926bc890f8e17e1435c88ab269576620807e5a1a6f"
+    },
+    "1P_Left_Phone_Mace/mac_equip.hkx": {
+      "modified_sha256": "5db9c8051aa98c60b118d1b06aa43e41368e4d5d9c7939728db42a35e34dd03b",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mac_equip.hkx",
+      "native_sha256": "31119813f40893d7383f1940a6e7fd2863fcc017eb7341ecc2bc8faad9269743"
+    },
+    "1P_Left_Phone_Mace/mac_unequip.hkx": {
+      "modified_sha256": "9ecc51344318750eaad836d7c4cc67f3862a199ffd40ca046897214c4ca228ca",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mac_unequip.hkx",
+      "native_sha256": "4d35e8e994401aef3c6f221f3db99576d5a51f55a2c6079176b82fef5007b5ee"
+    },
+    "1P_Left_Phone_Spell/mrh_equip.hkx": {
+      "modified_sha256": "b7a4b8b3ac20da6fa87eac4dfe175534852d145ae13fdd2638c88b1b7cf808c7",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mrh_equip.hkx",
+      "native_sha256": "a114d6cb925c4cb6abf702070c3ec4ddb655710ff17bb12c02a02ef9a2a0cdda"
+    },
+    "1P_Left_Phone_Spell/mrh_unequip.hkx": {
+      "modified_sha256": "0e3464c73cf349d7cfc007447905e1f6846aa6ec738e02a2f871fb4642e30dc9",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mrh_unequip.hkx",
+      "native_sha256": "6130ba59444718f70f75b4680395e1c6f14255e910a588bec30f70f80a610da1"
+    },
+    "1P_Left_Phone_Sword/1hm_equip.hkx": {
+      "modified_sha256": "5107fdfe07815c76024b49facef1c7f855cd496679131a6c4281336a2bfcd4ca",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_equip.hkx",
+      "native_sha256": "3ed721b8f91e3af4fe30063b520404627db802358834f3017d2d13e9ff0750f9"
+    },
+    "1P_Left_Phone_Sword/1hm_unequip.hkx": {
+      "modified_sha256": "4740e5a1403a6a8dbfe4a9e55d4d98c2648ac9c4133308519d5f57b89ab04d09",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_unequip.hkx",
+      "native_sha256": "abf08d6e3e6624b9b39bf7b98f432fb48c651375c80bfef2ef7bcaf7d02bdca8"
+    },
+    "1P_Left_Phone_WarAxe/axe_equip.hkx": {
+      "modified_sha256": "5bfa2ff9efe767ae8f60c38288a4feb027422b2a233bd33a4038c294622ced21",
+      "native_asset": "meshes/actors/character/_1stperson/animations/axe_equip.hkx",
+      "native_sha256": "4aba2ba9d76e7bb23f98d7511154cc1b104866c0156d7e792f80ac1731f5ef2c"
+    },
+    "1P_Right_Dagger/1hm_1stp_run.hkx": {
+      "modified_sha256": "d367ef7fef852a635bbf5b0b4718550324d78965309b1a5457fa3ea1030e4b53",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_run.hkx",
+      "native_sha256": "838ae0908da5ba8f268b103c2ba652c614494e65c5816ea071268f11f7f9e941"
+    },
+    "1P_Right_Dagger/1hm_1stp_turnleft.hkx": {
+      "modified_sha256": "6024de549f45d504c0af43fd5c6bc39cebc7b4404c0e66ddd98b9c083cd05108",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_turnleft.hkx",
+      "native_sha256": "f43d92997085eb482b7b43c9deaca5a03f09b289b839ff8d81de28590882bd21"
+    },
+    "1P_Right_Dagger/1hm_1stp_turnright.hkx": {
+      "modified_sha256": "b25b6bb1912349dbcefaa2f8b9d2c0bbe89d4f52009f2fde6a6e063a021e5727",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_turnright.hkx",
+      "native_sha256": "ef99c34b15dd860badc116eb08cf97e08709179e740ab27db2a4b6c102c45290"
+    },
+    "1P_Right_Dagger/1hm_1stp_walk.hkx": {
+      "modified_sha256": "42cb076a4213f1eab3b9918dbb55db21fc57671e6d02de31d6a2ecca2ad543aa",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_1stp_walk.hkx",
+      "native_sha256": "0308b7116c6d8b4e5b81cc67528b3afb828bd631d917c785b147834801f5e259"
+    },
+    "1P_Right_Dagger/1hm_idle.hkx": {
+      "modified_sha256": "dac9a9b303681a4523684f56a46edfdceaf370570b96eaae93fb475e1d7e8323",
+      "native_asset": "meshes/actors/character/_1stperson/animations/1hm_idle.hkx",
+      "native_sha256": "90fef4ec0c261709fdf2398f257f0d847f3f1b527d17ab4bb5367edd16d64309"
+    },
+    "1P_Right_Dagger/dag_equip.hkx": {
+      "modified_sha256": "b1c9d56632a38ef0e85f445ac7541bd14b539f78247f181d02e7c2a555561985",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dag_equip.hkx",
+      "native_sha256": "178be99d7dd9723af991d59399f75292ea84b34319b6209379501854025cd005"
+    },
+    "1P_Right_Dagger/dag_unequip.hkx": {
+      "modified_sha256": "1cccfb66ce2d8927a5c97753fdd4d4555b955b791a18ccd2adc6c28d19521fd0",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dag_unequip.hkx",
+      "native_sha256": "78b7ab05e4d568af05800f2b61e00fa623bb0b7916a75a54c26d1b9f34cd0841"
+    },
+    "1P_Right_Dagger/dw1hm1hmidle.hkx": {
+      "modified_sha256": "dde285f6b4cbc4658e81a24973791e18c5f5d37c92313b8a76c2246a4f82f6fc",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw1hm1hmidle.hkx",
+      "native_sha256": "5548bd8ef2885367d06ba5926bc890f8e17e1435c88ab269576620807e5a1a6f"
+    },
+    "1P_Right_Dagger/dw_1stp_turnleft.hkx": {
+      "modified_sha256": "c388a9973f5210c16ebd55b7d9bb5f4604c9bba99191578fa041f4653cfad9ad",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_1stp_turnleft.hkx",
+      "native_sha256": "df405415f99726b5966fca845bcd3ffa0b588d91b46ecc8b53b8e03dbd74cb94"
+    },
+    "1P_Right_Dagger/dw_1stp_turnright.hkx": {
+      "modified_sha256": "585cc37c6c1eac8af0de21833406b9764a78b1b7f0fb57f6f4060c787d708090",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_1stp_turnright.hkx",
+      "native_sha256": "6dbffd023aa4ca6dc8d3f6b28d8d89f9bcc6063101e4285ee4110b36bdf5afcb"
+    },
+    "1P_Right_Dagger/dw_sprintforwardsword.hkx": {
+      "modified_sha256": "f71d15d7e67afb8abc28b3c0c15ac9b713f0e1f7f54e7ac94663f6b6c453a798",
+      "native_asset": "meshes/actors/character/_1stperson/animations/dw_sprintforwardsword.hkx",
+      "native_sha256": "e05d600fc669304d7fb35671f04e8994337b95b4166ce74ec361d7d7a8391cb2"
+    },
+    "1P_Right_Dagger/mt_sprintforwardsword.hkx": {
+      "modified_sha256": "213abb33ae1c70a9a06cf23f7a9a35bff6558084128512ea89785d5e67ca8ed5",
+      "native_asset": "meshes/actors/character/_1stperson/animations/mt_sprintforwardsword.hkx",
+      "native_sha256": "ad901e500490963e9682a25ee67839f15ca238a18614aed65e2868f69799a0fb"
+    }
+  },
+  "configuration_sha256": {
+    "1P_Left_Dagger/config.json": "e944b721284b47d76493e581cecea118e228dac75e37303b3cf81700ab97c25a",
+    "1P_Left_Phone_AxeMace/config.json": "c060beebb0af8857e19d9eacad4e8ae1c3d6189760dafa02806b6fe07218898d",
+    "1P_Left_Phone_Dagger/config.json": "fff5844ae194c5bf3f190597dcd98dfe86aebfff4ff7bb3c26071ae0f9619fac",
+    "1P_Left_Phone_DualMove/config.json": "4b8e6d7ea5a88f184ed895070de701fed25d23a5557dddf073cff3bf4e9f0e6d",
+    "1P_Left_Phone_Mace/config.json": "2e34fbbafd8e0bcb3383abf3735b8e886ceab2d6cebaf5037d4a6f2b28313185",
+    "1P_Left_Phone_Spell/config.json": "f70ef01e91bf7c1c1e4a21ee60ad18df2dd4c758a9f15a213813ca9bcfde728a",
+    "1P_Left_Phone_Sword/config.json": "5aa35971dd980de02e1a079df9a86d88e370547151ec1488a471dd780c656ae3",
+    "1P_Left_Phone_WarAxe/config.json": "20742d4051590eb802bb5fb7cd400561315cc0acf4a258d8f54a4d4893d0d226",
+    "1P_Right_Dagger/config.json": "f81df59e59f2b588fc84a30696b3160cb97e01368a1702711504429341d53ee2",
+    "config.json": "cf6779272f78d38420e3555538186db4b40e8d28e20d47b6fdd43870775a6a24"
+  },
+  "first_person_input_comparison_entries": 771,
+  "game": "Skyrim Special Edition",
+  "platform": "Windows Steam",
+  "scope": "Modified first-person Skyrim motion for the same game. No stock assets or third-party motion packed.",
+  "se_1.5.97_bsa_sha256": "d91c3e6c2adf8ec96886bc9b2ba1a1a5044465735b8d7401b22c4e10542ceddd"
+}

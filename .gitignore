@@ -1,0 +1,66 @@
+# Build output (CMake / MSVC)
+/build*/
+/out/
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+*.sln
+*.vcxproj*
+*.obj
+*.lib
+*.exp
+
+# Compiled binaries and debug symbols
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.idb
+*.map
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Editor and IDE state
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+
+# Release packaging output and staging
+*.zip
+*.7z
+*.rar
+.release-*/
+SHA256SUMS.txt
+
+# Generated texture atlases (rebuilt by m4/redesign/build_pbr_textures.py)
+/textures/pbr/
+
+# Local game data, saves and user configuration
+*.ess
+*.skse
+*.fos
+/SKSE/Plugins/ScalerPhone/ScalerPhone.ini
+/ScalerPhone.ini
+
+# Logs and crash reports
+*.log
+crash-*.txt
+/Logs/
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+
+/build/
+
+# Keep local/third-party animation authoring material and frozen binaries out of Git
+*.blend
+*.blend[0-9]
+*.bsa
+*.pex
