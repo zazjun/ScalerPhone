@@ -256,7 +256,7 @@ namespace
         auto view = PresentScreen(sample);
         Verify(view.readout == L"2.00×" && view.height == L"约 3.64 m" && view.sexBadge == L"♀ 女性"
             && view.targetCaption == L"当前" && view.comparisonCaption == L"1.00×" && view.growActive
-            && view.clock == L"11:15 AM" && view.appEdition == L"1.0.0", "active pink presentation");
+            && view.clock == L"11:15 AM" && view.appEdition == L"1.0.1", "active pink presentation");
         sample.gts = sample.awaitingSettle = true;
         sample.english = OfficialLanguage(true);
         sample.actual = 10.0;

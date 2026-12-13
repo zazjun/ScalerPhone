@@ -1335,12 +1335,13 @@ namespace ScalerPhone
 
     using namespace RuntimeDetail;
 
-    void PrepareRuntime(const RuntimeProfile& profile)
+    void PrepareRuntime(const RuntimeProfile& profile, std::uint32_t loadedSKSE)
     {
+        const auto actualSKSE = REL::Version::unpack(loadedSKSE);
         InitializeLog();
         if (profile.probeOnly) {
             spdlog::info("ScalerPhone {}, runtime {}, SKSE {} (read-only probe)",
-                         version.string("."), profile.game.string("."), profile.skse.string("."));
+                         version.string("."), profile.game.string("."), actualSKSE.string("."));
             return;
         }
 #if defined(SCALERPHONE_M5_PROBE)
@@ -1354,7 +1355,7 @@ namespace ScalerPhone
 #endif
         spdlog::info("ScalerPhone {}, {} {}.{}.{}, SKSE {}.{}.{}", releaseLabel, edition,
                      profile.game[0], profile.game[1], profile.game[2],
-                     profile.skse[0], profile.skse[1], profile.skse[2]);
+                     actualSKSE[0], actualSKSE[1], actualSKSE[2]);
         ReadSettings();
     }
 

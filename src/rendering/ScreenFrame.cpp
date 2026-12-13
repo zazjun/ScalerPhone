@@ -36,7 +36,7 @@ namespace ScalerPhone::Screen
         view.comparisonRatio = view.ratio;
         view.readout = active ? ratio(view.ratio) : text(TextKey::hud_unavailable_value);
         view.clock = Utf8ToWide(FormatGameClock(sample.gameMinutes, sample.timeFormat, language));
-        view.appEdition = L"1.0.0";
+        view.appEdition = L"1.0.1";
         view.network = text(TextKey::hud_network);
         view.growLabel = text(TextKey::hud_grow);
         view.shrinkLabel = text(TextKey::hud_shrink);

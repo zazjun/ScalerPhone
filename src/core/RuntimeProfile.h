@@ -6,7 +6,7 @@
 
 namespace ScalerPhone
 {
-    inline constexpr REL::Version version{1, 0, 0, 0};
+    inline constexpr REL::Version version{1, 0, 1, 0};
 
     struct RuntimeAddresses
     {
@@ -50,7 +50,6 @@ namespace ScalerPhone
     struct RuntimeProfile
     {
         REL::Version game;
-        REL::Version skse;
         const char* addressLibrary;
         const RuntimeAddresses* addresses;
         bool probeOnly = false;
@@ -58,11 +57,11 @@ namespace ScalerPhone
 
     // Gameplay profiles require verified ABI and call-site signatures.
     inline constexpr std::array supportedRuntimes{
-        RuntimeProfile{{1, 5, 97, 0}, {2, 0, 20, 0}, "Data/SKSE/Plugins/version-1-5-97-0.bin", &se1597, false},
+        RuntimeProfile{{1, 5, 97, 0}, "Data/SKSE/Plugins/version-1-5-97-0.bin", &se1597, false},
 #if defined(SCALERPHONE_AE_PROBE)
-        RuntimeProfile{{1, 6, 1170, 0}, {2, 2, 6, 0}, "Data/SKSE/Plugins/versionlib-1-6-1170-0.bin", nullptr, true},
+        RuntimeProfile{{1, 6, 1170, 0}, "Data/SKSE/Plugins/versionlib-1-6-1170-0.bin", nullptr, true},
 #else
-        RuntimeProfile{{1, 6, 1170, 0}, {2, 2, 6, 0}, "Data/SKSE/Plugins/versionlib-1-6-1170-0.bin", &ae161170, false},
+        RuntimeProfile{{1, 6, 1170, 0}, "Data/SKSE/Plugins/versionlib-1-6-1170-0.bin", &ae161170, false},
 #endif
     };
 
@@ -72,6 +71,21 @@ namespace ScalerPhone
             if (profile.game == game) return &profile;
         }
         return nullptr;
+    }
+
+    // Match complete version tuples, including the distribution/build nibble.
+    // 2.2.7's loader conflicts with the pinned CommonLib runtime selection.
+    inline constexpr bool AcceptsSKSE(REL::Version game, REL::Version skse)
+    {
+        if (game == REL::Version{1, 5, 97, 0}) {
+            return skse == REL::Version{2, 0, 20, 0} ||
+                   skse == REL::Version{2, 0, 19, 0} ||
+                   skse == REL::Version{2, 0, 18, 0};
+        }
+        if (game == REL::Version{1, 6, 1170, 0}) {
+            return skse == REL::Version{2, 2, 6, 0} || skse == REL::Version{2, 2, 8, 0};
+        }
+        return false;
     }
 
     inline constexpr auto advertisedVersions = [] {
