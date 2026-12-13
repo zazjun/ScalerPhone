@@ -1,5 +1,11 @@
 # ScalerPhone 变更记录
 
+## v1.0.1 · 2026-12-13
+
+- Fixed plugin loading with SKSE 2.2.8 on Steam Skyrim AE 1.6.1170, which could leave both the HUD and settings menu unavailable.
+- Added a separate startup log for early plugin rejections.
+- Updated the Size Scaler title on the HUD and live handset screen to 1.0.1.
+
 ## v1.0.0 · 2026-12-13
 
 - Handheld character size control with a live handset screen and linked HUD, with GTS integration or standalone SetScale.

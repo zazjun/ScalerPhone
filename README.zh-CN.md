@@ -105,9 +105,7 @@ GTS 为可选前置，ScalerPhone 可以在未安装 GTS 的环境中独立运�
 
 ## 发布状态
 
-**v1.0.0**
-
-这是已通过用户实机验收并冻结的 v1.0.0 正式基线。Steam Skyrim SE 1.5.97 与 AE 1.6.1170 共用同一安装包；实际验证范围见[兼容性说明](docs/Compatibility.md)。
+**v1.0.1** 已在 [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/202470?tab=files) 发布。本次更新修复了 Steam 版 Skyrim AE 1.6.1170 搭配 SKSE 2.2.8 时插件无法加载的问题，并将 Size Scaler 界面版本号更新为 1.0.1。支持的版本组合见[兼容性说明](docs/Compatibility.md)。
 
 仓库包含工程源码、开发工具及最终的[第一人称动画资产](docs/First_Person.md)。如何校验或用锁定输入复现两份安装包，见[构建指南](docs/BUILDING.md)。
 

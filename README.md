@@ -103,9 +103,7 @@ See the [User Guide](docs/User_Guide.md) for installation, detailed controls, an
 
 ## Release Status
 
-**v1.0.0**
-
-This is the frozen, playtested v1.0.0 release baseline. The installer uses the same files on Steam Skyrim SE 1.5.97 and AE 1.6.1170; see the [compatibility notes](docs/Compatibility.md) for the verification scope.
+**v1.0.1** is available on [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/202470?tab=files). This update fixes loading with SKSE 2.2.8 on Steam Skyrim AE 1.6.1170 and updates the Size Scaler app title to 1.0.1. For supported version pairs, see the [compatibility notes](docs/Compatibility.md).
 
 This repository includes the source, development tools and final [first-person animation assets](docs/First_Person.md). See [Building](docs/BUILDING.md) to verify or reproduce the installer pair from the pinned inputs.
 
