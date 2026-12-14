@@ -1,11 +1,14 @@
-# ScalerPhone - Character Size Control v1.0.0 使用指南
+# ScalerPhone - Character Size Control 使用指南
 
 ## 支持的版本与前置
 
-| 游戏运行时 | SKSE | Address Library 文件 | 验证状态 |
+| 游戏运行时 | 推荐 SKSE | Address Library 文件 | 验证状态 |
 |---|---|---|---|
 | Skyrim SE 1.5.97 | 2.0.20 | `version-1-5-97-0.bin` | 用户验收构建；见[兼容性说明](Compatibility.md) |
-| Skyrim AE 1.6.1170 | 2.2.6 | `versionlib-1-6-1170-0.bin` | 离线验证；实机待独立确认 |
+| Skyrim AE 1.6.1170 | 2.2.8 | `versionlib-1-6-1170-0.bin` | 见[兼容性说明](Compatibility.md) |
+
+请按游戏可执行文件版本安装 SKSE。AE 1.6.1170 也接受 SKSE 2.2.6；不支持 2.2.7。
+
 
 - **必需**　安装与游戏运行时匹配、提供 V1 接口的 Prisma UI。
 - **可选**　SKSE Menu Framework 3.14 或更高的 3.x 版本提供游戏内设置和目标诊断。会自动检测兼容的 SizeMatter NG。通过版本和 DLL SHA-256 核验的 GTS 3.5.5.0 构建使用已离线验证的整体倍率上限规则。未知 DIY 构建若提供兼容的 3.5.x V1 API，则采用保守的个人上限规则。API 不可用时会尝试经验证的原版 `SetScale`。游戏内回归待实测。
@@ -14,9 +17,9 @@
 ## 在 MO2 中安装或升级
 
 1. 旧版升级先收起并卸下手机，退出游戏，在独立 MO2 配置／存档副本上试装。备份升级前配对的 `.ess` 和 `.skse`，同时备份现有用户 INI 与旧 `ScalerPhone.ini`。从旧包切换前，确认旧 INI 能在首次迁移时被找到。若它在即将停用的模组里，先将备份副本放入当前 MO2 Overwrite 的旧路径 `SKSE/Plugins/ScalerPhone.ini`（已有同名文件时先比对来源）。
-2. 在 MO2 安装主包 `ScalerPhone-v1.0.0.zip`。确认 MO2 将包根识别为 Data，启用 `ScalerPhone.esp`，替换时保持原普通 ESP 文件名与加载顺序。停用旧主包、旧中文层以及独立握姿、行为实验和诊断覆盖。用独立目录安装，不要合并旧文件。在 **Conflicts**／**Data** 核对实际获胜的 ESP、DLL、双视角 NIF、第一人称 OAR 文件、默认模板、语言包和 `PrismaUI/views/ScalerPhone/`。主包**不含 PDB**。崩溃分析需要与该 DLL 配套的调试符号。
+2. 在 MO2 安装 [Nexus Mods Files](https://www.nexusmods.com/skyrimspecialedition/mods/202470?tab=files) 上的当前主包。确认 MO2 将包根识别为 Data，启用 `ScalerPhone.esp`，替换时保持原普通 ESP 文件名与加载顺序。停用旧主包、旧中文层以及独立握姿、行为实验和诊断覆盖。用独立目录安装，不要合并旧文件。在 **Conflicts**／**Data** 核对实际获胜的 ESP、DLL、双视角 NIF、第一人称 OAR 文件、默认模板、语言包和 `PrismaUI/views/ScalerPhone/`。主包**不含 PDB**。崩溃分析需要与该 DLL 配套的调试符号。
 3. 旧版请先在存档副本验证。手机记录在 ESP 内的 FormID 保持 `0x01000800`（控制台前缀随加载顺序变化），co-save 记录格式和 INI 配置版本 2 保持兼容。升级时使用原先配对的 `.ess` 与 `.skse`。若旧配置启用了第三人称手机动画覆盖层，请停用该覆盖层。
-4. 从 MO2 启动 SKSE，在可游玩状态确认 插件已初始化。冻结 DLL 日志保留验收时的 `v1.0.0-RC8` 内部标识；实体屏幕与 HUD 不显示 RC 标记。**本模组不会在安装或进游时自动向物品栏发放手机**，请按下方说明主动获取；旧存档中已拥有的手机保持不变。每个存档**仅在首次实际成功装备手机时**解锁 **Size Scaler** 特殊能力，重复装备、卸装或丢弃重获不重复授予；卸装手机后能力仍保留在魔法菜单，使用时须合法装备手机。
+4. 从 MO2 启动 SKSE，在可游玩状态确认插件已初始化；未初始化时先看 `skse64.log`，如果有 `ScalerPhone-startup.log`，也一并检查。**本模组不会在安装或进游时自动向物品栏发放手机**，请按下方说明主动获取；旧存档中已拥有的手机保持不变。每个存档**仅在首次实际成功装备手机时**解锁 **Size Scaler** 特殊能力，重复装备、卸装或丢弃重获不重复授予；卸装手机后能力仍保留在魔法菜单，使用时须合法装备手机。
 5. 在 MO2 **Data** 确认 `SKSE/Plugins/ScalerPhone/ScalerPhone.ini` 来源。首次创建通常在当前实例的 **Overwrite → SKSE → Plugins → ScalerPhone → ScalerPhone.ini**。用户配置跨档使用，`Data/ScalerPhone.defaults.ini` 为只读模板。手改用户 INI 时先退出游戏，修改后重新启动。
 
 ### 旧 INI 的读取顺序
@@ -30,7 +33,7 @@
 
 ### 切换物品栏与魔法菜单的语言
 
-主包默认提供**英文**插件 `ScalerPhone.esp`。中文插件是独立可选覆盖层 `ScalerPhone-v1.0.0-Chinese.zip`：
+主包默认提供**英文**插件 `ScalerPhone.esp`。中文插件是独立可选覆盖层，请下载与主包配对的版本：
 
 1. 在 MO2 中把中文覆盖层安装为独立模组，放在主包**下方**（优先级高于主包），使同名 `ScalerPhone.esp` 与 `textures/ScalerPhone/Screen.dds` 同时获胜。
 2. 加载顺序不变，FormID 与非文本记录完全一致，存档通用。

@@ -1,6 +1,6 @@
 
 cmake_minimum_required(VERSION 3.25)
-project(ScalerPhone VERSION 1.0.1 LANGUAGES C CXX)
+project(ScalerPhone VERSION 1.0.2 LANGUAGES C CXX)
 
 include(CTest)
 option(SCALERPHONE_M0_PROBE "Enable the historical M0 diagnostics target" OFF)

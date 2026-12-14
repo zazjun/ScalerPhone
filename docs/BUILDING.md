@@ -1,6 +1,6 @@
 # Building ScalerPhone
 
-The repository root builds the **ScalerPhone v1.0.0 SKSE plugin** by default. The CMake entry point is [CMakeLists.txt](../CMakeLists.txt); the target definitions are in [cmake/ScalerPhoneTargets.cmake](../cmake/ScalerPhoneTargets.cmake).
+The repository root builds the **ScalerPhone SKSE plugin** at the version defined in CMake. The CMake entry point is [CMakeLists.txt](../CMakeLists.txt); the target definitions are in [cmake/ScalerPhoneTargets.cmake](../cmake/ScalerPhoneTargets.cmake).
 
 ## Toolchain
 
@@ -62,7 +62,7 @@ python -B tools/packaging/release.py --verify-pair X:/ScalerPhone-v1.0.0.zip X:/
 
 Verification needs just the two ZIPs and the repository manifest; it does not require the sidecars or matching filenames. The output is an 85-entry English Full (83 runtime files, `LICENSE` and `NOTICE.txt`) and a two-entry optional Chinese overlay. Pair metadata and the SHA-256 receipt stay outside both ZIPs. The verified encoder was CPython 3.13.14 with zlib 1.3.1. A different ZIP encoder may alter the container digest; if that happens, do not distribute the mismatch as the frozen release.
 
-The frozen DLL keeps the accepted binary's internal text label `v1.0.0-RC8`; the numeric SKSE version stays 1.0.0.0. Source builds use v1.0.0 metadata by default. To reproduce the historical labels in a developer build, pass `-DSCALERPHONE_FROZEN_RC8_METADATA=ON` to CMake. That option is not a claim of independent DLL byte reproducibility. The main/overlay archives are not tracked in Git.
+The frozen DLL keeps the accepted binary's internal text label `v1.0.0-RC8`; the numeric SKSE version stays 1.0.0.0. Current source builds use CMake project version metadata. Only from the original v1.0.0 checkout, to reproduce the historical labels in a developer build, pass `-DSCALERPHONE_FROZEN_RC8_METADATA=ON` to CMake. That option is not a claim of independent DLL byte reproducibility. The main/overlay archives are not tracked in Git.
 
 ## Optional authoring
 

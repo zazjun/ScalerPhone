@@ -32,14 +32,14 @@ def main():
     ae = QueryInput(packed(2, 2, 6), ae_runtime, 0, 0)
     # CommonLib's PluginVersionData::compatibleVersions starts at 0x30C.
     version_export = (ctypes.c_ubyte * (0x30C + 16 * 4)).in_dll(dll, "SKSEPlugin_Version")
-    expected_version = packed(1, 0, 1, 0)
+    expected_version = packed(1, 0, 2, 0)
     assert ctypes.c_uint32.from_buffer(version_export, 4).value == expected_version, "incorrect SKSE version export"
     declared = (ctypes.c_uint32 * 16).from_buffer(version_export, 0x30C)
     advertised = [runtime, ae_runtime]
     assert list(declared) == advertised + [0] * (16 - len(advertised)), "advertised runtimes must agree with Query"
     assert version_export[0x304] & 1, "export must set noStructUse"
     variant = "AE probe" if args.ae_probe else "production"
-    print(f"PASS {variant} v1.0.1 export advertises SE 1.5.97 and AE 1.6.1170 with noStructUse")
+    print(f"PASS {variant} v1.0.2 export advertises SE 1.5.97 and AE 1.6.1170 with noStructUse")
     supported = QueryInput(skse, runtime, 0, 0)
     # Keep negative checks entirely separate from a real Data tree. This is
     # not a simulated successful load: accepted tuples stop at the AL gate.
@@ -77,7 +77,7 @@ def main():
                     lines = log.read_bytes()[size:].decode("ascii").splitlines()
                     assert len(lines) == (1 if accepted else 2), label
                     stage = "Load/AddressLibrary" if accepted else "Query"
-                    assert all(f"stage={stage} " in line and "ScalerPhone 1.0.1 " in line for line in lines), label
+                    assert all(f"stage={stage} " in line and "ScalerPhone 1.0.2 " in line for line in lines), label
                     if accepted:
                         assert "file missing" in lines[-1]
                         assert f"SKSE=2.{(probe.skse >> 16) & 255}.{(probe.skse >> 4) & 4095}.0 " in lines[-1]

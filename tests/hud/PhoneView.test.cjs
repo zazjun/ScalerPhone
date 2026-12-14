@@ -40,10 +40,10 @@ const context = {
 };
 const run = (filename) => vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../../src/ui/hud", filename), "utf8"), context);
 const markup = fs.readFileSync(path.join(__dirname, "../../src/ui/hud/SizeScaler.html"), "utf8");
-assert.match(markup, /<h1>Size Scaler <span id="appVersion">1\.0\.1<\/span><\/h1>/,
+assert.match(markup, /<h1>Size Scaler <span id="appVersion">1\.0\.2<\/span><\/h1>/,
     "the app title is fixed in the actual HUD markup");
 const appVersion = context.document.getElementById("appVersion");
-appVersion.textContent = "1.0.1";
+appVersion.textContent = "1.0.2";
 run("PhoneView.js");
 const accept = (object) => {
     const language = object.language ?? "zh-CN";
@@ -71,11 +71,11 @@ assert.equal(node("limitPrimary").textContent, "上限 8.00×");
 assert.equal(node("limitSecondary").textContent, "有效 7.00×");
 assert.equal(node("goalBadge").textContent, "目标 2.00×");
 assert.equal(node("gameClock").textContent, "11:15 AM");
-assert.equal(appVersion.textContent, "1.0.1");
+assert.equal(appVersion.textContent, "1.0.2");
 assert.deepEqual(acknowledgements, ["1"]);
 
 accept({ ...state, seq: 2, appVersion: "0.6.9", appBuild: 1, appCandidate: "RC6", actual: 2, feedback: 1 });
-assert.equal(appVersion.textContent, "1.0.1", "even legacy release-bearing packets cannot change the app title");
+assert.equal(appVersion.textContent, "1.0.2", "even legacy release-bearing packets cannot change the app title");
 assert.equal(height("targetFigure") / height("comparisonFigure"), 2);
 assert.ok(node("targetFigure").style.transform.startsWith("translateX(")
     && !node("targetFigure").style.transform.startsWith("translateX(-"), "target moves right");
@@ -283,7 +283,7 @@ if (fs.existsSync(nativeFixture)) {
     assert.equal(node("targetName").textContent, injection);
     assert.equal(node("emptyHint").textContent, "再開してください");
     assert.equal(node("growLabel").textContent, "拡大");
-    assert.equal(appVersion.textContent, "1.0.1", "the real native packet leaves the app title unchanged");
+    assert.equal(appVersion.textContent, "1.0.2", "the real native packet leaves the app title unchanged");
     for (const key of ["appVersion", "appBuild", "appCandidate"]) assert.equal(Object.hasOwn(packet, key), false);
     assert.equal(node("targetName").innerHTML, undefined);
     assert.equal(packet.lengthUnit, 1);

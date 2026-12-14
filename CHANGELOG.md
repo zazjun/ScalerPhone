@@ -1,5 +1,11 @@
 # ScalerPhone 变更记录
 
+## v1.0.2 (test candidate)
+
+- Persist settings through direct INI file I/O and verify the final file before reporting success.
+- Add configuration load and save diagnostics. Tested with standard Data and isolated MO2 virtual filesystem paths; in-game restart verification remains pending.
+- Align the Size Scaler HUD and dynamic handset display with the v1.0.2 test candidate.
+
 ## v1.0.1 · 2026-12-13
 
 - Fixed plugin loading with SKSE 2.2.8 on Steam Skyrim AE 1.6.1170, which could leave both the HUD and settings menu unavailable.

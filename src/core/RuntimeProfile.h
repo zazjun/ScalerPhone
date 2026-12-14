@@ -6,7 +6,7 @@
 
 namespace ScalerPhone
 {
-    inline constexpr REL::Version version{1, 0, 1, 0};
+    inline constexpr REL::Version version{1, 0, 2, 0};
 
     struct RuntimeAddresses
     {

@@ -38,12 +38,12 @@ Although its origins are rooted in GTS, ScalerPhone is an independently develope
 
 ## Compatibility
 
-| Game runtime | SKSE |
+| Game runtime | Recommended SKSE |
 | --- | --- |
 | Skyrim SE 1.5.97 | SKSE 2.0.20 |
-| Skyrim AE 1.6.1170 | SKSE 2.2.6 |
+| Skyrim AE 1.6.1170 | SKSE 2.2.8 |
 
-One package targets these two Windows Steam builds. Match SKSE and Address Library to the game executable. Detailed compatibility and verification information is available in the [Known Limitations](docs/KNOWN_LIMITATIONS.md).
+One package targets these two Windows Steam builds. Match SKSE and Address Library to the game executable. See the [compatibility notes](docs/Compatibility.md) for other accepted SKSE versions. On AE 1.6.1170, skip SKSE 2.2.7 and use 2.2.8.
 
 ## Requirements
 
@@ -103,9 +103,11 @@ See the [User Guide](docs/User_Guide.md) for installation, detailed controls, an
 
 ## Release Status
 
+Source on this branch includes the v1.0.2 configuration persistence fix. The current player download on Nexus Mods is still v1.0.1.
+
 **v1.0.1** is available on [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/202470?tab=files). This update fixes loading with SKSE 2.2.8 on Steam Skyrim AE 1.6.1170 and updates the Size Scaler app title to 1.0.1. For supported version pairs, see the [compatibility notes](docs/Compatibility.md).
 
-This repository includes the source, development tools and final [first-person animation assets](docs/First_Person.md). See [Building](docs/BUILDING.md) to verify or reproduce the installer pair from the pinned inputs.
+This repository includes the source, development tools and final [first-person animation assets](docs/First_Person.md). See [Building](docs/BUILDING.md) for source builds and verification of the archived v1.0.0 installer pair.
 
 ## Development
 

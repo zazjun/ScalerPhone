@@ -40,12 +40,12 @@ GTS 为体型相关机制与互动玩法提供了丰富的基础，而 ScalerPho
 
 ## 兼容性
 
-| 游戏版本 | SKSE |
+| 游戏版本 | 推荐 SKSE |
 | --- | --- |
 | Skyrim SE 1.5.97 | SKSE 2.0.20 |
-| Skyrim AE 1.6.1170 | SKSE 2.2.6 |
+| Skyrim AE 1.6.1170 | SKSE 2.2.8 |
 
-两种 Steam 运行时共用一个安装包。请按游戏版本选择 SKSE 与 Address Library。详细兼容性及验证情况参见[已知限制](docs/KNOWN_LIMITATIONS.md)。
+两种 Steam 运行时共用一个安装包。请按游戏版本选择 SKSE 与 Address Library。其他可用的 SKSE 版本见[兼容性说明](docs/Compatibility.md)。AE 1.6.1170 请跳过 SKSE 2.2.7，使用 2.2.8。
 
 ## 前置需求
 
@@ -105,9 +105,11 @@ GTS 为可选前置，ScalerPhone 可以在未安装 GTS 的环境中独立运�
 
 ## 发布状态
 
+本分支源码已包含 v1.0.2 配置保存修复。Nexus Mods 当前玩家下载仍为 v1.0.1。
+
 **v1.0.1** 已在 [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/202470?tab=files) 发布。本次更新修复了 Steam 版 Skyrim AE 1.6.1170 搭配 SKSE 2.2.8 时插件无法加载的问题，并将 Size Scaler 界面版本号更新为 1.0.1。支持的版本组合见[兼容性说明](docs/Compatibility.md)。
 
-仓库包含工程源码、开发工具及最终的[第一人称动画资产](docs/First_Person.md)。如何校验或用锁定输入复现两份安装包，见[构建指南](docs/BUILDING.md)。
+仓库包含工程源码、开发工具及最终的[第一人称动画资产](docs/First_Person.md)。源码构建及历史 v1.0.0 安装包的校验方式见[构建指南](docs/BUILDING.md)。
 
 ## 项目开发
 

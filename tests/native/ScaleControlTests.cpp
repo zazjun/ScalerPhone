@@ -2160,6 +2160,20 @@ int main(int argc, char** argv)
         Require(repaired.dynamicScreenMaxHz == 15 && !repaired.dynamicScreen, "repair the rate and keep the toggle");
     });
 
+    test("round-trip a UTF-8 BOM configuration without a profile API cache", [] {
+        const auto path = std::filesystem::temp_directory_path() / ("ScalerPhone-raw-" +
+            std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".ini");
+        struct Cleanup { std::filesystem::path file; ~Cleanup() { std::error_code ec; std::filesystem::remove(file, ec); } } cleanup{path};
+        std::ofstream(path, std::ios::binary) << "\xef\xbb\xbf" "[Display]\r\nHUDScale=117\r\n; preserved\r\n";
+        auto cfg = ReadSettingsFile(path);
+        Require(cfg.hudScale == 117, "read first section after UTF-8 BOM from disk");
+        cfg.timeFormat = TimeFormat::twentyFourHour;
+        Require(SaveSettingsFile(path, cfg) && ReadSettingsFile(path) == cfg, "disk-backed save and reopen");
+        std::ifstream input(path, std::ios::binary);
+        std::string bytes{std::istreambuf_iterator<char>(input), {}};
+        Require(bytes.starts_with("\xef\xbb\xbf") && bytes.find("; preserved") != bytes.npos, "keep encoding and comments");
+    });
+
     test("INI migration preserves unknown data and reloads persisted settings", [] {
         const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
         const auto file = std::filesystem::current_path() / ("ScalerPhone-config-test-" + std::to_string(nonce) + ".ini");
@@ -2506,10 +2520,10 @@ int main(int argc, char** argv)
                 "executable directory determines virtual Data even when the working directory differs");
             auto config = ReadOrCreateSettings(paths);
             if (_wgetenv(L"SCALERPHONE_TEST_REOPEN_INI")) {
-                Require(config.hudScale == 117, "a fresh process reads the persisted user INI");
+                Require(config.hudScale == 117 && config.bind == 65 && !config.onlyFemaleGrowth && config.rate == 2.75 && config.timeFormat == TimeFormat::twentyFourHour, "a fresh process reads the persisted user INI");
             } else {
-                Require(config.hudScale == 112 && ReadSettingsFile(paths.user) == config, "startup reads the virtual template and creates a user INI");
-                config.hudScale = 117;
+                Require(config.hudScale == (_wgetenv(L"SCALERPHONE_TEST_EMPTY_INI") ? 100 : 112) && ReadSettingsFile(paths.user) == config, "startup reads the virtual template and creates a user INI");
+                config.hudScale = 117; config.bind = 65; config.onlyFemaleGrowth = false; config.rate = 2.75; config.timeFormat = TimeFormat::twentyFourHour;
                 Require(SaveSettingsFile(paths.user, config), "update the user INI through virtual Data");
                 Require(ReadSettingsFile(paths.user) == config, "updated values are visible through USVFS");
                 const auto reader = CreateFileW(paths.user.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,

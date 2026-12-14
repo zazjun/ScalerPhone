@@ -1,4 +1,4 @@
-# ScalerPhone v1.0.1 · compatibility
+# ScalerPhone · compatibility
 
 One x64 production build targets two Windows Steam game versions. Check the version of SkyrimSE.exe, not which content upgrade you own.
 

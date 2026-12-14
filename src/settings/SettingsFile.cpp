@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "Settings.h"
+#include "SettingsIni.h"
 #include "Localization.h"
 
 #include <Windows.h>
@@ -67,25 +68,21 @@ namespace ScalerPhone
         }
 
         template<class T>
-        bool Read(const std::filesystem::path& file, const wchar_t* section, const wchar_t* key, T& value, bool* present = nullptr)
+        bool Read(const SettingsIni& file, const wchar_t* section, const wchar_t* key, T& value, bool* present = nullptr)
         {
-            wchar_t raw[96]{};
-            constexpr auto absent = L"\x01";
-            const auto length = GetPrivateProfileStringW(section, key, absent, raw,
-                static_cast<DWORD>(std::size(raw)), file.c_str());
-            const bool found = length != 1 || raw[0] != absent[0];
-            if (present) *present = found;
-            if (!found) return true;
-            if (length >= std::size(raw) - 1 || std::any_of(raw, raw + length, [](wchar_t c) { return c > 127; })) {
-                return false;
-            }
+            auto text = file.get(section, key);
+            if (present) *present = text.has_value();
+            if (!text) return true;
+            const auto* raw = text->c_str();
+            const auto length = text->size();
+            if (length >= 95 || std::any_of(raw, raw + length, [](wchar_t c) { return c > 127; })) return false;
             if constexpr (std::is_same_v<T, bool>) {
                 if (_wcsicmp(raw, L"true") == 0 || _wcsicmp(raw, L"false") == 0) {
                     value = _wcsicmp(raw, L"true") == 0;
                     return true;
                 }
             }
-            char ascii[std::size(raw)]{};
+            char ascii[96]{};
             std::transform(raw, raw + length, ascii, [](wchar_t c) { return static_cast<char>(c); });
             std::conditional_t<std::is_same_v<T, bool> || std::is_enum_v<T>, int, T> parsed{};
             const auto [end, error] = std::from_chars(ascii, ascii + length, parsed);
@@ -96,44 +93,18 @@ namespace ScalerPhone
             return true;
         }
 
-        bool ReadLanguageId(const std::filesystem::path& file, std::string& value, bool& present, bool& numeric)
+        bool ReadLanguageId(const SettingsIni& file, std::string& value, bool& present, bool& numeric)
         {
-            wchar_t raw[1024]{};
-            const auto length = GetPrivateProfileStringW(L"Display", L"Language", L"\x01", raw,
-                static_cast<DWORD>(std::size(raw)), file.c_str());
-            present = length != 1 || raw[0] != L'\x01';
+            auto text = file.get(L"Display", L"Language");
+            present = text.has_value();
             if (!present) return true;
-            if (length >= std::size(raw) - 1) return false;
-            const auto utf8 = WideToUtf8({raw, length});
+            if (text->size() >= 1023) return false;
+            const auto utf8 = WideToUtf8(*text);
             const auto id = MigrateLanguageId(utf8);
             if (!ValidLanguageId(id)) return false;
             numeric = id != utf8;
             value = id;
             return true;
-        }
-
-        // The profile API can write Unicode only to a file with a UTF-16LE BOM.
-        // Upgrade the staged copy when needed, preserving the existing ANSI text and comments.
-        bool EnableUnicodeConfig(const std::filesystem::path& file)
-        {
-            std::ifstream input(file, std::ios::binary | std::ios::ate);
-            const std::streamoff size = input.tellg();
-            if (size < 0 || size > INT_MAX) return false;
-            std::string bytes(static_cast<std::size_t>(size), '\0');
-            if (!input.seekg(0) || !input.read(bytes.data(), size)) return false;
-            input.close();
-            if (bytes.starts_with("\xff\xfe")) return true;
-            std::wstring contents(1, L'\ufeff');
-            if (!bytes.empty()) {
-                const auto count = MultiByteToWideChar(CP_ACP, 0, bytes.data(), static_cast<int>(bytes.size()), nullptr, 0);
-                if (!count) return false;
-                contents.resize(1 + static_cast<std::size_t>(count));
-                if (!MultiByteToWideChar(CP_ACP, 0, bytes.data(), static_cast<int>(bytes.size()), contents.data() + 1, count)) return false;
-            }
-            std::ofstream output(file, std::ios::binary | std::ios::trunc);
-            output.write(reinterpret_cast<const char*>(contents.data()), static_cast<std::streamsize>(contents.size() * sizeof(wchar_t)));
-            output.close();
-            return !!output;
         }
 
         constexpr int fileVersion = 2;
@@ -174,8 +145,11 @@ namespace ScalerPhone
         // Strict reads reject malformed templates and confirm that every setting made it to the staging file.
         enum class SettingsRead { user, legacy, defaults, staging };
 
-        std::optional<Settings> ParseSettings(const Path& file, SettingsRead kind, bool* hasPersisted = nullptr)
+        std::optional<Settings> ParseSettings(const Path& path, SettingsRead kind, bool* hasPersisted = nullptr)
         {
+            const auto document = SettingsIni::load(path);
+            if (!document) return std::nullopt;
+            const auto& file = *document;
             const bool complete = kind == SettingsRead::staging;
             const bool strict = kind == SettingsRead::defaults || complete;
             Settings config;
@@ -355,8 +329,12 @@ namespace ScalerPhone
         if (hasPersisted) *hasPersisted = false;
         if (paths.user.empty()) return ReadDefaultSettings(paths);
         std::error_code error;
-        if (std::filesystem::exists(paths.user, error) || error) {
-            return ParseSettings(paths.user, SettingsRead::user, hasPersisted).value_or(Settings{});
+        const bool exists = std::filesystem::exists(paths.user, error);
+        spdlog::info("INI load: {}; exists={} status={}", WideToUtf8(paths.user.native()), exists, error.value());
+        if (exists || error) {
+            const auto parsed = ParseSettings(paths.user, SettingsRead::user, hasPersisted);
+            spdlog::info("INI load result: {}", parsed ? "parsed user configuration" : "unreadable or unsupported; using defaults");
+            return parsed.value_or(Settings{});
         }
         std::optional<Settings> migrated;
         for (const auto& legacy : paths.legacy) {
@@ -384,35 +362,37 @@ namespace ScalerPhone
         }
         const auto attributes = GetFileAttributesW(file.c_str());
         const bool exists = attributes != INVALID_FILE_ATTRIBUTES;
+        std::optional<SettingsIni> document;
         if (exists) {
             int oldSchema{};
+            document = SettingsIni::load(file);
+            if (!document) { spdlog::warn("INI save refused unreadable file: {}", WideToUtf8(file.native())); return false; }
             if ((attributes & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_DIRECTORY))
-                || (Read(file, L"Config", L"Version", oldSchema) && oldSchema > fileVersion)) {
+                || (Read(*document, L"Config", L"Version", oldSchema) && oldSchema > fileVersion)) {
+                spdlog::warn("INI save refused: {}, attributes={}, schema={}", WideToUtf8(file.native()), attributes, oldSchema);
                 return false;
             }
         } else {
-            const auto error = GetLastError();
-            if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND) return false;
+            const auto code = GetLastError();
+            if (code != ERROR_FILE_NOT_FOUND && code != ERROR_PATH_NOT_FOUND) {
+                spdlog::warn("INI attributes failed {}: {}", WideToUtf8(file.native()), code);
+                return false;
+            }
+            document.emplace();
         }
         std::error_code error;
-        if (!file.parent_path().empty()) std::filesystem::create_directories(file.parent_path(), error);
-        if (error) return false;
-
+        const bool created = !file.parent_path().empty() && std::filesystem::create_directories(file.parent_path(), error);
+        if (error) { spdlog::warn("INI create directory failed {}: {}", WideToUtf8(file.parent_path().native()), error.message()); return false; }
+        if (created) spdlog::info("INI created directory: {}", WideToUtf8(file.parent_path().native()));
         const auto temporary = StageFile(file);
-        if (temporary.empty()) return false;
-        bool ok = !exists || CopyFileW(file.c_str(), temporary.c_str(), FALSE);
-        if (ok && std::ranges::any_of(config.language, [](unsigned char ch) { return ch >= 0x80; })) {
-            ok = EnableUnicodeConfig(temporary);
-        }
-        const auto language = Utf8ToWide(config.language);
-        ok = ok && WritePrivateProfileStringW(L"Display", L"Language", language.c_str(), temporary.c_str());
-        const auto version = std::to_wstring(fileVersion);
-        ok = ok && WritePrivateProfileStringW(L"Config", L"Version", version.c_str(), temporary.c_str());
+        if (temporary.empty()) { auto code = GetLastError(); spdlog::warn("INI staging creation failed {}: {}", WideToUtf8(file.native()), code); return false; }
+        document->put(L"Display", L"Language", Utf8ToWide(config.language));
+        document->put(L"Config", L"Version", std::to_wstring(fileVersion));
         VisitSettings(config, [&](const wchar_t* section, const wchar_t* key, const auto& value) {
-            if (ok) {
+            {
                 if constexpr (std::is_same_v<std::decay_t<decltype(value)>, bool>) {
                     if (UsesTextBoolean(key)) {
-                        ok = WritePrivateProfileStringW(section, key, value ? L"true" : L"false", temporary.c_str());
+                        document->put(section, key, value ? L"true" : L"false");
                         return;
                     }
                 }
@@ -421,17 +401,21 @@ namespace ScalerPhone
                     else return +value;
                 }();
                 const auto text = std::format(L"{}", number);
-                ok = WritePrivateProfileStringW(section, key, text.c_str(), temporary.c_str());
+                document->put(section, key, text);
             }
         });
-        // The profile API returns zero when the null-argument cache flush completes.
-        WritePrivateProfileStringW(nullptr, nullptr, nullptr, temporary.c_str());
-        ok = ok && Flush(temporary) && ParseSettings(temporary, SettingsRead::staging) == config;
-        ok = ok && Publish(temporary, file, exists);
+        const char* stage = "serialize";
+        bool ok = document->save(temporary);
+        if (ok) { stage = "flush"; ok = Flush(temporary); }
+        if (ok) { stage = "stage readback"; ok = ParseSettings(temporary, SettingsRead::staging) == config; }
+        if (ok) { stage = "publish"; ok = Publish(temporary, file, exists); }
+        if (ok) { stage = "destination readback"; ok = ParseSettings(file, SettingsRead::staging) == config; }
         if (!ok) {
+            const auto code = GetLastError();
+            spdlog::warn("INI save failed at {}: {}; last Win32 status {}", stage, WideToUtf8(file.native()), code);
             DeleteFileW(temporary.c_str());
         } else {
-            WritePrivateProfileStringW(nullptr, nullptr, nullptr, file.c_str());
+            spdlog::info("INI {} and verified: {}", exists ? "updated" : "created", WideToUtf8(file.native()));
         }
         return ok;
     }
