@@ -210,13 +210,17 @@ namespace ScalerPhone
         return goal && Queue(sample, *goal, canGrow);
     }
 
-    bool GtsMotion::NudgeFromVisible(GtsScaleSample sample, int count, double step, bool canGrow)
+    bool GtsMotion::NudgeWithVisualHold(GtsScaleSample sample, int count, double step, bool canGrow)
     {
-        if (!NudgeGoal(sample, count, step, canGrow, false)) return false;
+        // Compute intent before stopping the previous write: the model can still lag
+        // the acknowledged target, or the phone may be partway through its own ramp.
+        const auto goal = NudgeGoal(sample, count, step, canGrow, false);
+        if (!goal) return false;
         auto planned = *this;
         planned.Cancel();
         sample.target = sample.visual;
-        if (!planned.Nudge(sample, count, step, canGrow)) return false;
+        // Only rebase execution. Validate the same goal again against the held pose.
+        if (!planned.Queue(sample, *goal, canGrow)) return false;
         *this = std::move(planned);
         return true;
     }

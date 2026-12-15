@@ -2,6 +2,7 @@
 
 ## v1.0.2 (test candidate)
 
+- Fixed undersized mouse-wheel steps in Delayed mode with GTS when the actor was still moving toward the previous target. The pause and resume timing is unchanged.
 - Persist settings through direct INI file I/O and verify the final file before reporting success.
 - Add configuration load and save diagnostics. Tested with standard Data and isolated MO2 virtual filesystem paths; in-game restart verification remains pending.
 - Align the Size Scaler HUD and dynamic handset display with the v1.0.2 test candidate.

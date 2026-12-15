@@ -170,6 +170,12 @@ assert.equal(acknowledgements.at(-1), "17");
 let seq = 17;
 const publish = (changes) => accept({ ...state, ...changes, seq: ++seq });
 
+for (const [requested, backendTarget] of [[1.2161195, 1.0885555], [null, 1.2161195]]) {
+    publish({ actual: 1.0885555, requested, backendTarget, deferredScale: true, awaitingSettle: !!requested });
+    assert.equal(node("readout").textContent, "1.09\u00D7");
+    assert.equal(node("goalBadge").textContent, "\u76EE\u6807 1.22\u00D7");
+}
+
 const lengthCases = fs.readFileSync(path.join(__dirname, "LengthFormatCases.tsv"), "utf8")
     .trimEnd().split(/\r?\n/).slice(1);
 for (const row of lengthCases) {

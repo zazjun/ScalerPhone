@@ -3569,25 +3569,161 @@ int main(int argc, char** argv)
         Require(!motion.StopOwnedTransition(sample), "observed changes lose ownership even if the target later matches");
     });
 
-    test("new deferred shrink starts from the stopped visible scale", [] {
+    test("delayed GTS: replay the SE hold without charging visual lag to the next step", [] {
+        ScaleOptions options;
+        options.mode = ScaleMode::delayed;
+        GtsMotion motion;
+        Require(motion.Configure(options, {}), "configure delayed mode");
+        GtsScaleSample sample{ 1.0161195F, 1.0161195F, 1.44F, 1.0F, 1.0F, {} };
+        Require(motion.Nudge(sample, 1, 0.10, true) && motion.Resume(sample, true), "first detent");
+        for (int i = 0; i < 10 && motion.IsMoving(); ++i) {
+            const auto write = motion.Advance(sample, 0.02, true);
+            Require(write && motion.Confirm(*write), "acknowledge first trajectory");
+            sample.target = *write;
+        }
+        Near(sample.target, 1.1161195);
+        sample.visual = 1.0885555F;
+        auto plan = motion;
+        Require(plan.StopOwnedTransition(sample) == sample.visual
+            && plan.NudgeWithVisualHold(sample, 1, 0.10, true), "plan hold for lagging model");
+        Near(plan.Requested().value_or(0), 1.2161195);
+    });
+
+    test("delayed GTS reversal subtracts from the acknowledged goal, not the stopped pose", [] {
         GtsMotion motion;
         ScaleOptions options;
-        options.mode = ScaleMode::immediate;
-        Require(motion.Configure(options, {}), "configure immediate mode");
+        options.mode = ScaleMode::delayed;
+        Require(motion.Configure(options, {}), "configure delayed mode");
         GtsScaleSample sample{ 1.5F, 1.5F, 5.0F, 1.0F, 1.0F, {} };
         Require(motion.Nudge(sample, 1, 1.5, true), "command a growth to 3x");
-        const auto old = motion.Advance(sample, 0.02, true);
-        Require(old && motion.Confirm(*old), "confirm old GTS target");
-        sample.target = *old;
+        Require(motion.Resume(sample, true), "resume initial ramp");
+        for (int i = 0; i < 100 && motion.IsMoving(); ++i) {
+            const auto old = motion.Advance(sample, 0.02, true);
+            Require(old && motion.Confirm(*old), "confirm old GTS target");
+            sample.target = *old;
+        }
+        Near(sample.target, 3.0);
         auto planned = motion;
         Require(planned.StopOwnedTransition(sample) == sample.visual
-            && planned.NudgeFromVisible(sample, -1, 0.1, true), "build a new shrink from 1.5x");
-        Near(*planned.Requested(), 1.4);
+            && planned.NudgeWithVisualHold(sample, -1, 0.1, true), "decrement from the 3x goal");
+        Near(*planned.Requested(), 2.9);
         sample.target = sample.visual;
         Require(planned.Nudge(sample, -2, 0.1, true, true), "further detents accumulate");
-        Near(*planned.Requested(), 1.2);
+        Near(*planned.Requested(), 2.7);
         Require(planned.Resume(sample, true), "commit after the quiet period");
-        Near(*planned.Advance(sample, 0.02, true), 1.2);
+        Near(*planned.Advance(sample, 0.02, true), 1.52);
+    });
+
+    test("wheel goals and backend confirmations agree across all three modes", [] {
+        for (auto mode : { ScaleMode::immediate, ScaleMode::smooth, ScaleMode::delayed }) {
+            ScaleOptions options;
+            options.mode = mode;
+            options.minimum = 0.5;
+            options.maximum = 3.0;
+            const bool delay = mode == ScaleMode::delayed;
+            ScaleControl native;
+            GtsMotion gts;
+            auto actor = Sample(100);
+            GtsScaleSample sample{ 1.F, 1.F, 4.F, 1.F, 1.F, {NaturalSource::authored, 100}, GtsCapSemantics::overall };
+            GtsSetterFixture setter(sample.cap, 1.F, 4.F, 1.F);
+            Require(native.Configure(options) && native.Bind(actor, true)
+                && gts.Configure(options, options.maximum), "set up both backends");
+            auto nudge = [&](int count, double expected) {
+                Require(native.Nudge(actor, count, true, delay)
+                    && gts.Nudge(sample, count, native.Step(), true, delay), "accept wheel input");
+                Near(native.Requested().value_or(0), expected);
+                Near(gts.Requested().value_or(0), expected);
+            };
+            auto advance = [&] {
+                Tick(native, actor);
+                if (const auto command = gts.Advance(sample, .02, true)) {
+                    auto result = setter.Submit(*command);
+                    Require(result.target && gts.Confirm(*result.target), "setter readback");
+                    sample.target = setter.ReadTarget();
+                    sample.visual = sample.target; // No visual lag for the cross-mode control.
+                }
+            };
+            auto finish = [&](double expected) {
+                if (delay) Require(native.Resume(actor, true) && gts.Resume(sample, true), "resume at deadline");
+                for (int i = 0; i < 200 && (native.IsMoving() || gts.IsMoving()); ++i) advance();
+                Require(!native.IsMoving() && !gts.IsMoving(), "both trajectories complete");
+                Near(actor.scale.actual / 100.0, expected);
+                Near(setter.ReadTarget(), expected);
+            };
+            nudge(1, 1.10);
+            finish(1.10);
+            nudge(-1, 1.00);
+            finish(1.00);
+            nudge(-1, 0.90);
+            finish(0.90);
+            nudge(1, 1.00);
+            finish(1.00);
+            for (int sign : { 1, -1 }) {
+                const auto start = sign > 0 ? 1.0 : 2.0;
+                for (int i = 1; i <= 10; ++i) nudge(sign, start + sign * i * .10);
+                finish(start + sign);
+            }
+            for (int i = 0; i < 500; ++i) {
+                nudge(1, 1.10);
+                nudge(-1, 1.00);
+            }
+            finish(1.00);
+            nudge(1, 1.10);
+            Require(native.SetStep(.01), "change step during gesture");
+            nudge(1, 1.11);
+            finish(1.11);
+            Require(native.SetStep(1.), "large step");
+            nudge(3, 3.);
+            finish(3.);
+            nudge(-4, .5);
+            finish(.5);
+            nudge(1, 1.5);
+            if (delay) Require(native.Resume(actor, true) && gts.Resume(sample, true), "start ramp");
+            advance();
+            nudge(1, 2.5);
+            finish(2.5);
+            Require(native.Reset(actor, true) && gts.Reset(sample), "reset after gestures");
+            finish(1.);
+            nudge(1, 2.);
+            actor.actor.id += 1;
+            Require(native.Bind(actor, true) && !native.Requested(), "new binding clears old goal");
+            options.mode = mode == ScaleMode::smooth ? ScaleMode::delayed : ScaleMode::smooth;
+            Require(gts.Configure(options, {}) && !gts.Requested(), "mode change clears old GTS goal");
+        }
+    });
+
+    test("delayed GTS: interrupt a partial write, reverse, change step and resume from the held pose", [] {
+        using namespace std::chrono_literals;
+        ScaleOptions options;
+        options.mode = ScaleMode::delayed;
+        GtsMotion motion;
+        Require(motion.Configure(options, {}), "configure");
+        GtsScaleSample sample{ 1.F, 1.F, 5.F, 1.F, 1.F, {} };
+        Require(motion.Nudge(sample, 5, .10, true) && motion.Resume(sample, true), "start toward 1.50");
+        const auto first = motion.Advance(sample, .02, true);
+        Require(first && motion.Confirm(*first), "confirm an intermediate write");
+        sample.target = *first;
+        sample.visual = 1.01F;
+        auto plan = motion;
+        Require(plan.StopOwnedTransition(sample) == sample.visual
+            && plan.NudgeWithVisualHold(sample, -1, .10, true), "interrupt and reverse one notch");
+        Near(plan.Requested().value_or(0), 1.40);
+        sample.target = sample.visual;
+        DeferredScale timer;
+        const auto start = DeferredScale::Clock::time_point{};
+        timer.Adjusted(start);
+        Require(timer.Waiting(start + 300ms, false) && plan.Nudge(sample, 1, .01, true, true), "add before deadline");
+        timer.Adjusted(start + 300ms);
+        Near(plan.Requested().value_or(0), 1.41);
+        Require(timer.Waiting(start + 649ms, false) && !timer.Waiting(start + 650ms, false)
+            && plan.Resume(sample, true), "restart 350 ms quiet period");
+        for (int i = 0; i < 50 && plan.IsMoving(); ++i) {
+            const auto command = plan.Advance(sample, .02, true);
+            Require(command && plan.Confirm(*command), "acknowledge trajectory");
+            sample.target = *command;
+            if (i == 0) Near(sample.target, 1.03); // Start at the hold, not the outstanding goal.
+        }
+        Near(sample.target, 1.41);
     });
 
     test("race keywords admit playable humanoids and follower races but exclude tagged monsters and children", [] {

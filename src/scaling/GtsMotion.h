@@ -35,7 +35,7 @@ namespace ScalerPhone
     public:
         bool Configure(const ScaleOptions& options, std::optional<double> maximum);
         bool Nudge(const GtsScaleSample& sample, int count, double step, bool canGrow, bool keepGoal = false);
-        bool NudgeFromVisible(GtsScaleSample sample, int count, double step, bool canGrow);
+        bool NudgeWithVisualHold(GtsScaleSample sample, int count, double step, bool canGrow);
         bool Reset(const GtsScaleSample& sample);
         bool Resume(const GtsScaleSample& sample, bool canGrow);
         void ObserveTarget(const std::optional<GtsScaleSample>& sample);

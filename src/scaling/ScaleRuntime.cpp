@@ -123,7 +123,7 @@ namespace ScalerPhone::RuntimeDetail
             && (!NativeCoexistence() || (sample.model && !nativeWrites.Blocked(sample.native.actor.id, targetHandle.native_handle())));
     }
 
-    bool StopOwnedGtsTransition(const GtsScaleSample& sample)
+    bool StopOwnedGtsTransition(GtsScaleSample& sample)
     {
         const auto command = gtsMotion.StopOwnedTransition(sample);
         const auto actor = targetHandle.get();
@@ -131,16 +131,22 @@ namespace ScalerPhone::RuntimeDetail
         const auto stopped = gtsBackend.Apply(*actor, sample, gtsMotion, *command, true, true);
         spdlog::debug("Stop prior ScalerPhone transition {:08X}, requested={} acknowledged={}",
                       control.Target(), *command, stopped.target.value_or(0));
-        return stopped.target && std::abs(*stopped.target - *command) <= std::max(0.0001F, *command * 0.0001F);
+        if (!stopped.target || !(std::abs(*stopped.target - *command) <= std::max(0.0001F, *command * 0.0001F))) {
+            return false;
+        }
+        // Further wheel events in this poll must see our acknowledged hold, not a
+        // stale target that looks like an external write on a direction change.
+        sample.target = *stopped.target;
+        return true;
     }
 
-    bool QueueGtsNudge(const GtsScaleSample& sample, int count, bool canGrow)
+    bool QueueGtsNudge(GtsScaleSample& sample, int count, bool canGrow)
     {
         const auto step = control.Step();
         if (settings.Deferred() && !deferredScale.Pending()) {
             auto planned = gtsMotion;
             if (planned.StopOwnedTransition(sample)) {
-                if (!planned.NudgeFromVisible(sample, count, step, canGrow)) return false;
+                if (!planned.NudgeWithVisualHold(sample, count, step, canGrow)) return false;
                 if (StopOwnedGtsTransition(sample)) {
                     gtsMotion = std::move(planned);
                     return true;
@@ -154,7 +160,7 @@ namespace ScalerPhone::RuntimeDetail
         return gtsMotion.Nudge(sample, count, step, canGrow, deferredScale.Pending());
     }
 
-    void Nudge(const TargetSample& sample, int count, Clock::time_point now)
+    void Nudge(TargetSample& sample, int count, Clock::time_point now)
     {
         if (!count || !CanControl(sample)) {
             return;
@@ -209,7 +215,7 @@ namespace ScalerPhone::RuntimeDetail
         return true;
     }
 
-    void Advance(RE::PlayerCharacter& player, const TargetSample& sample, double seconds, bool freshHold, Clock::time_point now)
+    void Advance(RE::PlayerCharacter& player, TargetSample& sample, double seconds, bool freshHold, Clock::time_point now)
     {
         if (!control.IsMoving() && !gtsMotion.IsMoving() && !hold.Held()) {
             return;
@@ -332,7 +338,7 @@ namespace ScalerPhone::RuntimeDetail
             hold.Cancel();
             scaleInputs.Revoke();
         }
-        const auto sample = Inspect(*context.player);
+        auto sample = Inspect(*context.player);
         if (!CanUsePhoneControls(context, now)) {
             StopMotion();
             return;

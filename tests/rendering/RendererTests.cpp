@@ -298,6 +298,19 @@ namespace
             && view.writeStatus.empty() && view.sexBadge.empty()
             && view.emptyHint == L"Resume gameplay to control", "paused presentation");
         sample = Pink();
+        sample.actual = sample.backendTarget = 1.0885555;
+        sample.requested = 1.2161195;
+        sample.gts = sample.deferredScale = sample.awaitingSettle = true;
+        view = PresentScreen(sample);
+        Verify(view.ratio == *sample.actual && view.goal == L"\u76EE\u6807 1.22\u00D7",
+            "handset must show the requested goal while held");
+        sample.backendTarget = sample.requested;
+        sample.requested.reset();
+        sample.awaitingSettle = false;
+        view = PresentScreen(sample);
+        Verify(view.ratio == *sample.actual && view.goal == L"\u76EE\u6807 1.22\u00D7",
+            "handset must retain the acknowledged goal while visual lags");
+        sample = Pink();
         sample.requested = sample.actual;
         sample.feedback = 2;
         view = PresentScreen(sample);
